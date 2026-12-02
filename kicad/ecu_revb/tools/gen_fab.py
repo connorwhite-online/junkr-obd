@@ -103,9 +103,96 @@ def bom():
     return rows
 
 
+# ---- JLCPCB assembly (small parts) + Mouser cart (the parts Connor solders) ----
+# JLC fits every SMD part that has an LCSC number in sourcing.csv. These stay
+# with the builder: through-hole parts, the Nucleo, the tails, and U1 (the TI
+# LM2596HVS-5.0 is out of stock at LCSC; the in-stock one is another brand).
+HAND_REFS = {"U1", "U2", "J1", "J2", "J3", "J4", "J7", "J8", "J9", "J10", "K1", "K2", "Q4", "Q5", "Q7", "C1", "C3"}
+
+# Mouser cart for ONE board: manufacturer part number, maker, qty, refs, note.
+MOUSER_CART = [
+    ("NUCLEO-H743ZI2", "STMicroelectronics", 1, "U2", "engine CPU; move JP2 to 5-6 before soldering"),
+    ("176122-6", "TE Connectivity", 1, "J1", "harness header; also Ballenger Motorsports CONN-100747"),
+    ("G2RL-2 DC12", "Omron", 2, "K1,K2", "SPV and TCV relays"),
+    ("IRL540NPBF", "Infineon", 2, "Q4,Q7", "SPV and TCV low side"),
+    ("IRF9540NPBF", "Infineon", 1, "Q5", "SPV recirculation"),
+    ("LM2596HVS-5.0/NOPB", "Texas Instruments", 1, "U1", "5 V buck, TO-263"),
+    ("EEU-FR1J101", "Panasonic", 1, "C1", "100 uF 63 V input cap"),
+    ("EEU-FR1C221", "Panasonic", 1, "C3", "220 uF 16 V output cap"),
+    ("43045-1212", "Molex", 1, "J7", "AUX header"),
+    ("43045-0412", "Molex", 1, "J8", "dummy-load header"),
+    ("43045-0212", "Molex", 1, "J9", "RUN switch header"),
+    ("43025-0200", "Molex", 1, "J9 mate", "RUN switch plug"),
+    ("43030-0007", "Molex", 4, "J9 mate", "Micro-Fit crimp terminals (2 + spares)"),
+    ("61300311121", "Wurth Elektronik", 1, "J10", "UPDI header"),
+    ("174516-6", "TE Connectivity", 1, "J2 tail", "E5 plug housing (check the key digit on your harness plug)"),
+    ("174514-6", "TE Connectivity", 1, "J3 tail", "E6 plug housing (check the key digit)"),
+    ("174515-6", "TE Connectivity", 1, "J4 tail", "E8 plug housing (check the key digit)"),
+    ("173716-1", "TE Connectivity", 55, "tails", "small receptacles, 48 + spares, 22 AWG"),
+    ("173631-1", "TE Connectivity", 20, "tails", "big receptacles, 16 + spares, 18 AWG"),
+]
+
+
+def sourcing():
+    with open(os.path.join(HERE, "sourcing.csv")) as f:
+        rows = list(csv.DictReader(f))
+    def find(value, fps):
+        for r in rows:
+            if r["Comment"] == value and fps.startswith(r["Footprint"]):
+                return r
+        return None
+    return find
+
+
+def jlc():
+    find = sourcing()
+    board = P.LoadBoard(BOARD)
+    parts = {p.ref: p for p in CIR.c.parts}
+    lines = collections.OrderedDict()
+    cpl, missing = [], []
+    for fp in sorted(board.GetFootprints(), key=lambda f: f.GetReference()):
+        ref = fp.GetReference()
+        if ref not in parts or ref in HAND_REFS:
+            continue
+        p = parts[ref]
+        fps = p.fp.split(":")[1]
+        src = find(p.value, fps)
+        if not src:
+            missing.append(ref)
+            continue
+        line = lines.setdefault(src["LCSC"], [src["MPN"], [], fps, src["LCSC"], src["JLC library"]])
+        line[1].append(ref)
+        pos = fp.GetPosition()
+        cpl.append((ref, P.ToMM(pos.x), -P.ToMM(pos.y), "Bottom" if fp.IsFlipped() else "Top",
+                    fp.GetOrientationDegrees()))
+    if missing:
+        raise SystemExit("no LCSC part for: " + ",".join(missing))
+    jdir = os.path.join(FAB, "jlcpcb")
+    os.makedirs(jdir, exist_ok=True)
+    with open(os.path.join(jdir, "bom_jlcpcb.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Comment", "Designator", "Footprint", "LCSC Part #"])
+        for mpn, refs, fps, lcsc, _ in lines.values():
+            w.writerow([mpn, ",".join(refs), fps, lcsc])
+    with open(os.path.join(jdir, "cpl_jlcpcb.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Designator", "Mid X", "Mid Y", "Layer", "Rotation"])
+        for ref, x, y, side, rot in cpl:
+            w.writerow([ref, "%.3fmm" % x, "%.3fmm" % y, side, "%.1f" % (rot % 360)])
+    with open(os.path.join(FAB, "mouser_cart.csv"), "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["Mfr Part Number", "Manufacturer", "Quantity", "Designator", "Note"])
+        for row in MOUSER_CART:
+            w.writerow(row)
+    return lines, cpl
+
+
 def main():
     z = gerbers()
     rows = bom()
+    lines, cpl = jlc()
+    print("jlc: %d lines (%d extended), %d placements" % (
+        len(lines), sum(1 for l in lines.values() if l[4] != "basic"), len(cpl)))
     print("gerbers:", z)
     print("bom: %d lines, %d parts" % (len(rows), sum(r[4] for r in rows)))
 
