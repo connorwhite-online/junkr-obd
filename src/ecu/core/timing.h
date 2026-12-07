@@ -20,10 +20,14 @@ public:
     float update(const TimingInputs &in, float dt) {
         target_ = c_.adv_target.at(in.q, in.rpm) + c_.adv_ect_add.at(in.ect_c);
         if (in.cranking || !in.measured_valid) {
+            if (!in.cranking && !in.measured_valid) no_signal_s_ += dt; else no_signal_s_ = 0;
+            // Feedback lost while running: hold the last duty for a moment (the
+            // timer piston is where we want it) rather than jump, then fall back
+            // to the fixed duty like the stock ECU does on DTC 14.
+            if (!in.cranking && !open_loop_ && no_signal_s_ < 0.5f) return duty_;
             integ_ = 0;
             open_loop_ = true;
             duty_ = c_.tcv_fixed_duty;
-            if (!in.cranking && !in.measured_valid) no_signal_s_ += dt; else no_signal_s_ = 0;
             return duty_;
         }
         open_loop_ = false;

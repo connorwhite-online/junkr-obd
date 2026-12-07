@@ -103,8 +103,11 @@ public:
         // Smooth a little: the timer piston moves slowly anyway.
         phase_ = valid_ ? phase_ + 0.3f * (a - phase_) : a;
         valid_ = true;
+        last_us_ = t_us;
         count_++;
     }
+    // An edge arrived within `max_age_us` of now.
+    bool fresh(uint32_t now_us, uint32_t max_age_us) const { return valid_ && (now_us - last_us_) < max_age_us; }
     bool valid() const { return valid_; }
     float phase_deg() const { return phase_; }
     float advance_deg(float cal_offset) const { return phase_ - cal_offset; }
@@ -113,7 +116,7 @@ public:
 private:
     bool valid_ = false;
     float phase_ = 0;
-    uint32_t count_ = 0;
+    uint32_t count_ = 0, last_us_ = 0;
 };
 
 }  // namespace ecu

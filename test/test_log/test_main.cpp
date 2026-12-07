@@ -111,7 +111,7 @@ struct Bench : Sim::Sink {
     HalStatus hal;
     VecTx tx;
     Telemetry tel{tx, "test"};
-    Bench() : sim(cal) {}
+    Bench() : sim(cal) { eng.set_standalone(true); }
     void ne(uint32_t t) override {
         eng.on_ne(t);
         if (eng.ne().synced() && eng.ne().tooth_index() == 0) tel.on_segment(eng);
@@ -246,7 +246,6 @@ void test_slow_link_drops_but_never_blocks() {
 
 void test_events_on_change() {
     Bench b;
-    b.eng.set_standalone(true);
     b.cal.ho_take_min_run_s = 1;
     b.s.starter = true; b.run(1.5f);
     b.s.starter = false; b.run(2.0f);

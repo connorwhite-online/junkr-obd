@@ -19,7 +19,8 @@ struct Bench : Sim::Sink {
     Sensors s;
     Commands cmd;
     bool ignore_plan = false;
-    explicit Bench(SimParams p = SimParams()) : sim(cal, p) {}
+    // The plan goes straight to the plant: this bench is the only ECU.
+    explicit Bench(SimParams p = SimParams()) : sim(cal, p) { eng.set_standalone(true); }
     void ne(uint32_t t) override { eng.on_ne(t); }
     void tdc(uint32_t t) override { eng.on_tdc(t); }
     SpvPlan plan() override { return ignore_plan ? SpvPlan{} : eng.spv_plan(); }

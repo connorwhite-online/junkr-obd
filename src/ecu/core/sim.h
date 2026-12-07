@@ -20,6 +20,7 @@ struct SimParams {
     float best_adv = 8.0f;          // deg BTDC with the best efficiency
     float friction_nm = 12.0f, friction_per_krpm = 6.0f;
     float load_nm = 0;
+    float load_per_krpm = 0;        // road / fan load that grows with speed
     float starter_nm = 70, starter_rpm = 250;
     float ne_base_deg = -30.0f;     // NE tooth 0 vs TDC with zero advance (sets tdc offset 30)
     float timer_tau_s = 0.25f;      // timer piston response
@@ -68,7 +69,7 @@ public:
         if (eff < 0.3f) eff = 0.3f;
         float rpm_now = rpm();
         float tq = p_.nm_per_mm3 * q_seg_ * eff - p_.friction_nm - p_.friction_per_krpm * rpm_now / 1000 -
-                   p_.load_nm;
+                   p_.load_nm - p_.load_per_krpm * rpm_now / 1000;
         if (starter && rpm_now < p_.starter_rpm * 1.6f) tq += p_.starter_nm;
         if (rpm_now < 1 && tq < 0) tq = 0;
         omega_ += (float)(tq / p_.inertia * dt);
@@ -117,6 +118,21 @@ public:
         t_us_ += dt_us;
     }
     float last_open_deg() const { return last_open_deg_; }
+    // NE degrees since the current segment's tooth 0 (the plant's true angle).
+    float seg_angle() const { return have_ne_ ? (float)(ne_prev_ - seg_ne0_) : 0; }
+    // True while this segment's SPV is closed (fuel is being pushed).
+    bool injecting() const { return (pending_ || opening_) && seg_angle() >= plan_.close_deg; }
+    // Whoever was driving the SPV let go mid-segment (relay contacts moved,
+    // driver inhibited): the valve opens now and the injection ends here.
+    void cut_injection() {
+        if (!(pending_ || opening_)) return;
+        float a = seg_angle();
+        q_next_ = a > plan_.close_deg ? p_.spill_scale * c_.spill.at(a, rpm()) : 0;
+        if (q_next_ < 0) q_next_ = 0;
+        pending_ = opening_ = false;
+        injections_++;
+        last_open_deg_ = a;
+    }
 
 private:
     void exhaust(float rpm, double dt) {

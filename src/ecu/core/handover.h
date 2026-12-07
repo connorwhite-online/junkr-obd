@@ -39,6 +39,9 @@ enum Handback : uint32_t {
     HB_VBATT = 1u << 12,      // supply too low for our drivers
     HB_NO_BUMPLESS = 1u << 13,  // timing taken but fuel never matched in time (not a fault)
 };
+// Reasons that drop the relays at once. The rest wait (at most one segment)
+// for our injection to end, so the switch happens between fuel pulses.
+constexpr uint32_t HB_URGENT = HB_RUN_SWITCH | HB_STARTER | HB_SUPERVISOR | HB_SYNC | HB_OVERSPEED | HB_VALVE | HB_LOOP;
 // Reasons that are an explicit person or harness action: no latch.
 constexpr uint32_t HB_UNLATCHED = HB_USER | HB_RUN_SWITCH | HB_STARTER | HB_NO_BUMPLESS;
 

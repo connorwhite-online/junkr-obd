@@ -34,8 +34,11 @@ struct Calibration {
     // Cranking Q by coolant temp (deg C).
     Table1D<4> q_start{{-20, 0, 40, 80}, {70, 60, 45, 35}};
     float idle_rpm_warm = 700, idle_rpm_cold = 950;  // target, by coolant 80 / -20 C
-    float idle_kp = 0.012f, idle_ki = 0.010f;          // mm3 per rpm, mm3 per rpm.s
-    float idle_q_trim_max = 8;
+    // Idle governor. Tuned on the simulator (test_ecu_revb): fast enough to
+    // catch an A/C + steering load at idle, no overshoot coming off the pedal.
+    float idle_kp = 0.035f, idle_ki = 0.05f;           // mm3 per rpm, mm3 per rpm.s
+    float idle_kd = 0.008f;                            // mm3 per rpm/s of falling rpm
+    float idle_q_trim_max = 12;
 
     // Spill: Q delivered (z, mm3/st) for SPV opening angle (x, deg CA after
     // NE tooth 0) at rpm (y). The plunger starts lifting near tooth 2.
@@ -104,7 +107,7 @@ struct Calibration {
     float ho_take_q_bump = 3.0f;     // |our Q - stock Q| allowed at the moment fuel changes hands
     float ho_take_timeout_s = 5;     // timing taken but fuel never matched: give timing back
     float ho_div_q_abs = 6, ho_div_q_rel = 0.35f, ho_div_q_idle = 4, ho_div_s = 0.4f;  // our Q vs the stock ECU's live Q
-    float ho_adv_err_max = 4, ho_adv_err_s = 1.0f;          // timing loop lost
+    float ho_adv_err_max = 4, ho_adv_err_s = 0.5f;          // timing loop lost
     float ho_vbatt_min = 9.5f;
     int ho_max_handbacks = 3;        // automatic hand-backs per drive before we stop offering takeover
 

@@ -83,6 +83,12 @@ public:
             hand_back_now(HB_SYNC);
             return;
         }
+        // A soft hand-back waits for our injection to finish, so the relay
+        // moves between injections and no fuel pulse is lost or cut short.
+        if (release_pending_ && ne_.synced() &&
+            (!plan_.inject || ne_.tooth_index() > plan_.open_tooth || ne_.tooth_index() == 0)) {
+            release_relays();
+        }
         if (ne_.synced() && ne_.tooth_index() == 0) {
             stock_.on_segment();
             if (ne_.rpm_valid()) {
@@ -108,6 +114,9 @@ public:
         float a = cmd + cal_.spv_open_delay_us / (float)ne_.pitch_us() * NE_PITCH_DEG;
         stock_.on_open(clampf(cal_.spill.at(a, ne_.rpm()), 0, 100), t_us);
         stock_.set_tcv_duty(stock_tcv_duty);
+        // Take the SPV right after a stock injection ends: K1 has a whole
+        // segment to travel before anyone needs the valve again.
+        if (take_pending_) { take_pending_ = false; fuel_pin_ = true; cmd_.take_fuel = true; }
         // Learn only while the stock ECU is really driving the engine.
         if (ho_.taking()) return;
         float our = plan_spv(cal_, fuel_.q(), ne_.rpm(), ne_.pitch_us()).open_deg;
@@ -135,10 +144,14 @@ public:
         if (exh_.dtc_egt()) exh_dtc_ |= DTC_EGT;
         if (exh_.dtc_wb()) exh_dtc_ |= DTC_WIDEBAND;
         FuelInputs fi{rpm, pedal(s), map, ect, cranking, so.pedal_fault, exh_.smoke_scale(map, rpm),
-                      exh_.limit_scale()};
+                      exh_.limit_scale(), rpm_rate_};
         cmd_.q = fuel_.update(fi, dt);
         fuel_ok_ = so.fuel_allowed;
-        TimingInputs ti{rpm, cmd_.q, ect, cranking || stalled, tdc_.valid() && !stalled,
+        // TDC must keep arriving: one edge per segment, so three missing segments
+        // (or 100 ms) means the sensor or its comparator is gone.
+        uint32_t seg_us = ne_.rpm_valid() ? (uint32_t)(30.0e6f / ne_.rpm()) : 100000;
+        bool tdc_ok = tdc_.valid() && !stalled && tdc_.fresh(now_us, seg_us * 3 > 100000 ? seg_us * 3 : 100000);
+        TimingInputs ti{rpm, cmd_.q, ect, cranking || stalled, tdc_ok,
                         tdc_.advance_deg(cal_.tdc_cal_offset)};
         cmd_.tcv_duty = stalled ? cal_.tcv_fixed_duty : timing_.update(ti, dt);
         TransInputs tri{s.range, s.speed_kmh, pedal(s), s.od_switch_on, s.brake, ect < 40, false};
@@ -149,11 +162,11 @@ public:
         // ---- Who drives the valves (rev B hand-over).
         if (s.stock_tcv_duty > 0) stock_.set_tcv_duty(s.stock_tcv_duty);
         bool idle = s.idl || s.pedal < 1;
-        bool steady_idle = idle && running_ && run_s_ > 10 && fabsf(rpm_rate_) < 100 && rpm < 1100;
+        bool steady_idle = idle && running_ && run_s_ > 3 && fabsf(rpm_rate_) < 100 && rpm < 1100;
         if (!ho_.taking() && !standalone_) stock_.learn_idle(rpm, steady_idle, dt);
         fuel_.set_idle_override(standalone_ ? 0 : stock_.idle_rpm());
-        uint32_t live = (so.pedal_fault ? DTC_PEDAL : 0) | (so.ect_fault ? DTC_ECT : 0) |
-                        (so.map_fault ? DTC_MAP : 0) | (timing_.timing_fault() ? DTC_TIMING : 0);
+        uint32_t live = (so.pedal_fault ? (uint32_t)DTC_PEDAL : 0u) | (so.ect_fault ? (uint32_t)DTC_ECT : 0u) |
+                        (so.map_fault ? (uint32_t)DTC_MAP : 0u) | (timing_.timing_fault() ? (uint32_t)DTC_TIMING : 0u);
         if (!ho_.taking()) dtc_at_take_ = so.dtc;
         HoInputs hi;
         hi.request = request_;
@@ -172,7 +185,7 @@ public:
         hi.stock_live = stock_live_ = stock_.live(now_us, rpm);
         hi.q_ours = cmd_.q;
         hi.q_stock = stock_.q();
-        hi.adv_valid = tdc_.valid() && !stalled && !timing_.open_loop();
+        hi.adv_valid = tdc_ok && !timing_.open_loop();
         hi.adv_err = timing_.error();
         hi.vbatt = s.vbatt;
         hi.valve_fault = s.valve_fault;
@@ -184,9 +197,23 @@ public:
         if (ho.seed_time && !standalone_ && stock_.tcv_duty() > 0) timing_.seed(stock_.tcv_duty());
         if (ho.seed_fuel && !standalone_) fuel_.seed(stock_.q());
         if (ho_.request_cleared()) { request_ = false; ho_.ack_request_cleared(); }
-        cmd_.take_time = ho.take_time;
-        cmd_.take_fuel = ho.take_fuel;
-        cmd_.takeover = ho.take_time || ho.take_fuel;
+        fuel_.set_hold(!standalone_ && !ho_.taking());
+        // Relay timing. Taking the SPV waits for the end of a stock injection;
+        // giving it back waits for the end of ours, unless the reason is urgent.
+        if (ho.take_fuel && !fuel_pin_) {
+            if (!take_pending_) { take_pending_ = true; take_t0_ = now_us; }
+            if (standalone_ || now_us - take_t0_ > 100000) { take_pending_ = false; fuel_pin_ = true; }
+        }
+        if (!ho.take_fuel) take_pending_ = false;
+        if (!ho.take_fuel && fuel_pin_) {
+            if (ho.reason & HB_URGENT) release_relays();
+            else if (!release_pending_) { release_pending_ = true; release_t0_ = now_us; }
+            else if (now_us - release_t0_ > 60000) release_relays();
+        }
+        if (ho.take_fuel) release_pending_ = false;
+        cmd_.take_fuel = fuel_pin_;
+        cmd_.take_time = ho.take_time || fuel_pin_;   // timing stays ours while fuel does
+        cmd_.takeover = cmd_.take_time || cmd_.take_fuel;
         cmd_.arm_req = cmd_.takeover;
         cmd_.handback = ho.reason | isr_handback_;
         isr_handback_ = 0;
@@ -214,7 +241,13 @@ public:
     bool stock_live() const { return stock_live_; }
 
 private:
+    void release_relays() {
+        fuel_pin_ = release_pending_ = false;
+        cmd_.take_fuel = false;
+        if (!ho_.taking()) cmd_.take_time = cmd_.takeover = cmd_.arm_req = false;
+    }
     void hand_back_now(uint32_t r) {
+        fuel_pin_ = release_pending_ = take_pending_ = false;
         cmd_.take_fuel = cmd_.take_time = cmd_.takeover = cmd_.arm_req = false;
         isr_handback_ |= r;
         request_ = false;
@@ -237,6 +270,8 @@ private:
     Commands cmd_;
     SpvPlan plan_{};
     bool request_ = false, standalone_ = false, stock_live_ = false;
+    bool fuel_pin_ = false, take_pending_ = false, release_pending_ = false;
+    uint32_t take_t0_ = 0, release_t0_ = 0;
     bool fuel_ok_ = false, seg_planned_ = false, running_ = false;
 };
 

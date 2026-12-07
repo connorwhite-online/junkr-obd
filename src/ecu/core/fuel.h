@@ -20,6 +20,7 @@ struct FuelInputs {
     bool pedal_fault;   // limp: idle plus a little
     float smoke_scale = 1;   // wideband trim on the smoke limit (exhaust.h)
     float limit_scale = 1;   // EGT derate and rich floor on the final limit
+    float rpm_rate = 0;      // rpm/s, for the idle governor's anticipation
 };
 
 class FuelController {
@@ -34,6 +35,9 @@ public:
         return idle_override_ > 0 ? idle_override_ : t;
     }
     void set_idle_override(float rpm) { idle_override_ = rpm; }
+    // Rev B shadow mode: the stock ECU holds the idle, not us, so our
+    // integrator must not wind up against an engine it does not control.
+    void set_hold(bool h) { hold_ = h; }
 
     // Bumpless start: set the idle governor's integrator so that, at the
     // operating point of the last update, we ask for exactly q_target.
@@ -52,11 +56,16 @@ public:
         base_ = q;
         // Idle governor: only near idle with the pedal up.
         float tgt = idle_target(in.ect_c);
-        gov_active_ = pedal < 3 && in.rpm < tgt + 400;
+        // In pedal limp the governor stays on too, so the limp is a held idle, not a sag.
+        gov_active_ = (pedal < 3 || in.pedal_fault) && in.rpm < tgt + 400;
         if (gov_active_) {
             float err = tgt - in.rpm;
-            p_ = err * c_.idle_kp;
-            integ_ = clampf(integ_ + err * c_.idle_ki * dt, -c_.idle_q_trim_max, c_.idle_q_trim_max);
+            // Proportional on error, plus anticipation on a falling rpm: coming
+            // off the pedal the engine arrives at idle fast, and fuel has to be
+            // there before it undershoots, not after.
+            p_ = err * c_.idle_kp + (in.rpm_rate < 0 ? -in.rpm_rate * c_.idle_kd : 0);
+            if (hold_) integ_ = 0;
+            else integ_ = clampf(integ_ + err * c_.idle_ki * dt, -c_.idle_q_trim_max, c_.idle_q_trim_max);
             q += clampf(p_ + integ_, -c_.idle_q_trim_max, c_.idle_q_trim_max);
         } else {
             p_ = 0;
@@ -83,7 +92,7 @@ public:
 private:
     const Calibration &c_;
     float integ_ = 0, q_ = 0, limit_ = 0, base_ = 0, p_ = 0, idle_override_ = 0;
-    bool smoke_held_ = false, gov_active_ = false;
+    bool smoke_held_ = false, gov_active_ = false, hold_ = false;
 };
 
 // One segment's SPV events, in NE terms the timer ISR can act on directly.

@@ -103,12 +103,12 @@ public:
     void learn_idle(float rpm, bool idle_steady, float dt) {
         if (!idle_steady) return;
         idle_s_ += dt;
-        if (idle_s_ < 3) return;
+        if (idle_s_ < 2) return;
         idle_rpm_ = idle_rpm_ > 0 ? idle_rpm_ + 0.002f * (rpm - idle_rpm_) : rpm;
     }
     float q() const { return q_; }
     float tcv_duty() const { return tcv_; }
-    float idle_rpm() const { return idle_s_ >= 10 ? idle_rpm_ : 0; }
+    float idle_rpm() const { return idle_s_ >= 6 ? idle_rpm_ : 0; }
     uint32_t count() const { return n_; }
 
 private:
