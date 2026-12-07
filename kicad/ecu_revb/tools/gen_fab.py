@@ -133,6 +133,12 @@ MOUSER_CART = [
 ]
 
 
+# JLC's part models for SOIC packages sit 90 deg off KiCad's (checked in JLC's
+# placement preview 2026-12-07: U5 at 0 deg showed leads top/bottom, U4 at 90
+# deg showed pin 1 bottom-right). Added to the KiCad rotation in the CPL.
+JLC_ROT = {"SOIC-": 270}
+
+
 def sourcing():
     with open(os.path.join(HERE, "sourcing.csv")) as f:
         rows = list(csv.DictReader(f))
@@ -163,8 +169,8 @@ def jlc():
         line = lines.setdefault(src["LCSC"], [src["MPN"], [], fps, src["LCSC"], src["JLC library"]])
         line[1].append(ref)
         pos = fp.GetPosition()
-        cpl.append((ref, P.ToMM(pos.x), -P.ToMM(pos.y), "Bottom" if fp.IsFlipped() else "Top",
-                    fp.GetOrientationDegrees()))
+        rot = fp.GetOrientationDegrees() + sum(v for k, v in JLC_ROT.items() if fps.startswith(k))
+        cpl.append((ref, P.ToMM(pos.x), -P.ToMM(pos.y), "Bottom" if fp.IsFlipped() else "Top", rot))
     if missing:
         raise SystemExit("no LCSC part for: " + ",".join(missing))
     jdir = os.path.join(FAB, "jlcpcb")
