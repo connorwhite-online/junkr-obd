@@ -22,6 +22,11 @@ struct Bench : Sim::Sink {
     explicit Bench(SimParams p) : sim(cal, p) {
         cal.aux_use[0] = AuxUse::Egt;
         cal.aux_use[1] = AuxUse::Wideband;
+        // A dyno with no stock ECU: take over as soon as the loops have settled.
+        eng.set_standalone(true);
+        cal.ho_take_rpm_max = 3000;
+        cal.ho_take_min_run_s = 0;
+        cal.ho_take_steady_s = 0.2f;
     }
     void ne(uint32_t t) override { eng.on_ne(t); }
     void tdc(uint32_t t) override { eng.on_tdc(t); }
@@ -47,7 +52,8 @@ struct Bench : Sim::Sink {
             eng.set_mode(Mode::Takeover);
             s.arm_switch = true;
         }
-        run(1.0f);
+        run(1.5f);
+        if (takeover) TEST_ASSERT_TRUE(eng.commands().take_fuel);
         s.pedal = 100; s.idl = false; s.va_v = 4.2f; s.map_kpa = 160;
     }
 };

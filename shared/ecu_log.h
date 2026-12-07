@@ -90,6 +90,7 @@ enum Flag : uint32_t {
     F_S1 = 1u << 12, F_S2 = 1u << 13, F_SL = 1u << 14, F_SVR = 1u << 15,
     F_TIMING_OPEN_LOOP = 1u << 16, F_TDC_VALID = 1u << 17, F_STANDALONE = 1u << 18,
     F_TIMING_FAULT = 1u << 19, F_EGT_LIMIT = 1u << 20, F_WB_VALID = 1u << 21, F_WB_LEARN = 1u << 22,
+    F_TAKE_TIME = 1u << 23, F_TAKE_FUEL = 1u << 24, F_STOCK_LIVE = 1u << 25, F_TAKE_REQ = 1u << 26,
 };
 
 // Event codes (T_EVENT payload: u32 t_us, u8 code, u32 a, u32 b).
@@ -103,6 +104,8 @@ enum Event : uint8_t {
     E_ARM = 7,           // a = ARM readback, b = SAFE_OK
     E_LINK = 8,          // written by the ESP32: a = 1 link up, 0 link lost
     E_OVERLOAD = 9,      // a = control loop time in us that overran 1 ms
+    E_TINY = 11,         // rev B: ATtiny trip bits changed; a = trip bits (supervisor_b.h), b = its rpm
+    E_HANDBACK = 10,     // rev B: valves given back to the stock ECU; a = reason bits (handover.h), b = rpm
 };
 
 // The channel table the STM32 sends. Order is the sample order. Append
@@ -113,6 +116,7 @@ enum Ch {
     C_PEDAL, C_VA_V, C_MAP, C_MAP_V, C_ECT, C_ECT_V, C_VBATT, C_SPEED, C_RANGE, C_GEAR, C_MODE,
     C_FLAGS, C_DTC, C_SYNC_LOSSES, C_AGREE_RUN, C_STOCK_TCV, C_MUX0, C_MUX1, C_MUX2, C_LOOP_US,
     C_SEGMENTS, C_EGT, C_EGT_V, C_LAMBDA, C_WB_V, C_EGT_SCALE, C_RICH_CUT, C_SMOKE_TRIM, C_Q_LIMIT,
+    C_STOCK_Q, C_HO_STATE, C_HO_WAIT, C_RPM_RATE,
     C_COUNT
 };
 
@@ -155,6 +159,10 @@ constexpr Channel CHANNELS[C_COUNT] = {
     {"rich_cut", "%", 'H', 100},
     {"smoke_trim", "%", 'h', 100},
     {"q_limit", "mm3/st", 'H', 100},
+    {"stock_q", "mm3/st", 'H', 100},    // rev B: what the stock ECU asks for right now
+    {"ho_state", "enum", 'h', 1},       // 0 shadow, 1 taking timing, 2 driving, 3 locked
+    {"ho_wait", "bits", 'I', 1},        // why takeover is not happening (Handover::NotReady)
+    {"rpm_rate", "rpm/s", 'h', 1},
 };
 
 constexpr size_t wire_size(char t) { return (t == 'i' || t == 'I') ? 4 : 2; }

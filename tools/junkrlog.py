@@ -36,13 +36,18 @@ WIRE = {"h": "<h", "H": "<H", "i": "<i", "I": "<I"}
 
 EVENTS = {
     1: "boot", 2: "mode", 3: "dtc", 4: "takeover_denied", 5: "sync_lost",
-    6: "dropped", 7: "arm", 8: "link", 9: "overload",
+    6: "dropped", 7: "arm", 8: "link", 9: "overload", 10: "handback", 11: "tiny_trip",
 }
 FLAGS = [
     "synced", "rpm_valid", "inject", "takeover", "arm_req", "arm_sw", "supervisor_ok", "arm",
     "idl", "brake", "starter", "od_sw", "s1", "s2", "sl", "svr", "timing_open_loop", "tdc_valid",
     "standalone", "timing_fault", "egt_limit", "wb_valid", "wb_learn",
+    "take_time", "take_fuel", "stock_live", "take_req",
 ]
+# Rev B hand-over reasons (src/ecu/core/handover.h) and ATtiny trips (src/ecu_safety/supervisor_b.h).
+HANDBACK = ["user", "run_switch", "starter", "supervisor", "sync", "low_rpm", "overspeed", "dtc", "valve",
+            "timing", "diverge", "loop", "vbatt", "no_bumpless"]
+TINY_TRIPS = ["heartbeat", "stall", "overspeed", "spv_stuck", "spv_open", "spv_short", "starve"]
 DTCS = ["ne", "timing", "pedal", "overspeed", "ect", "map", "vbatt", "supervisor", "egt", "wideband"]
 MODES = {0: "shadow", 1: "takeover"}
 
@@ -171,6 +176,10 @@ def parse(buf: bytes, decode_bits: bool = True) -> Log:
                 ev["detail"] = ",".join(n for i, n in enumerate(DTCS) if a >> i & 1) or "clear"
             elif code == 2:
                 ev["detail"] = f"{MODES.get(b, b)} -> {MODES.get(a, a)}"
+            elif code == 10:
+                ev["detail"] = ",".join(n for i, n in enumerate(HANDBACK) if a >> i & 1) + f" @ {b} rpm"
+            elif code == 11:
+                ev["detail"] = ",".join(n for i, n in enumerate(TINY_TRIPS) if a >> i & 1) or "clear"
             log.events.append(ev)
         elif typ == T_META:
             for line in p.decode(errors="replace").splitlines():

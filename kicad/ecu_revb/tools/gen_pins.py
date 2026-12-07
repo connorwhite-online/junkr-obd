@@ -16,10 +16,16 @@ def main():
              "// NUCLEO-H743ZI2 (U2) pin map for the JUNKR ECU rev B (relay-backed minimal board).",
              "#pragma once", "#include <stdint.h>", "", "namespace board_b {", "",
              "struct Pin { char port; uint8_t num; const char *af; };", ""]
+    count = {}
+    for net in CIR.MCU_PINS.values():
+        count[net] = count.get(net, 0) + 1
     for pin, net in sorted(CIR.MCU_PINS.items(), key=lambda kv: (kv[0][1], int(kv[0][2:]))):
         af = CIR.MCU_AF.get(pin)
         if af is None and pin in CIR.ADC_PINS:
             af = "ADC"
+        if count[net] > 1:
+            # One net on two MCU pins (ISPV: comparator and ADC): name each by its use.
+            net = "%s_%s" % (net, "A" if af == "ADC" else (af or pin).split("_")[0])
         lines.append('constexpr Pin %-12s = {\'%s\', %2d, %s};' % (net, pin[1], int(pin[2:]),
                                                                   '"%s"' % af if af else "nullptr"))
     lines += ["", "}  // namespace board_b", ""]

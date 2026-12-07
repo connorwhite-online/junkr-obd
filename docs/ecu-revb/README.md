@@ -47,6 +47,7 @@ generic library path.
 | Board pictures | `kicad/ecu_revb/renders/` |
 | Firmware pin map | `src/ecu/board_pins_revb.h` |
 | Build and ordering | [BUILD.md](BUILD.md), [ORDERING.md](ORDERING.md) |
+| Firmware, hand-over, fault table | [FIRMWARE.md](FIRMWARE.md) |
 
 Regenerate everything from `kicad/ecu_revb/tools/`:
 
@@ -77,8 +78,11 @@ These are open, and they decide whether rev B is allowed to drive on the road.
    the relays are off during cranking.
 8. **Nucleo morpho tail length** through the 1.6 mm board (about 3 mm expected).
 
-## Firmware follow-ups
+## Firmware
 
-- Port the STM32 HAL layer to `board_pins_revb.h` (rev A's `board_pins.h` is unchanged).
-- Supervisor: new pins, the rpm-below-550 stall check, and the DRV_INH line.
-- Shadow mode: compare our plan with the stock SPV current and edges on every injection.
+Done: STM32 HAL on the rev B pins (`pio run -e ecu-b`), ATtiny supervisor
+with the stall check and DRV_INH (`pio run -e ecu-safety-b`), and the
+hand-over tested end to end in software with injected faults
+(`pio test -e native -f test_ecu_revb`). See [FIRMWARE.md](FIRMWARE.md).
+
+Open: ISPV peak detection on COMP1 (the HAL reads SPV_H edges today), CAN.

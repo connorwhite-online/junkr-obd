@@ -20,6 +20,7 @@ struct FuelInputs {
     bool pedal_fault;   // limp: idle plus a little
     float smoke_scale = 1;   // wideband trim on the smoke limit (exhaust.h)
     float limit_scale = 1;   // EGT derate and rich floor on the final limit
+    float rpm_rate = 0;      // rpm/s, for the idle governor's anticipation
 };
 
 class FuelController {
@@ -28,7 +29,23 @@ public:
 
     float idle_target(float ect) const {
         float f = clampf((ect + 20.0f) / 100.0f, 0, 1);
-        return c_.idle_rpm_cold + (c_.idle_rpm_warm - c_.idle_rpm_cold) * f;
+        float t = c_.idle_rpm_cold + (c_.idle_rpm_warm - c_.idle_rpm_cold) * f;
+        // Rev B: while we drive, idle where the stock ECU idles, so its own
+        // governor (still running, outputs disconnected) never winds up.
+        return idle_override_ > 0 ? idle_override_ : t;
+    }
+    void set_idle_override(float rpm) { idle_override_ = rpm; }
+    // Rev B shadow mode: the stock ECU holds the idle, not us, so our
+    // integrator must not wind up against an engine it does not control.
+    void set_hold(bool h) { hold_ = h; }
+
+    // Bumpless start: set the idle governor's integrator so that, at the
+    // operating point of the last update, we ask for exactly q_target.
+    // Returns false when the governor is not active (off idle).
+    bool seed(float q_target) {
+        if (!gov_active_) return false;
+        integ_ = clampf(q_target - base_ - p_, -c_.idle_q_trim_max, c_.idle_q_trim_max);
+        return true;
     }
 
     // Requested Q in mm3/stroke. dt in seconds.
@@ -36,13 +53,22 @@ public:
         if (in.cranking) { integ_ = 0; smoke_held_ = false; q_ = c_.q_start.at(in.ect_c); return q_; }
         float pedal = in.pedal_fault ? clampf(in.pedal_pct, 0, 8) : in.pedal_pct;
         float q = c_.q_driver.at(pedal, in.rpm);
+        base_ = q;
         // Idle governor: only near idle with the pedal up.
         float tgt = idle_target(in.ect_c);
-        if (pedal < 3 && in.rpm < tgt + 400) {
+        // In pedal limp the governor stays on too, so the limp is a held idle, not a sag.
+        gov_active_ = (pedal < 3 || in.pedal_fault) && in.rpm < tgt + 400;
+        if (gov_active_) {
             float err = tgt - in.rpm;
-            integ_ = clampf(integ_ + err * c_.idle_ki * dt, -c_.idle_q_trim_max, c_.idle_q_trim_max);
-            q += clampf(err * c_.idle_kp + integ_, -c_.idle_q_trim_max, c_.idle_q_trim_max);
+            // Proportional on error, plus anticipation on a falling rpm: coming
+            // off the pedal the engine arrives at idle fast, and fuel has to be
+            // there before it undershoots, not after.
+            p_ = err * c_.idle_kp + (in.rpm_rate < 0 ? -in.rpm_rate * c_.idle_kd : 0);
+            if (hold_) integ_ = 0;
+            else integ_ = clampf(integ_ + err * c_.idle_ki * dt, -c_.idle_q_trim_max, c_.idle_q_trim_max);
+            q += clampf(p_ + integ_, -c_.idle_q_trim_max, c_.idle_q_trim_max);
         } else {
+            p_ = 0;
             integ_ *= 0.98f;
         }
         float lim = c_.q_max.at(in.rpm);
@@ -65,8 +91,8 @@ public:
 
 private:
     const Calibration &c_;
-    float integ_ = 0, q_ = 0, limit_ = 0;
-    bool smoke_held_ = false;
+    float integ_ = 0, q_ = 0, limit_ = 0, base_ = 0, p_ = 0, idle_override_ = 0;
+    bool smoke_held_ = false, gov_active_ = false, hold_ = false;
 };
 
 // One segment's SPV events, in NE terms the timer ISR can act on directly.

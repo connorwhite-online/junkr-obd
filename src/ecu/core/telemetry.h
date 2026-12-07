@@ -56,6 +56,10 @@ inline uint32_t sample_flags(const Engine &e, const Sensors &s, const HalStatus 
     if (e.exhaust().egt_limiting()) f |= F_EGT_LIMIT;
     if (e.exhaust().wb_valid()) f |= F_WB_VALID;
     if (e.exhaust().learning()) f |= F_WB_LEARN;
+    if (c.take_time) f |= F_TAKE_TIME;
+    if (c.take_fuel) f |= F_TAKE_FUEL;
+    if (e.requested()) f |= F_TAKE_REQ;
+    if (e.stock_live()) f |= F_STOCK_LIVE;
     return f;
 }
 
@@ -103,6 +107,10 @@ inline void fill_sample(jlog::Sample &x, uint32_t t_us, uint32_t seq, const Engi
     x.set(C_RICH_CUT, ex.rich_cut() * 100);
     x.set(C_SMOKE_TRIM, (ex.smoke_scale(s.map_kpa, e.ne().rpm()) - 1) * 100);
     x.set(C_Q_LIMIT, e.fuel().limit());
+    x.set(C_STOCK_Q, e.stock().q());
+    x.set(C_HO_STATE, (float)(int)e.handover().state());
+    x.set_u32(C_HO_WAIT, e.handover().not_ready_bits());
+    x.set(C_RPM_RATE, e.rpm_rate());
 }
 
 class Telemetry {
@@ -110,7 +118,7 @@ public:
     static constexpr uint32_t SAMPLE_PERIOD_US = 10000;    // 100 Hz
     static constexpr uint32_t SCHEMA_PERIOD_US = 1000000;  // every second
 
-    Telemetry(LinkTx &tx, const char *fw) : tx_(tx), fw_(fw) {}
+    Telemetry(LinkTx &tx, const char *fw, const char *board = "junkr-ecu-revA") : tx_(tx), fw_(fw), board_(board) {}
 
     // NE ISR, tooth 0, after Engine::on_ne(). Single producer.
     void on_segment(const Engine &e) {
@@ -146,6 +154,8 @@ public:
             out += event(now_us, jlog::E_MODE, (uint32_t)(int)e.mode(), (uint32_t)mode_);
             mode_ = (int)e.mode();
         }
+        if (e.commands().handback)
+            out += event(now_us, jlog::E_HANDBACK, e.commands().handback, (uint32_t)e.ne().rpm());
         uint32_t dtc = e.commands().dtc;
         if (dtc != dtc_) { out += event(now_us, jlog::E_DTC, dtc, dtc_); dtc_ = dtc; }
         uint32_t sl = e.ne().sync_losses();
@@ -210,13 +220,13 @@ private:
     }
     size_t send_meta(const Calibration &cal) {
         char t[200];
-        int n = snprintf(t, sizeof t, "fw=%s\nformat=%d\nboard=junkr-ecu-revA\ncal_crc=%08lx\ncal_size=%u\n", fw_,
-                         jlog::FORMAT_VERSION, (unsigned long)jlog::crc32(&cal, sizeof cal), (unsigned)sizeof cal);
+        int n = snprintf(t, sizeof t, "fw=%s\nboard=%s\nformat=%d\ncal_crc=%08lx\ncal_size=%u\n", fw_,
+                         board_, jlog::FORMAT_VERSION, (unsigned long)jlog::crc32(&cal, sizeof cal), (unsigned)sizeof cal);
         return send(jlog::T_META, (const uint8_t *)t, n > 0 ? (size_t)n : 0);
     }
 
     LinkTx &tx_;
-    const char *fw_;
+    const char *fw_, *board_;
     jlog::Sample sample_;
     jlog::Injection q_[QN];
     volatile uint32_t head_ = 0, tail_ = 0, inj_lost_ = 0;
