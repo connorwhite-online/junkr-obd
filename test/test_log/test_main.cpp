@@ -246,19 +246,28 @@ void test_slow_link_drops_but_never_blocks() {
 
 void test_events_on_change() {
     Bench b;
-    b.run(0.05f);
+    b.eng.set_standalone(true);
+    b.cal.ho_take_min_run_s = 1;
+    b.s.starter = true; b.run(1.5f);
+    b.s.starter = false; b.run(2.0f);
     b.eng.set_mode(Mode::Takeover);
+    b.s.arm_switch = true;
     b.hal.arm = true;
+    b.run(3.0f);
+    TEST_ASSERT_TRUE(b.eng.commands().take_fuel);
+    b.s.arm_switch = false;   // RUN switch off: hand back
     b.run(0.05f);
     Decoded d;
     d.feed(b.tx.bytes);
-    bool mode = false, arm = false;
+    bool mode = false, arm = false, back = false;
     for (auto &e : d.events) {
         if (e.first == jlog::E_MODE && e.second == 1) mode = true;
         if (e.first == jlog::E_ARM && e.second == 1) arm = true;
+        if (e.first == jlog::E_HANDBACK && (e.second & HB_RUN_SWITCH)) back = true;
     }
     TEST_ASSERT_TRUE(mode);
     TEST_ASSERT_TRUE(arm);
+    TEST_ASSERT_TRUE(back);
 }
 
 int main() {

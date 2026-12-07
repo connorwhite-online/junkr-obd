@@ -247,7 +247,8 @@ void test_shadow_learns_stock_map() {
         eng.update(t0 + 12 * pitch, s, 0.001f);
         float q_stock = stock.q_driver.at(pedal, rpm);
         float a = stock.spill.inv_x(q_stock, rpm);
-        uint32_t t_open = t0 + (uint32_t)(a / NE_PITCH_DEG * pitch);
+        // The edge we see is the stock command, one valve response before the valve opens.
+        uint32_t t_open = t0 + (uint32_t)(a / NE_PITCH_DEG * pitch) - (uint32_t)stock.spv_open_delay_us;
         if (a / NE_PITCH_DEG < 12) eng.on_stock_spv_open(t_open, 40, s);
     }
     int i = 3, j = 2;   // pedal 50, rpm 1800

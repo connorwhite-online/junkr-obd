@@ -1,17 +1,22 @@
 // The engine controller: everything the STM32 runs, minus the HAL.
 //
 //   on_ne()/on_tdc()     from the input-capture ISRs (MAX9926 outputs)
-//   on_stock_spv_open()  from the S_SPV comparator, shadow mode only
+//   on_stock_spv_open()  from the stock ECU's SPV command edge (end of injection)
 //   update()             from the 1 kHz control loop
 //   spv_plan()           read by the NE ISR at tooth 0 to arm the SPV timer
+//
+// Who drives the valves is decided by Handover (handover.h): set_mode(Takeover)
+// only *requests* it. Commands::take_time / take_fuel are the relay commands.
 //
 // The HAL layer (src/ecu/stm32) maps Commands onto pins; this file never
 // touches hardware, so the host tests run the same code.
 #pragma once
+#include <math.h>
 #include <stdint.h>
 #include "calib.h"
 #include "exhaust.h"
 #include "fuel.h"
+#include "handover.h"
 #include "safety.h"
 #include "shadow.h"
 #include "timing.h"
@@ -32,8 +37,11 @@ struct Sensors {
     Range range = Range::P;
     bool od_switch_on = true, brake = false, starter = false;
     bool supervisor_ok = true;
-    bool arm_switch = false;          // RUN switch + user arm in the app
+    bool arm_switch = false;          // dash RUN switch closed
     float aux_v[2] = {0, 0};          // AUX_AN1/2 (EGT amp, wideband), harness volts
+    float stock_tcv_duty = 0;         // the stock ECU's TCV command, measured (rev B)
+    bool valve_fault = false;         // HAL: harness SPV disagrees with our command (rev B)
+    bool loop_overrun = false;        // HAL: the control loop ran late
 };
 
 struct Commands {
@@ -41,22 +49,47 @@ struct Commands {
     float tcv_duty = 0;
     bool svr_on = false;
     bool s1 = false, s2 = false, sl = false;
-    bool takeover = false;            // energize the takeover relays
-    bool arm_req = false;             // to the ARM AND gate
+    bool takeover = false;            // any takeover relay on (take_time || take_fuel)
+    bool take_time = false;           // rev B K2 (TCV) / TAKE_TIME
+    bool take_fuel = false;           // rev B K1 (SPV) / TAKE_FUEL
+    bool arm_req = false;             // to the ARM AND gate (rev A)
     float q = 0;
     uint32_t dtc = 0;
+    uint32_t handback = 0;            // hand-back reasons raised on this loop (0 most loops)
 };
+
+// DTCs that change what we would inject or when: any of them blocks taking
+// over, and a new one while we drive hands back. EGT/wideband faults only
+// derate (exhaust.h), so they are not here.
+constexpr uint32_t DTC_HANDBACK = DTC_NE | DTC_TIMING | DTC_PEDAL | DTC_OVERSPEED | DTC_ECT | DTC_MAP | DTC_VBATT;
 
 class Engine {
 public:
-    explicit Engine(Calibration &c) : cal_(c), fuel_(c), timing_(c), trans_(c), safety_(c), learn_(c), exh_(c) {}
+    explicit Engine(Calibration &c)
+        : cal_(c), fuel_(c), timing_(c), trans_(c), safety_(c), learn_(c), exh_(c), ho_(c) {}
 
-    void set_mode(Mode m) { mode_ = m; }
-    Mode mode() const { return mode_; }
+    // Takeover is a request; Handover decides. Shadow withdraws it at once.
+    void set_mode(Mode m) { request_ = m == Mode::Takeover; }
+    Mode mode() const { return ho_.taking() ? Mode::Takeover : Mode::Shadow; }
+    bool requested() const { return request_; }
+    // No stock ECU on the harness (bench, engine stand): nothing to agree with.
+    void set_standalone(bool s) { standalone_ = s; }
 
     void on_ne(uint32_t t_us) {
         ne_.tooth(t_us);
+        if (!ne_.synced() && ho_.taking()) {
+            // Sync lost mid-segment: give the valves back now, not at the next loop.
+            ho_.force(HB_SYNC);
+            hand_back_now(HB_SYNC);
+            return;
+        }
         if (ne_.synced() && ne_.tooth_index() == 0) {
+            stock_.on_segment();
+            if (ne_.rpm_valid()) {
+                float rpm = ne_.rpm(), seg_s = 30.0f / rpm;
+                if (last_rpm_ > 0) rpm_rate_ += 0.35f * ((rpm - last_rpm_) / seg_s - rpm_rate_);
+                last_rpm_ = rpm;
+            }
             // Plan this segment from the latest Q. The plan is only acted on
             // when fuel is allowed and ARM is up; otherwise the SPV stays open.
             plan_ = (fuel_ok_ && ne_.rpm_valid()) ? plan_spv(cal_, cmd_.q, ne_.rpm(), ne_.pitch_us())
@@ -65,9 +98,18 @@ public:
         }
     }
     void on_tdc(uint32_t t_us) { tdc_.edge(t_us, ne_); }
+    // The stock ECU's SPV command released (its end of injection) at t_us.
+    // The edge is the command; the valve opens one response time later, the
+    // same lead our own plan applies, so both compare as valve angles.
     void on_stock_spv_open(uint32_t t_us, float stock_tcv_duty, const Sensors &s) {
-        if (!ne_.rpm_valid()) return;
-        float a = ne_.angle_at(t_us);
+        if (!ne_.rpm_valid() || !ne_.pitch_us()) return;
+        float cmd = ne_.angle_at(t_us);
+        if (cmd < 0 || cmd > NE_SEG_DEG) return;
+        float a = cmd + cal_.spv_open_delay_us / (float)ne_.pitch_us() * NE_PITCH_DEG;
+        stock_.on_open(clampf(cal_.spill.at(a, ne_.rpm()), 0, 100), t_us);
+        stock_.set_tcv_duty(stock_tcv_duty);
+        // Learn only while the stock ECU is really driving the engine.
+        if (ho_.taking()) return;
         float our = plan_spv(cal_, fuel_.q(), ne_.rpm(), ne_.pitch_us()).open_deg;
         learn_.observe(ne_.rpm(), pedal(s), a, stock_tcv_duty, tdc_.advance_deg(cal_.tdc_cal_offset), our);
     }
@@ -103,12 +145,58 @@ public:
         TransOutputs to = trans_.update(tri);
         cmd_.s1 = to.s1; cmd_.s2 = to.s2; cmd_.sl = to.sl;
         cmd_.svr_on = so.svr_on;
-        cmd_.takeover = mode_ == Mode::Takeover && s.arm_switch && s.supervisor_ok;
+
+        // ---- Who drives the valves (rev B hand-over).
+        if (s.stock_tcv_duty > 0) stock_.set_tcv_duty(s.stock_tcv_duty);
+        bool idle = s.idl || s.pedal < 1;
+        bool steady_idle = idle && running_ && run_s_ > 10 && fabsf(rpm_rate_) < 100 && rpm < 1100;
+        if (!ho_.taking() && !standalone_) stock_.learn_idle(rpm, steady_idle, dt);
+        fuel_.set_idle_override(standalone_ ? 0 : stock_.idle_rpm());
+        uint32_t live = (so.pedal_fault ? DTC_PEDAL : 0) | (so.ect_fault ? DTC_ECT : 0) |
+                        (so.map_fault ? DTC_MAP : 0) | (timing_.timing_fault() ? DTC_TIMING : 0);
+        if (!ho_.taking()) dtc_at_take_ = so.dtc;
+        HoInputs hi;
+        hi.request = request_;
+        hi.standalone = standalone_;
+        hi.run_switch = s.arm_switch;
+        hi.safe_ok = s.supervisor_ok;
+        hi.starter = s.starter;
+        hi.synced = ne_.synced();
+        hi.stalled = stalled;
+        hi.rpm = rpm;
+        hi.rpm_rate = rpm_rate_;
+        hi.idle = idle;
+        hi.run_s = run_s_;
+        hi.dtc = (live | (so.dtc & ~dtc_at_take_)) & DTC_HANDBACK;
+        hi.agrees = learn_.agrees(cal_agree_segments);
+        hi.stock_live = stock_live_ = stock_.live(now_us, rpm);
+        hi.q_ours = cmd_.q;
+        hi.q_stock = stock_.q();
+        hi.adv_valid = tdc_.valid() && !stalled && !timing_.open_loop();
+        hi.adv_err = timing_.error();
+        hi.vbatt = s.vbatt;
+        hi.valve_fault = s.valve_fault;
+        hi.loop_overrun = s.loop_overrun;
+        hi.dt = dt;
+        HoOutputs ho = ho_.update(hi);
+        // Bumpless: start from what the stock ECU was doing. Standalone there
+        // is no stock ECU, and our loops were already driving.
+        if (ho.seed_time && !standalone_ && stock_.tcv_duty() > 0) timing_.seed(stock_.tcv_duty());
+        if (ho.seed_fuel && !standalone_) fuel_.seed(stock_.q());
+        if (ho_.request_cleared()) { request_ = false; ho_.ack_request_cleared(); }
+        cmd_.take_time = ho.take_time;
+        cmd_.take_fuel = ho.take_fuel;
+        cmd_.takeover = ho.take_time || ho.take_fuel;
         cmd_.arm_req = cmd_.takeover;
+        cmd_.handback = ho.reason | isr_handback_;
+        isr_handback_ = 0;
         cmd_.spv = plan_;
         cmd_.dtc = so.dtc | exh_dtc_;
         return cmd_;
     }
+
+    // Segments of agreement with the stock ECU needed before takeover.
+    uint32_t cal_agree_segments = 20000;
 
     const SpvPlan &spv_plan() const { return plan_; }
     const NeDecoder &ne() const { return ne_; }
@@ -120,8 +208,18 @@ public:
     const Exhaust &exhaust() const { return exh_; }
     Exhaust &exhaust() { return exh_; }
     const Commands &commands() const { return cmd_; }
+    const Handover &handover() const { return ho_; }
+    const StockWatch &stock() const { return stock_; }
+    float rpm_rate() const { return rpm_rate_; }
+    bool stock_live() const { return stock_live_; }
 
 private:
+    void hand_back_now(uint32_t r) {
+        cmd_.take_fuel = cmd_.take_time = cmd_.takeover = cmd_.arm_req = false;
+        isr_handback_ |= r;
+        request_ = false;
+        plan_ = SpvPlan{};
+    }
     static float pedal(const Sensors &s) { return s.pedal; }
     Calibration &cal_;
     NeDecoder ne_;
@@ -132,11 +230,13 @@ private:
     Safety safety_;
     ShadowLearner learn_;
     Exhaust exh_;
-    uint32_t exh_dtc_ = 0;
-    float run_s_ = 0;
+    Handover ho_;
+    StockWatch stock_;
+    uint32_t exh_dtc_ = 0, dtc_at_take_ = 0, isr_handback_ = 0;
+    float run_s_ = 0, rpm_rate_ = 0, last_rpm_ = 0;
     Commands cmd_;
     SpvPlan plan_{};
-    Mode mode_ = Mode::Shadow;
+    bool request_ = false, standalone_ = false, stock_live_ = false;
     bool fuel_ok_ = false, seg_planned_ = false, running_ = false;
 };
 

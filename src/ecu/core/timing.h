@@ -39,6 +39,12 @@ public:
         last_err_ = err;
         return duty_;
     }
+    // Bumpless start: continue from `duty` (the stock ECU's measured TCV duty)
+    // at the current error.
+    void seed(float duty) {
+        integ_ = clampf(duty - c_.tcv_ff - c_.tcv_kp * last_err_, -60, 60);
+        duty_ = clampf(c_.tcv_ff + c_.tcv_kp * last_err_ + integ_, 0, 95);
+    }
     float target() const { return target_; }
     float duty() const { return duty_; }
     float error() const { return last_err_; }

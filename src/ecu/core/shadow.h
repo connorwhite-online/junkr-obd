@@ -73,4 +73,48 @@ private:
     float tol_deg_ = 1.5f;
 };
 
+// The stock ECU's live command, in shadow mode and while we drive (rev B
+// keeps its outputs on a 2k2 pull-up, so its SPV and TCV edges stay visible).
+// Gives the fuel quantity it is asking for right now (through our own spill
+// model, so it compares like for like with our Q), whether it is alive, and
+// the idle speed it holds.
+class StockWatch {
+public:
+    // The stock SPV command released (end of injection) at valve angle `deg`.
+    void on_open(float q, uint32_t t_us) {
+        q_ = q;
+        last_us_ = t_us;
+        seen_ = true;
+        seen_seg_ = true;
+        n_++;
+    }
+    // Tooth 0 of every segment: no stock injection in the last one means it
+    // is cutting fuel (overrun) or dead; either way it asks for zero.
+    void on_segment() {
+        if (!seen_seg_) q_ = 0;
+        seen_seg_ = false;
+    }
+    void set_tcv_duty(float d) { tcv_ = d; }
+    // Alive: an injection seen recently, or high rpm where overrun cut is normal.
+    bool live(uint32_t now_us, float rpm) const {
+        return seen_ && ((now_us - last_us_) < 300000 || rpm > 1500);
+    }
+    // Stock idle speed, learned while it drives a warm, steady idle.
+    void learn_idle(float rpm, bool idle_steady, float dt) {
+        if (!idle_steady) return;
+        idle_s_ += dt;
+        if (idle_s_ < 3) return;
+        idle_rpm_ = idle_rpm_ > 0 ? idle_rpm_ + 0.002f * (rpm - idle_rpm_) : rpm;
+    }
+    float q() const { return q_; }
+    float tcv_duty() const { return tcv_; }
+    float idle_rpm() const { return idle_s_ >= 10 ? idle_rpm_ : 0; }
+    uint32_t count() const { return n_; }
+
+private:
+    float q_ = 0, tcv_ = 0, idle_rpm_ = 0, idle_s_ = 0;
+    uint32_t last_us_ = 0, n_ = 0;
+    bool seen_ = false, seen_seg_ = false;
+};
+
 }  // namespace ecu

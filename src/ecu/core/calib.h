@@ -91,6 +91,23 @@ struct Calibration {
     float trim_rate_lean = 0.04f;    // the same, too lean (slow on purpose)
     float rich_cut_rate = 1.5f, rich_cut_max = 0.3f;   // floor protection, per s and max fraction
 
+    // ---- Rev B hand-over (handover.h, docs/ecu-revb/FIRMWARE.md). The stock
+    // ECU stays in the truck; these decide when we may drive SPV/TCV and when
+    // we must give them back. Every number errs towards giving them back.
+    float ho_rpm_floor = 560;        // hand back below this...
+    float ho_predict_s = 0.15f;      // ...or if the rpm trend crosses it within this time
+    float ho_rpm_ceiling = 4950;     // our limiter failed: hand back
+    float ho_take_rpm_min = 600, ho_take_rpm_max = 2400;   // only take over in this band...
+    float ho_take_steady_rpm = 60, ho_take_steady_s = 1.5f; // ...when rpm has held this still this long
+    float ho_take_min_run_s = 10;    // and the engine has run this long
+    float ho_time_settle_s = 0.5f, ho_time_err_deg = 1.5f; // timing first, settled, then fuel
+    float ho_take_q_bump = 3.0f;     // |our Q - stock Q| allowed at the moment fuel changes hands
+    float ho_take_timeout_s = 5;     // timing taken but fuel never matched: give timing back
+    float ho_div_q_abs = 6, ho_div_q_rel = 0.35f, ho_div_q_idle = 4, ho_div_s = 0.4f;  // our Q vs the stock ECU's live Q
+    float ho_adv_err_max = 4, ho_adv_err_s = 1.0f;          // timing loop lost
+    float ho_vbatt_min = 9.5f;
+    int ho_max_handbacks = 3;        // automatic hand-backs per drive before we stop offering takeover
+
     // A343F shift schedule, vehicle km/h against pedal % (x).
     Table1D<4> up12{{0, 30, 60, 100}, {14, 20, 30, 45}};
     Table1D<4> up23{{0, 30, 60, 100}, {30, 40, 58, 85}};
