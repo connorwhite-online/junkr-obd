@@ -1,0 +1,6 @@
+__pycache__/
+fab/gerbers/
+junkr_ecu_b_unrouted.kicad_pcb
+*-bak
+*.kicad_prl
+fp-info-cache
