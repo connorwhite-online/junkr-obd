@@ -104,6 +104,7 @@ enum Event : uint8_t {
     E_ARM = 7,           // a = ARM readback, b = SAFE_OK
     E_LINK = 8,          // written by the ESP32: a = 1 link up, 0 link lost
     E_OVERLOAD = 9,      // a = control loop time in us that overran 1 ms
+    E_TINY = 11,         // rev B: ATtiny trip bits changed; a = trip bits (supervisor_b.h), b = its rpm
     E_HANDBACK = 10,     // rev B: valves given back to the stock ECU; a = reason bits (handover.h), b = rpm
 };
 

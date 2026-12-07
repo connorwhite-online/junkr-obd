@@ -268,6 +268,7 @@ void setup() {
         standalone = true;
     }
     hal.standalone = standalone;
+    eng.set_standalone(standalone);
 }
 
 void loop() {
@@ -287,8 +288,9 @@ void loop() {
         // Takeover needs a long run of agreement with the stock ECU, unless
         // there is no stock ECU at all (standalone, bench or engine stand).
         if (ch == 'T') {
-            if (standalone || eng.learner().agrees()) eng.set_mode(Mode::Takeover);
-            else telem.event(t2_now(), jlog::E_TAKEOVER_DENIED, eng.learner().agree_run(), 0);
+            eng.set_mode(Mode::Takeover);   // the hand-over (handover.h) decides when
+            if (eng.handover().not_ready_bits())
+                telem.event(t2_now(), jlog::E_TAKEOVER_DENIED, eng.learner().agree_run(), eng.handover().not_ready_bits());
         }
     }
 }
