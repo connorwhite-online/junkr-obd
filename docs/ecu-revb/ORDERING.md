@@ -52,7 +52,9 @@ Map the columns as Mfr Part Number and Quantity, then add all to the cart.
 
 - **176122-6 harness header**: if Mouser is out of stock, Ballenger
   Motorsports sells it as CONN-100747.
-- **Tail plug housings** (174514/5/6-6): the last digit is the key. Before
-  ordering, read the number moulded on your truck's harness plugs and match it.
+- **Tail plug housings** (174514/5/6-6): the -6 suffix is the gray key. TE
+  lists these as mates for the 64-way -6 header family, and the 2026-10-23 E8
+  fit test (a printed plug with the 176122-6 key ridges) clicked into the
+  truck's ECU, so the -6 plugs match. No check on the truck is needed.
 - **Not in the cart**: 22 and 18 AWG wire for the tails, the dash RUN switch,
   and dummy loads for J8 (only if the bench test asks for them).

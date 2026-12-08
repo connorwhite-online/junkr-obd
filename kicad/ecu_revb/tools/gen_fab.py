@@ -125,9 +125,9 @@ MOUSER_CART = [
     ("43025-0200", "Molex", 1, "J9 mate", "RUN switch plug"),
     ("43030-0007", "Molex", 4, "J9 mate", "Micro-Fit crimp terminals (2 + spares)"),
     ("61300311121", "Wurth Elektronik", 1, "J10", "UPDI header"),
-    ("174516-6", "TE Connectivity", 1, "J2 tail", "E5 plug housing (check the key digit on your harness plug)"),
-    ("174514-6", "TE Connectivity", 1, "J3 tail", "E6 plug housing (check the key digit); not at Mouser, DigiKey stocks it"),
-    ("174515-6", "TE Connectivity", 1, "J4 tail", "E8 plug housing (check the key digit)"),
+    ("174516-6", "TE Connectivity", 1, "J2 tail", "E5 plug housing; -6 is the gray key that mates the 176122-6 header"),
+    ("174514-6", "TE Connectivity", 1, "J3 tail", "E6 plug housing; not at Mouser, DigiKey stocks it"),
+    ("174515-6", "TE Connectivity", 1, "J4 tail", "E8 plug housing"),
     ("173716-1 (Loose Piece)", "TE Connectivity", 55, "tails", "small receptacles, 48 + spares, 22 AWG; Mouser 571-173716-1-LP"),
     ("173631-6 (Loose Piece)", "TE Connectivity", 20, "tails", "big receptacles, 16 + spares, 18 AWG; Mouser 571-173631-6-LP (173631-1 is reel only)"),
 ]
