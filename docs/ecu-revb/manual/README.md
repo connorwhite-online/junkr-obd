@@ -29,9 +29,33 @@ cd docs/ecu-revb/manual/src
 python3 build.py --check     # writes ../*.html and ../*.pdf, reports any page that overflows
 ```
 
-Needs Python 3 and Node with Playwright (Chromium). The text is in `content.py`; the drawings are in
-`board.py` (board views), `ill_solder.py`, `ill_parts.py`, `ill_crimp.py` and `ill_bench.py`.
-`python3 gallery.py ill_parts out.html` previews one module's figures.
+Needs Python 3 and Node with Playwright (Chromium). The text is in `content.py`.
+
+### The drawings are rendered from 3D models
+
+Every picture of a real object is hidden-line art rendered from a dimensioned 3D model, not drawn by hand:
+
+- **The board** (`la/scene.py`): every footprint placed from the KiCad PCB with KiCad's own STEP models;
+  J1 (TE 176122-6), the Micro-Fit headers, the fuses and the Nucleo are modelled from their datasheets.
+  `fig3d.py` makes the board views (placement, insertion lines, solder-side pad marks, tail maps).
+- **Hand skills and parts** (`la/kit.py`, `la/tools.py`, `fig3dk.py`): plated holes cut in half with real
+  1.6 mm FR4 and copper, solder fillets for each defect, Hakko-style tips, TE 040/070 receptacles open and
+  B-crimped, crimp dies, a housing cavity cut away, the tools plate and the parts plate.
+- **The renderer** (`la/render.html`, run by `la/render.js` in headless Chromium with three.js): silhouettes
+  and part edges from a depth/ID buffer, creases from normals, and section caps hatched like a service manual
+  (FR4 45°, metal the other way, copper solid, solder grey). Renders are cached by job in `$LA_ROOT/cache`.
+
+One-time setup (fetches the KiCad STEP models, installs three.js, builds `board.glb` in `$LA_ROOT`,
+default `/home/user/la`):
+
+```
+pip install trimesh manifold3d shapely scipy cascadio pillow
+python3 la/setup.py
+```
+
+Schematic-only diagrams (meter dials, bench lead, JP2, tail route, plug face numbering) are still drawn in
+`ill_bench.py`, `ill_parts.py` and `ill_crimp.py`. `python3 gallery.py ill_parts out.html` previews one
+module's figures.
 
 ## How the connector facts were settled
 

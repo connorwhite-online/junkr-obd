@@ -3,6 +3,8 @@ import csv
 import os
 
 import board
+import fig3d
+import fig3dk
 import ill_bench as IB
 import ill_crimp as IC
 import ill_parts as IP
@@ -64,15 +66,7 @@ def symbols_svg():
 
 
 def cover_svg():
-    v = board.BoardView("top", margin=(6, 6, 6, 6), scale=1.0)
-    v.outline()
-    v.smd_background()
-    for r in board.HAND:
-        v.part(r, "done")
-    v.part("U2", "focus")
-    for r in ("K1", "K2", "J1", "U1"):
-        v.part(r, "focus")
-    return v.render()
+    return fig3d.hero(img_w=180)
 
 
 def pins_rows():
@@ -197,7 +191,7 @@ def build():
 
     d.page("IN", "Board map and build order", (
         '<h2>THE PARTS YOU FIT, AND WHERE</h2>'
-        + F(board.view("top", ghost=(), done=board.HAND, callouts=[
+        + F(fig3d.view("top", ghost=(), done=board.HAND, callouts=[
             ("J1", "J1 harness header (64 pins)"), ("J4", "J4 E8 tail pads"), ("J3", "J3 E6 tail pads"),
             ("J2", "J2 E5 tail pads"), ("J7", "J7 AUX 2x6"), ("J8", "J8 dummy loads 2x2", "right"),
             ("J9", "J9 RUN switch 2x1", "right"), ("J10", "J10 UPDI 1x3", "left"),
@@ -253,7 +247,7 @@ def build():
 
     # ================================================================ TL
     d.page("TL", "What you need on the bench", (
-        '<h2>TOOLS</h2>' + F(IB.fig_tools_plate(), fid="JKB-TL-01")))
+        '<h2>TOOLS</h2>' + F(fig3dk.tl_tools_plate(), fid="JKB-TL-01")))
 
     d.page("TL", "Tool settings and materials", (
         '<h2>SETTINGS FOR THIS BOARD</h2>'
@@ -290,7 +284,7 @@ def build():
 
     # ================================================================ PK
     d.page("PK", "Every part you will handle", (
-        '<h2>PARTS IDENTIFICATION</h2>' + F(IP.fig_parts_plate(), fid="JKB-PK-01")))
+        '<h2>PARTS IDENTIFICATION</h2>' + F(fig3dk.pk_parts_plate(), fid="JKB-PK-01")))
 
     d.page("PK", "Inventory: tick every line before you start", (
         '<h2>HAND-FITTED PARTS FOR ONE BOARD</h2>'
@@ -342,7 +336,7 @@ def build():
             "Check U3, U4, U5, U8 (8- and 20-pin chips), U6, U7 (5-pin) and Q1, Q2, Q3, Q6 (3-pin): the marks agree.",
             "Diodes D1-D8 and D14-D18 have a band (the cathode). It must be on the same end as the bar on the printed "
             "symbol.")) +
-        F(board.view("top", ghost=board.HAND, callouts=[
+        F(fig3d.view("top", ghost=board.HAND, callouts=[
             ("U3", "U3 LM2903", "left"), ("U5", "U5 ATtiny1616"), ("U8", "U8 SN65HVD230"),
             ("U4", "U4 INA240A1", "right"), ("U6", "U6 UCC27517", "right"), ("U7", "U7 UCC27517", "right"),
             ("Q1", "Q1 2N7002", "right"), ("Q2", "Q2 2N7002", "right"), ("Q3", "Q3 2N7002", "right"),
@@ -361,12 +355,12 @@ def build():
         '<p>Soldering joins metal with a lower-melting metal (solder). The iron does not "glue" with solder: it heats the '
         'two metal parts until they are hot enough to melt solder themselves. Solder then flows over them like water over '
         'clean glass and, when it cools, holds and connects them. <b>Heat the parts, not the solder.</b></p>'
-        + F(ISO.fig_iron_parts(), fid="JKB-SS-01") +
+        + F(fig3dk.ss_iron_parts(), fid="JKB-SS-01") +
         '<p><b>Flux</b> is the brown stuff inside the solder wire. When it melts it cleans the metal so solder can stick '
         '(called <b>wetting</b>). Flux burns off in a few seconds; that is why a joint you keep heating goes dull and '
         'lumpy. Adding a dab of fresh flux fixes most stubborn joints.</p>'
         '<h3>KEEP THE TIP TINNED</h3>'
-        + F(ISO.fig_tinning(), fid="JKB-SS-02") +
+        + F(fig3dk.ss_tinning(), fid="JKB-SS-02") +
         step(1, "Practice: tin the tip", subs(
             "Fit the 2.4 mm chisel tip with the station off and cold. Set 340 °C and wait for it to reach temperature.",
             "Wipe the tip in the brass curls, then feed 0.8 mm solder onto both flat faces of the chisel until they "
@@ -380,7 +374,7 @@ def build():
         '<p>Every part you fit is a <b>through-hole</b> part: its legs (leads or pins) go through holes in the board and '
         'are soldered on the other side, the <b>solder side</b>. Each hole is lined with copper (it is <b>plated</b>), '
         'so the solder runs up inside it and connects every copper layer of the board.</p>'
-        + F(ISO.fig_tht_steps(), fid="JKB-SS-03") +
+        + F(fig3dk.ss_tht_steps(), fid="JKB-SS-03") +
         step(1, "Hold the iron like a pen", subs(
             "Grip below the black ring, the way you hold a pencil. Rest your wrist or little finger on the bench.",
             "Hold the solder in the other hand with 5-8 cm sticking out.")) +
@@ -401,13 +395,13 @@ def build():
             'shows around the pin: that means the hole filled.</p>'
             + hint("If solder balls up and will not flow, something is not hot enough or not clean. Add flux and "
                    "touch again; do not add more solder."),
-            F(ISO.fig_pth_fill(), fid="JKB-SS-04"))))
+            F(fig3dk.ss_pth_fill(), fid="JKB-SS-04"))))
 
     d.page("SS", "Lesson 3: judge your joints", (
         '<h2>LESSON 3: GOOD AND BAD JOINTS</h2>'
         '<p>Look at every joint the moment you make it, and again at the end of each step. Compare it with this chart. '
         'Fixing a bad joint takes seconds; finding it later, when the board does not work, can take hours.</p>'
-        + F(ISO.fig_joint_chart(), fid="JKB-SS-05") +
+        + F(fig3dk.ss_joint_chart(), fid="JKB-SS-05") +
         '<h3>FIXES</h3>' + grid([
             ["Too little", "Add a dab of flux, reheat pad and pin, feed a little more solder."],
             ["Too much / ball", "Put fresh wick on it with the iron (Lesson 4), then redo with less."],
@@ -424,19 +418,19 @@ def build():
         '<p>This board has four copper layers, and two of them are almost solid copper sheets (ground and power '
         '<b>planes</b>). A pin joined to a plane is like trying to boil water in a frying pan in the snow: the heat '
         'leaves as fast as you put it in.</p>'
-        + F(ISO.fig_heat(), fid="JKB-SS-06") +
+        + F(fig3dk.ss_heat(), fid="JKB-SS-06") +
         two('<h3>TRIMMING LEADS</h3><p>After a joint has cooled, cut the extra lead with flush cutters just above the '
             'top of the fillet. Leave 1-1.5 mm. Cut with the flat face of the cutters toward the board so the stub is '
             'square. Do not cut into the solder: it cracks the joint.</p>'
             '<p>Headers (J1, J7-J10), the Nucleo pins and the relays do not need trimming: their pins are already the '
             'right length.</p>',
-            F(ISO.fig_trim(), fid="JKB-SS-07")) +
+            F(fig3dk.ss_trim(), fid="JKB-SS-07")) +
         two('<h3>REMOVING SOLDER WITH WICK</h3><p>Desolder wick is a braid of fine copper soaked in flux. Heated on top '
             'of solder, it sucks the solder in like a sponge. Use it to clear bridges, take off too much solder, or empty '
             'a hole to remove a part.</p>'
             + notice("Never pull a part out while its pins are still soldered. Empty every hole first, or the plating "
                      "comes out with the pin."),
-            F(ISO.fig_wick(), fid="JKB-SS-08"))))
+            F(fig3dk.ss_wick(), fid="JKB-SS-08"))))
 
     d.page("SS", "Practice exercises on a bare board", (
         '<h2>PRACTICE BEFORE THE REAL BOARD</h2>'
@@ -476,16 +470,16 @@ def build():
         '<p>The tail plugs do not use solder. Each wire gets a small metal <b>terminal</b> squeezed onto it (a '
         '<b>crimp</b>). Done right, the metal wings are pressed into the copper so hard that the joint is gas-tight, '
         'stronger than the wire, and immune to vibration. This is how every wire in the truck is made.</p>'
-        + F(IC.fig_terminal_anatomy(), fid="JKB-CR-01") +
+        + F(fig3dk.cr_anatomy(), fid="JKB-CR-01") +
         '<p>There are two sizes. The <b>small</b> terminal (TE 173716-1) takes 22 AWG wire. The <b>big</b> one '
         '(TE 173631-6) takes 18 AWG and goes in the big cavities that carry power, ground, and the valve currents.</p>'
-        + F(IC.fig_strip(), fid="JKB-CR-02") +
+        + F(fig3dk.cr_strip(), fid="JKB-CR-02") +
         notice("Never put solder on the crimp end of a wire. Solder makes the strands stiff and the crimp loose; the wire "
                "then breaks right behind the terminal from vibration.")))
 
     d.page("CR", "Lesson 6: crimp and inspect", (
         '<h2>LESSON 6: MAKE A CRIMP</h2>'
-        + F(IC.fig_crimp_steps(), fid="JKB-CR-03") +
+        + F(fig3dk.cr_crimp_steps(), fid="JKB-CR-03") +
         step(1, "Pick the nest", subs(
             "An open-barrel crimper has several nests (shaped slots). Use the smallest one that the conductor wings "
             "fit into without touching the sides.",
@@ -496,15 +490,15 @@ def build():
             "Push the stripped wire in until the jacket touches the back of the conductor wings.",
             "Squeeze firmly and fully until the ratchet releases (or the jaws close).")) +
         '<h3>INSPECT EVERY CRIMP</h3>'
-        + F(IC.fig_crimp_inspect(), fid="JKB-CR-04")))
+        + F(fig3dk.cr_inspect(), fid="JKB-CR-04")))
 
     d.page("CR", "Lesson 7: test, load and remove", (
-        two(F(IC.fig_pull(), fid="JKB-CR-05"),
+        two(F(fig3dk.cr_pull(), fid="JKB-CR-05"),
             '<h2>LESSON 7: PULL, LOAD, REMOVE</h2>'
             '<p>Every crimp gets a pull test before it goes into a plug. A crimp that pulls off on the bench would have '
             'come off in the truck.</p>') +
-        F(IC.fig_housing_load(), fid="JKB-CR-06") +
-        two(F(IC.fig_extract(), fid="JKB-CR-07"),
+        F(fig3dk.cr_housing_load(), fid="JKB-CR-06") +
+        two(F(fig3dk.cr_extract(), fid="JKB-CR-07"),
             '<h3>PRACTICE</h3>' +
             step("E6", "Ten good crimps", subs(
                 "Strip, crimp and inspect 10 small and 5 big practice terminals.",
@@ -549,7 +543,7 @@ def build():
     # ---- STEP A
     d.page("AS", "Step A: small headers J10, J7, J8, J9", (
         '<h2>STEP A: SMALL HEADERS</h2><span class="time">45 min</span>'
-        + F(board.view("top", new=["J10", "J7", "J8", "J9"], callouts=[
+        + F(fig3d.view("top", new=["J10", "J7", "J8", "J9"], callouts=[
             ("J10", "J10 UPDI 1x3 (no orientation)", "left"), ("J7", "J7 AUX 2x6", "right"),
             ("J8", "J8 2x2", "right"), ("J9", "J9 RUN 2x1", "right")]), fid="JKB-AS-01") +
         two(step(1, "Fit J10", subs(
@@ -560,12 +554,12 @@ def build():
                 "way round: line the pegs up, push the header down until the base is flat.",
                 "Solder one end pin, check it is flat, solder the far end pin, then the rest.",
                 "Do not solder the pegs (they are plastic).")),
-            F(IP.fig_microfit_orient(), fid="JKB-AS-02")) +
+            F(fig3dk.as_microfit_side(), fid="JKB-AS-02")) +
         hint("This is your warm-up: easy pins, no polarity to get wrong, no ground planes. Take your time and compare "
              "every joint with SS-3.")))
 
     d.page("AS", "Step A: solder side and inspection", (
-        F(board.view("bottom", new=["J10", "J7", "J8", "J9"], callouts=[
+        F(fig3d.view("bottom", new=["J10", "J7", "J8", "J9"], callouts=[
             ("J10", "J10 (3 pins)", "right"), ("J7", "J7 (12 pins)", "left"), ("J8", "J8 (4)", "left"),
             ("J9", "J9 (2)", "left")]), fid="JKB-AS-03") +
         step(3, "Inspect", subs(
@@ -579,8 +573,8 @@ def build():
         '<h2>STEP B: J1 HARNESS HEADER</h2><span class="time">1.5 h</span>'
         '<p>J1 is the same 64-way header the stock ECU uses: the truck\'s E5, E6 and E8 plugs click into it. It takes the '
         'most strain of any part, so it must sit perfectly flat and square, with every pin fully soldered.</p>'
-        + F(board.view("top", new=["J1"], done=DONE_A, callouts=[("J1", "J1 TE 176122-6", "left")]), fid="JKB-AS-04") +
-        F(IP.fig_j1_seat(), fid="JKB-AS-05")))
+        + F(fig3d.view("top", new=["J1"], done=DONE_A, callouts=[("J1", "J1 TE 176122-6", "left")]), fid="JKB-AS-04") +
+        F(fig3dk.as_j1_seat(), fid="JKB-AS-05")))
 
     d.page("AS", "Step B: fit and solder J1", (
         step(1, "Dry fit", subs(
@@ -601,7 +595,7 @@ def build():
             "Give them up to 8 seconds; the solder must show around the pin on the top side.",
             "After every 10 pins, stop and let the header cool for a minute: the plastic is tough but not "
             "unlimited.")) +
-        F(board.view("bottom", new=["J1"], done=DONE_A, callouts=[("J1", "J1: 64 pins, two rows", "left")],
+        F(fig3d.view("bottom", new=["J1"], done=DONE_A, callouts=[("J1", "J1: 64 pins, two rows", "left")],
                      crop=(36, 10, 164, 34), scale=1.35, margin=(40, 16, 20, 6)), fid="JKB-AS-06") +
         step(4, "Inspect", subs(
             "64 joints, each a full volcano. Look between every pair: no bridges.",
@@ -616,7 +610,7 @@ def build():
         '<p>U1 turns 12 V into the 5 V that runs the board. It is the only flat (surface-mount) part you fit. Its '
         'metal tab is soldered to a big copper pad that is also ground, so it takes real heat. Read this page twice '
         'before you start.</p>'
-        + F(ISO.fig_to263_full(), fid="JKB-AS-07") +
+        + F(fig3dk.as_u1(), fid="JKB-AS-07") +
         step(1, "Prepare", subs(
             "Look at the pads: JLCPCB may have left a thin coat of solder on them. That is fine and helps.",
             "Flux all five pads generously.",
@@ -637,14 +631,14 @@ def build():
 
     d.page("AS", "Step C: C1 and C3 capacitors", (
         '<h2>STEP C (CONTINUED): C1 AND C3</h2>'
-        + two(F(IP.fig_cap_polarity(), fid="JKB-AS-08"),
+        + two(F(fig3dk.as_cap_polarity(), fid="JKB-AS-08"),
               '<p>These are <b>electrolytic</b> capacitors: small tanks that smooth the power. They have a plus and a minus '
               'leg and must go in the right way round.</p>'
               + caution("An electrolytic fitted backwards can bulge, leak or pop when powered. Check twice: long lead "
                         "and the board's '+' on the same side; stripe on the shaded half.")) +
-        F(board.view("top", new=["U1", "C1", "C3"], done=DONE_B, callouts=[
+        F(fig3d.view("top", new=["U1", "C1", "C3"], done=DONE_B, callouts=[
             ("U1", "U1 LM2592HVS-5.0", "right"), ("C1", "C1 47 µF 63 V (printed 100u 63V)", "right"),
-            ("C3", "C3 220 µF 25 V (printed 220u 16V)", "right")]), fid="JKB-AS-09") +
+            ("C3", "C3 220 µF 25 V (printed 220u 16V)", "right")], max_h=72), fid="JKB-AS-09") +
         step(4, "Fit C1 and C3", subs(
             "C1 is 47 µF 63 V; C3 is 220 µF 25 V. Read the can: do not swap them.",
             "Long lead (+) into the square pad. The stripe faces the shaded half of the circle.",
@@ -696,10 +690,10 @@ def build():
         '<p>Q4 and Q7 switch the spill valve and the timing valve to ground when this board drives them. Q5 lets the '
         'spill valve current circulate between pulses. They stand upright with no heatsink: each valve pulse is a few '
         'thousandths of a second.</p>'
-        + F(IP.fig_to220_orient(), fid="JKB-AS-12") +
-        F(board.view("top", new=["Q4", "Q5", "Q7"], done=DONE_C, callouts=[
+        + F(fig3dk.as_to220(), fid="JKB-AS-12") +
+        F(fig3d.view("top", new=["Q4", "Q5", "Q7"], done=DONE_C, callouts=[
             ("Q4", "Q4 IRL540N (SPV)", "right"), ("Q5", "Q5 IRF9540N (P-channel)", "right"),
-            ("Q7", "Q7 IRL540N (TCV)", "right")], crop=(100, 20, 200, 100), scale=1.6,
+            ("Q7", "Q7 IRL540N (TCV)", "right")], max_h=78, crop=(100, 20, 200, 100), scale=1.6,
                      margin=(14, 16, 64, 6)), width="80%", fid="JKB-AS-13", center=True) +
         step(1, "Fit and solder", subs(
             "Read the print on each part. IRL540N goes in Q4 and Q7. IRF9540N goes in Q5 only.",
@@ -712,7 +706,7 @@ def build():
     # ---- STEP E
     d.page("AS", "Step E: K1, K2 relays", (
         '<h2>STEP E: THE RELAYS</h2><span class="time">30 min</span>'
-        + two(F(IP.fig_relay_orient(), fid="JKB-AS-14"),
+        + two(F(fig3dk.as_relay_pins(), fid="JKB-AS-14"),
               '<p>K1 switches the spill valve, K2 the timing valve. At rest (no power), each connects the valve to the '
               'stock ECU. These two parts are the heart of the "never stall" design: their joints must be perfect.</p>'
               + step(1, "Fit", subs(
@@ -722,8 +716,8 @@ def build():
                   "Turn over (support the relays), solder two diagonal corner pins, check flat, then all eight.",
                   "The contact pins carry valve current and some join planes: give them full fillets.")) +
               step(3, "Inspect", subs("16 joints, both relays flat, no bridges between the paired pins."))) +
-        F(board.view("top", new=["K1", "K2"], done=DONE_D, callouts=[
-            ("K1", "K1 G2RL-2 (SPV)", "right"), ("K2", "K2 G2RL-2 (TCV)", "right")]), fid="JKB-AS-15")))
+        F(fig3d.view("top", new=["K1", "K2"], done=DONE_D, callouts=[
+            ("K1", "K1 G2RL-2 (SPV)", "right"), ("K2", "K2 G2RL-2 (TCV)", "right")], max_h=78), fid="JKB-AS-15")))
 
     # ---- CHECKPOINT 2
     d.page("AS", "Checkpoint 2: the stock path", (
@@ -769,9 +763,9 @@ def build():
             "Smooth it down: no bubbles, no tape over any hole."))))
 
     d.page("AS", "Step F: fit and solder the Nucleo", (
-        F(board.view("top", new=["U2"], done=DONE_E, callouts=[("U2", "U2 NUCLEO-H753ZI\nST-LINK USB at the LEFT edge", "left")]),
+        F(fig3d.view("top", new=["U2"], done=DONE_E, callouts=[("U2", "U2 NUCLEO-H753ZI\nST-LINK USB at the LEFT edge", "left")]),
           fid="JKB-AS-17", width="86%", center=True) +
-        F(IP.fig_nucleo_seat(), fid="JKB-AS-18") +
+        F(fig3dk.as_nucleo_section(), fid="JKB-AS-18") +
         step(4, "Dry fit", subs(
             "Component side up, ST-LINK USB at the board's left edge. Lower the Nucleo so the pins under its two long "
             "headers go into the two rows of 70 holes each. Press it down evenly until it sits flat on the tape.",
@@ -789,7 +783,7 @@ def build():
 
     d.page("AS", "Checkpoint 3: power with the Nucleo", (
         '<h2>CHECKPOINT 3: FULL POWER</h2><span class="time">15 min</span>'
-        + F(board.view("bottom", new=["U2"], done=DONE_E, callouts=[("U2", "U2: 2 rows of 70", "left")]),
+        + F(fig3d.view("bottom", new=["U2"], done=DONE_E, callouts=[("U2", "U2: 2 rows of 70", "left")]),
             fid="JKB-AS-19") +
         step(1, "Resistance checks, power OFF", subs(
             "Repeat the three checks of CHECKPOINT 1. 5 V to ground now reads lower (the Nucleo is on it): above 50 Ω "
@@ -812,7 +806,7 @@ def build():
         'the truck\'s own plug did. Cavity N of each plug goes to tail pad N of the same name. No exceptions, no '
         'skipped cavities: fill all 64, even the ones the truck does not use.</p>'
         + F(IC.fig_tail_route(), fid="JKB-AS-20") +
-        step(1, "Cut and strip", F(IC.fig_wire_prep(), fid="JKB-AS-21") + grid([
+        step(1, "Cut and strip", F(fig3dk.as_wire_prep(), fid="JKB-AS-21") + grid([
             ["E8 (J4)", "22", "6: cavities 1, 2, 11, 12, 13, 22", "16", "174515-6"],
             ["E6 (J3)", "16", "none", "16", "174514-6"],
             ["E5 (J2)", "26", "10: cavities 1, 2, 11, 12, 13, 14, 15, 24, 25, 26", "16", "174516-6"],
@@ -850,7 +844,7 @@ def build():
             "Unplug, and carry on loading from that wire."))))
 
     d.page("AS", "Step G: load and solder, one wire at a time", (
-        F(board.tail_map("top"), fid="JKB-AS-24") +
+        F(fig3d.tail_map("top"), fid="JKB-AS-24") +
         two(step(4, "Load and solder in pairs", subs(
                 "Take the next wire. Click it into cavity N of the plug (tug test).",
                 "Push its free end into tail pad N from the TOP of the board, until the jacket is 0.5-1 mm above the "
@@ -860,7 +854,7 @@ def build():
                 "then E5.")) +
             step(5, "Close the lock", subs(
                 "When a plug is full, push its locking bar home (if it has one). Every terminal is checked by it."))
-            , F(IC.fig_tail_solder(), fid="JKB-AS-25")) +
+            , F(fig3dk.as_tail_solder(), fid="JKB-AS-25")) +
         notice("Big cavities take big terminals on 18 AWG wire, and big tail pads take the same wire. If a wire of the "
                "wrong size turns up in a pad, the mapping has slipped: stop and check the last few wires.") +
         hint("Leave the wires a little loose between board and plug while you work; you will dress and sleeve them at "
@@ -884,7 +878,7 @@ def build():
 
     d.page("AS", "Checkpoint 4: all 64 pins", (
         '<h2>CHECKPOINT 4: EVERY CAVITY REACHES ITS PIN</h2><span class="time">1 h</span>'
-        + F(board.tail_map("bottom"), fid="JKB-AS-26") +
+        + F(fig3d.tail_map("bottom"), fid="JKB-AS-26") +
         step(1, "Continuity, cavity by cavity", subs(
             "Board unpowered, plugs not plugged in anywhere.",
             "Meter on beep. One probe on tail pad N's solder joint (bottom view above), the other pushed gently into "
