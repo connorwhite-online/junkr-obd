@@ -106,30 +106,30 @@ def bom():
 # ---- JLCPCB assembly (small parts) + Mouser cart (the parts Connor solders) ----
 # JLC fits every SMD part that has an LCSC number in sourcing.csv. These stay
 # with the builder: through-hole parts, the Nucleo, the tails, and U1 (the TI
-# LM2596HVS-5.0 is out of stock at LCSC; the in-stock one is another brand).
+# buck regulator, bought from Mouser).
 HAND_REFS = {"U1", "U2", "J1", "J2", "J3", "J4", "J7", "J8", "J9", "J10", "K1", "K2", "Q4", "Q5", "Q7", "C1", "C3"}
 
 # Mouser cart for ONE board: manufacturer part number, maker, qty, refs, note.
 MOUSER_CART = [
-    ("NUCLEO-H743ZI2", "STMicroelectronics", 1, "U2", "engine CPU; move JP2 to 5-6 before soldering"),
-    ("176122-6", "TE Connectivity", 1, "J1", "harness header; also Ballenger Motorsports CONN-100747"),
+    ("NUCLEO-H753ZI", "STMicroelectronics", 1, "U2", "engine CPU, same MB1364 board as the obsolete H743ZI2; move JP2 to 5-6 before soldering"),
+    ("176122-6", "TE Connectivity", 1, "J1", "harness header; not stocked at Mouser/DigiKey, buy Ballenger Motorsports CONN-100747"),
     ("G2RL-2 DC12", "Omron", 2, "K1,K2", "SPV and TCV relays"),
     ("IRL540NPBF", "Infineon", 2, "Q4,Q7", "SPV and TCV low side"),
     ("IRF9540NPBF", "Infineon", 1, "Q5", "SPV recirculation"),
-    ("LM2596HVS-5.0/NOPB", "Texas Instruments", 1, "U1", "5 V buck, TO-263"),
-    ("EEU-FR1J101", "Panasonic", 1, "C1", "100 uF 63 V input cap"),
-    ("EEU-FR1C221", "Panasonic", 1, "C3", "220 uF 16 V output cap"),
+    ("LM2592HVS-5.0/NOPB", "Texas Instruments", 1, "U1", "5 V buck, TO-263-5, 60 V in, 2 A; same pinout as LM2596"),
+    ("EEU-FC1J470", "Panasonic", 1, "C1", "47 uF 63 V input cap, 8 mm, 3.5 mm pitch"),
+    ("EEU-FR1E221", "Panasonic", 1, "C3", "220 uF 25 V output cap, 8 mm, 3.5 mm pitch"),
     ("43045-1212", "Molex", 1, "J7", "AUX header"),
     ("43045-0412", "Molex", 1, "J8", "dummy-load header"),
     ("43045-0212", "Molex", 1, "J9", "RUN switch header"),
     ("43025-0200", "Molex", 1, "J9 mate", "RUN switch plug"),
     ("43030-0007", "Molex", 4, "J9 mate", "Micro-Fit crimp terminals (2 + spares)"),
     ("61300311121", "Wurth Elektronik", 1, "J10", "UPDI header"),
-    ("174516-6", "TE Connectivity", 1, "J2 tail", "E5 plug housing (check the key digit on your harness plug)"),
-    ("174514-6", "TE Connectivity", 1, "J3 tail", "E6 plug housing (check the key digit)"),
-    ("174515-6", "TE Connectivity", 1, "J4 tail", "E8 plug housing (check the key digit)"),
-    ("173716-1", "TE Connectivity", 55, "tails", "small receptacles, 48 + spares, 22 AWG"),
-    ("173631-1", "TE Connectivity", 20, "tails", "big receptacles, 16 + spares, 18 AWG"),
+    ("174516-6", "TE Connectivity", 1, "J2 tail", "E5 plug housing; -6 is the gray key that mates the 176122-6 header"),
+    ("174514-6", "TE Connectivity", 1, "J3 tail", "E6 plug housing; not at Mouser, DigiKey stocks it"),
+    ("174515-6", "TE Connectivity", 1, "J4 tail", "E8 plug housing"),
+    ("173716-1 (Loose Piece)", "TE Connectivity", 55, "tails", "small receptacles, 48 + spares, 22 AWG; Mouser 571-173716-1-LP"),
+    ("173631-6 (Loose Piece)", "TE Connectivity", 20, "tails", "big receptacles, 16 + spares, 18 AWG; Mouser 571-173631-6-LP (173631-1 is reel only)"),
 ]
 
 

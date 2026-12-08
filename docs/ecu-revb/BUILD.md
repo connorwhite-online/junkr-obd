@@ -18,7 +18,7 @@ Wash the flux off around the input dividers. Flux residue at 100k shows up as se
 
 ## 2. Power parts
 
-1. U1 LM2596HVS-5.0 (TO-263, solder the tab), L1, D8, C1-C3, F1-F3.
+1. U1 LM2592HVS-5.0 (TO-263, solder the tab; the board's U1 value text still says LM2596HVS-5.0), L1, D8, C1-C3, F1-F3.
 2. Power up from a bench supply at 12 V with a 200 mA limit, before the
    Nucleo goes on. Check 5 V at the Nucleo's E5V pad.
 
@@ -31,7 +31,7 @@ Wash the flux off around the input dividers. Flux residue at 100k shows up as se
 
 ## 4. The Nucleo
 
-1. On the NUCLEO-H743ZI2, move **JP2 to 5-6 (E5V)**, so it takes 5 V from this board.
+1. On the NUCLEO-H753ZI (the H743ZI2 is obsolete; same MB1364 board), move **JP2 to 5-6 (E5V)**, so it takes 5 V from this board.
 2. Put Kapton tape on the area under the Nucleo, or use nylon spacers.
    Nothing on this board sits under it.
 3. Set the Nucleo flat on the board, with the ST-LINK USB at the left edge.
@@ -49,7 +49,7 @@ Wash the flux off around the input dividers. Flux residue at 100k shows up as se
 
 ## 6. Flash and bench test before the truck
 
-1. Flash the ATtiny over UPDI (J10), then the STM32 over the Nucleo's USB.
+1. Flash the ATtiny over UPDI (J10), then the STM32 over the Nucleo's USB (env `ecu-b`; the nucleo_h743zi target also runs on the H753ZI).
 2. With the RUN switch off, check that both relays stay off with power on.
 3. Bench test the [VERIFY] list in [README.md](README.md) before driving on
    the road. Shadow mode (RUN switch off) is safe to run in the truck from
