@@ -284,11 +284,11 @@ def fig_bench_power():
     s.text(25, 85, "12.0 V. Current limit 0.10 A for\nthe first power-up, 0.30 A later.", size=2.0, anchor="middle")
     s.path("M%s,%s C%s,%s %s,%s %s,%s" % (39, 75, 90, 82, red[0], 70, red[0], red[1] + 2.4), sw=XTHK)
     s.path("M%s,%s C%s,%s %s,%s %s,%s" % (11, 75, 30, 92, blk[0], 66, blk[0], blk[1] + 2.4), sw=MED, dash="2 0.8")
-    s.text(60, 50, "J1 seen from OUTSIDE the board edge, looking at the pin\n"
-                   "tips: the E8 end is on YOUR RIGHT. Row positions are drawn\n"
-                   "from the layout. Before you switch on, beep each terminal\n"
-                   "to its tail pad: red to E8 pad 12, black to E5 pad 13.\n"
-                   "Beep = right tab. No beep = find the right one first.", size=2.0)
+    s.text(60, 50, "J1 seen from OUTSIDE the board edge, board below, looking at\n"
+                   "the pin tips: E8 on YOUR RIGHT, E5 on your left. E8-12 is the\n"
+                   "right end of the LOWER row (next to the board), E5-13 the left\n"
+                   "end of the UPPER row. Both are wide pins. Beep each terminal to\n"
+                   "its tail pad once pushed on: red to E8 pad 12, black to E5 pad 13.", size=2.0)
     s.text(100, 75, "solid = red lead (+)\ndashed = black lead (-)", size=2.0)
     return s.svg()
 

@@ -271,8 +271,8 @@ def build():
             ["Solder, 1.0-1.2 mm", "same alloy", "about 50 g", "J1, U1 tab, ground pins, 18 AWG"],
             ["Flux", "no-clean or rosin pen, plus a tub of tacky flux", "1 each", "every joint, rework"],
             ["Desolder wick", "2.0-2.5 mm", "1 roll", "bridges, mistakes"],
-            ["Hook-up wire, 22 AWG", "stranded, PVC or GXL, about 1.6-2.0 mm outside", "about 8 m (48 x 150 mm + practice)", "small tail wires"],
-            ["Hook-up wire, 18 AWG", "stranded, PVC or GXL, about 2.0-2.6 mm outside", "about 3 m (16 x 150 mm + practice)", "big tail wires, bench lead"],
+            ["Hook-up wire, 22 AWG", "stranded, PVC or GXL, about 1.6-2.0 mm outside", "about 14 m (48 x 250 mm + practice)", "small tail wires"],
+            ["Hook-up wire, 18 AWG", "stranded, PVC or GXL, about 2.0-2.6 mm outside", "about 5 m (16 x 250 mm + practice)", "big tail wires, bench lead"],
             ["Wire for the RUN lead", "22 AWG, two colours", "length to the dash + 30 cm", "J9 to the switch"],
             ["Braided sleeve", "PET, 10-13 mm", "1 m", "the three tails"],
             ["Heat-shrink", "assorted 3-12 mm", "1 pack", "sleeve ends, labels, RUN lead"],
@@ -818,30 +818,36 @@ def build():
             ["E5 (J2)", "26", "10: cavities 1, 2, 11, 12, 13, 14, 15, 24, 25, 26", "16", "174516-6"],
             ["TOTAL", "64", "16 big (18 AWG)", "48 small (22 AWG)", ""],
         ], ["PLUG", "WIRES", "BIG (18 AWG, 173631-6)", "SMALL (22 AWG, 173716-1)", "HOUSING"], cls="tight")) +
-        hint("150 mm is the design length (the same as the rev C tap board). Before cutting all 64, hold the board "
-             "and a single wire up behind the glovebox next to the stock ECU. If it needs to be longer, cut them all "
-             "longer (up to 250 mm), but keep every wire in a tail the same length.") +
+        notice("Set the length before you cut. It depends on where the tray sits next to the stock ECU, and that "
+               "is chosen in the truck. With the glovebox out, hold the tray where it will mount and measure from its "
+               "lid slots to the stock ECU's plug face along the path the tails will take: that is <b>L</b>. Cut every "
+               "wire to <b>L + 80 mm</b> (pad and lid 25 mm, plug body 25 mm, slack 30 mm), and never shorter than "
+               "150 mm. All 64 the same length. If you would rather not measure, 250 mm suits any spot within about "
+               "17 cm of the ECU; the extra just bundles up.") +
         step(2, "Crimp one end of each wire", subs(
             "Work one plug at a time. Crimp the right size terminal on one end of each wire, inspect it (CR-2) and "
             "pull-test it. Lay them out in order.",
             "Strip 4 mm on the other end and tin it thinly (CR-1, B)."))))
 
-    d.page("AS", "Step G: prove where cavity 1 is", (
-        '<h2>STEP G (CONTINUED): FIND CAVITY 1, FOR SURE</h2>'
-        '<p>A plug looks almost the same turned round or flipped. The one-wire test removes all doubt, using J1 '
-        'itself: the tail plug fits J1 exactly the way it will fit the stock ECU, and every J1 pin is already '
-        'connected to the tail pad of the same number.</p>'
+    d.page("AS", "Step G: where cavity 1 is", (
+        '<h2>STEP G (CONTINUED): FIND CAVITY 1</h2>'
+        '<p>Toyota numbers every harness plug the same way: hold it with the <b>lock on top</b> and look at the '
+        '<b>mating face</b>; cavity 1 is at the upper left, the top row counts left to right, and the second row '
+        'carries on below (EWD269F page 5, and the plug drawings on page 210). Your new plugs are the same parts the '
+        'truck uses, so the same rule holds. From the <b>wire side</b>, where you load terminals, everything is turned '
+        'over: cavity 1 is at the upper <b>right</b>.</p>'
         + F(IC.fig_housing_faces(), fid="JKB-AS-22") +
-        F(IC.fig_cavity_test(), fid="JKB-AS-23") +
-        step(3, "One-wire test, for each plug", subs(
-            "Load ONE crimped wire into the cavity you believe is <b>1</b> (for E5 and E8: the end of a row with two "
-            "big cavities). It clicks.",
+        '<p class="small">Two independent facts agree with this drawing. The board\'s J1 pads put the wide (big-pin) '
+        'columns at pins 1, 2 and 11 of E8 and 1, 2, 11, 12, 13 of E5, exactly where Toyota\'s wiring diagram puts the '
+        'power and ground wires. And TE\'s 3D model of the plug puts its lock on that same top row. Because E5 and E8 '
+        'have two big columns at one end and one or three at the other, the plugs can only be read one way.</p>'
+        + F(IC.fig_cavity_test(), fid="JKB-AS-23", width="78%", center=True) +
+        step(3, "Quick check, one plug at a time", subs(
+            "Load ONE crimped wire into cavity <b>1</b>, using view B. It clicks.",
             "Click the plug onto its place on J1 (E8 plug on the E8 part, and so on), board unpowered.",
-            "Meter on beep: the wire's free end to the bare tail pad 1 of that plug. <b>Beep = that cavity is 1.</b> "
-            "Mark it on the plug with a paint pen.",
-            "Do the same for the first cavity of the second row: E8 cavity 12, E6 cavity 9, E5 cavity 15 "
-            "(cavity 14 is ground and beeps to other grounds, so use 15). Beep = you know both rows.",
-            "No beep: unplug, remove the terminal (CR-3) and try the next likely cavity."))))
+            "Meter on beep: the wire's free end to the bare tail pad 1 of that plug. It beeps. This checks your "
+            "hands, not the drawing: it catches a plug held upside down before 21 more wires go in.",
+            "Unplug, and carry on loading from that wire."))))
 
     d.page("AS", "Step G: load and solder, one wire at a time", (
         F(board.tail_map("top"), fid="JKB-AS-24") +

@@ -263,34 +263,39 @@ def plug_pins(plug):
 
 
 def fig_housing_faces():
-    W, H = 180, 76
+    W, H = 180, 100
     s = Svg(W, H)
-    s.text(3, 5, "CAVITY NUMBERS AND SIZES (same layout as the board's tail pads, 2.4x size)", size=2.5, weight="bold")
-    k = 2.4
-    x = 4
-    for plug in ("E8", "E6", "E5"):
-        pins = plug_pins(plug)
-        wid = max(p[1] for p in pins) + 4.5
-        if plug != "E5":
-            pass
-        ox, oy = x, 18
-        Wd = wid * k
-        if ox + Wd > W:
-            ox, oy = 4, 50
-        s.rect(ox, oy - 4.5, Wd, 2.8 * k + 9, sw=MED, r=1.5)
-        for n, px, py, big in pins:
-            X, Y = ox + (px + 2.2) * k, oy + py * k
-            r = (1.15 if big else 0.95) * k
-            s.circle(X, Y, r, sw=THK if big else MED, fill="#fff")
-            s.text(X, Y + 0.85, str(n), size=2.3 if n < 10 else 2.1, anchor="middle", weight="bold" if big else "normal")
-        s.text(ox + Wd / 2, oy - 6.5, "%s  (TE %s, %d-way)" % (plug, HOUSING[plug], len(pins)), size=2.4,
-               anchor="middle", weight="bold")
-        x = ox + Wd + 6
-        if plug == "E8":
-            x = ox + Wd + 6
-    s.text(110, 52, "Heavy ring, bold number = big cavity:\n18 AWG wire, big terminal 173631-6.\nThin ring = small cavity: 22 AWG, 173716-1.",
+    s.text(3, 5, "CAVITY NUMBERS, LOCK ON TOP (Toyota's rule, EWD269F p.5: female plugs are numbered from the upper left of the mating face)",
+           size=2.2, weight="bold")
+    k = 1.35
+    for row, (title, mirror) in enumerate((("A  MATING FACE: the face that pushes onto the ECU (and onto J1)", False),
+                                           ("B  WIRE SIDE: the side you push terminals into", True))):
+        y0 = 16 + row * 38
+        s.text(3, y0 - 4, title, size=2.4, weight="bold")
+        x = 6
+        for plug in ("E8", "E6", "E5"):
+            pins = plug_pins(plug)
+            span = max(p[1] for p in pins)
+            Wd = (span + 6) * k
+            ox, oy = x, y0 + 8
+            s.rect(ox, oy - 4.6, Wd, 2.8 * k + 9.2, sw=MED, r=1.2)
+            s.rect(ox + Wd / 2 - 5, oy - 7.4, 10, 2.8, sw=MED, fill="url(#hatchw)")
+            s.text(ox + Wd / 2, oy - 8.4, "LOCK", size=1.7, anchor="middle")
+            for n, px, py, big in pins:
+                px = span - px if mirror else px
+                X, Y = ox + (px + 3) * k, oy + py * k
+                r = (1.25 if big else 1.0) * k
+                s.circle(X, Y, r, sw=THK if big else MED, fill="#fff")
+                if n == 1:
+                    s.circle(X, Y, r + 0.9, sw=MED, fill="none")
+                s.text(X, Y + 0.7, str(n), size=1.9 if n < 10 else 1.6, anchor="middle",
+                       weight="bold" if big else "normal")
+            s.text(ox + Wd / 2, oy + 2.8 * k + 8.2, "%s  (TE %s, %d-way)" % (plug, HOUSING[plug], len(pins)),
+                   size=2.1, anchor="middle", weight="bold")
+            x = ox + Wd + 7
+    s.text(4, 93, "Heavy ring, bold number = big cavity: 18 AWG wire, big terminal 173631-6. Thin ring = small cavity: 22 AWG, 173716-1.",
            size=2.1)
-    s.text(110, 64, "Pin 1 sits at the end of its row with TWO\nbig cavities (E5, E8). From the wire side\nyour plug may look like this or its mirror:\nthe one-wire test settles it.",
+    s.text(4, 97.5, "Cavity 1 is double-ringed. On E5 and E8 it is at the end of the top row that has TWO big cavities. View B is view A turned over.",
            size=2.1, weight="bold")
     return s.svg()
 
@@ -371,7 +376,7 @@ def fig_wire_prep():
     s.rect(24, y - 2.0, 10, 4.0, sw=MED, fill="url(#hatchw)", r=0.5)
     s.rect(124, y - 2.0, 10, 4.0, sw=MED, fill="url(#hatchw)", r=0.5)
     s.text(29, y + 0.8, "E5-11", size=1.9, anchor="middle", weight="bold") if False else None
-    s.dim(9, y, 149, y, "150 mm cut length (all 64 the same; see the HINT about longer tails)", off=-7, size=2.2)
+    s.dim(9, y, 149, y, "cut length L + 80 mm, at least 150 mm (all 64 the same; see the NOTICE)", off=-7, size=2.2)
     s.text(4, y - 4.5, "TERMINAL END\nstrip to fit (3.5 / 4 mm)", size=1.9)
     s.text(176, y - 4.5, "BOARD END\nstrip 4 mm", size=1.9, anchor="end")
     s.text(29, y + 6.4, "label", size=1.8, anchor="middle")
@@ -382,7 +387,7 @@ def fig_wire_prep():
 def fig_cavity_test():
     W, H = 180, 66
     s = Svg(W, H)
-    s.text(3, 5, "ONE-WIRE TEST: FIND CAVITY 1 FOR SURE (board unpowered)", size=2.5, weight="bold")
+    s.text(3, 5, "QUICK CHECK: ONE WIRE BEFORE YOU LOAD THE REST (board unpowered)", size=2.5, weight="bold")
     # board top view slice
     s.rect(8, 22, 112, 38, sw=XTHK)
     s.text(10, 58, "board (top), harness edge at the top", size=2.0)

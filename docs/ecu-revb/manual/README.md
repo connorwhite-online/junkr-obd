@@ -33,10 +33,17 @@ Needs Python 3 and Node with Playwright (Chromium). The text is in `content.py`;
 `board.py` (board views), `ill_solder.py`, `ill_parts.py`, `ill_crimp.py` and `ill_bench.py`.
 `python3 gallery.py ill_parts out.html` previews one module's figures.
 
-## Things to confirm at the bench
+## How the connector facts were settled
 
-- The bench power lead (AS-9) pushes terminals onto J1 at E8-12 and E5-13. The row positions in that drawing
-  are inferred, so the manual has you beep each terminal to its tail pad before switching on.
-- Plug cavity numbering may be mirrored relative to the drawings. AS-17's one-wire test finds cavity 1 on the
-  real plug before any tail is loaded.
-- Tail length is 150 mm by design. AS-16 says to mock the route up in the truck first and go up to 250 mm.
+- **J1 rows and ends (AS-9 bench lead).** J1's pads put pins 1-11 of E8 (and the first row of E6, E5) on the
+  row farther from the board edge, which on a right-angle header is the upper row. The wide 3.5 mm column pitch
+  sits at E8 pins 1, 2, 11 and E5 pins 1, 2, 11, 12, 13, the same columns where EWD269F p.210 draws the wide
+  power and ground terminals, and TE's 175110-6 model puts the plug's lock on that upper row. E8 is on the
+  right seen from outside the board edge, matching the plug order observed in the truck (wire side: E5, E6, E8
+  left to right).
+- **Tail plug cavity 1 (AS-17).** Toyota's rule (EWD269F p.5): female plugs are drawn from the mating face with
+  the lock on top and numbered from the upper left. The 2-wide / 1- or 3-wide terminal pattern on E8 and E5
+  makes the orientation unambiguous. The one-wire beep in AS-17 is now a check of the builder's hands only.
+- **Tail length (AS-16).** Not fixed by any drawing, because the tray's position beside the stock ECU is chosen
+  in the truck (the install sheet flags this too). The manual gives a rule: measure L from the lid slots to the
+  ECU plug face along the route and cut L + 80 mm, at least 150 mm, or 250 mm without measuring.
