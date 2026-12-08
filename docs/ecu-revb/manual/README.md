@@ -1,8 +1,9 @@
 # JUNKR ECU rev B: assembly manual
 
-[JUNKR_ECU_revB_Assembly_Manual.pdf](JUNKR_ECU_revB_Assembly_Manual.pdf) is a 38-page, IKEA-style build guide
+[JUNKR_ECU_revB_Assembly_Manual.pdf](JUNKR_ECU_revB_Assembly_Manual.pdf) is a 40-page, IKEA-style build guide
 for the rev B board as ordered: JLCPCB fitted the 151 SMD parts, and you fit the 17 hand parts, crimp the three
-tails, flash both chips and run the bench checks. It is written for someone who has never soldered.
+tails, flash both chips, run the bench checks, then plug it in beside the stock ECU, log shadow drives and do
+the first takeover parked. It is written for someone who has never soldered.
 
 The pictures carry the instructions. Words are short numbered lines that match the bubbles in the picture and
 say only what a picture cannot: a number, a temperature, a warning. One big step number per page, with chips
@@ -13,8 +14,9 @@ for the parts, tip and time. Pages:
 | 1-5 | Cover, safety and order of work, tools and iron settings, parts with counts, incoming board check |
 | 6-13 | Learn: soldering (4 pages), practice exercises, crimping (3 pages) |
 | 14-30 | Build: steps 1 to 14 with checkpoints 1 to 4 |
-| 31-33 | Flash both chips, bench check and final inspection, rules before the truck |
-| 34-38 | Troubleshooting, tail pin tables, build record |
+| 31-32 | Flash both chips, bench check and final inspection |
+| 33-35 | In the truck: what plugs into what, shadow drives with a laptop logging from J7, first takeover (parked) |
+| 36-40 | Troubleshooting, tail pin tables, build record |
 
 The pipeline is reusable: the `ship-documentation` skill in connorwhite-online/loadpath describes the same
 method for any PCB or harness kit (see its "Electronics kits" section).

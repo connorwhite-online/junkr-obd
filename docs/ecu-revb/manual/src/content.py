@@ -67,7 +67,7 @@ def build(refs=None):
         '<span class="chip">no soldering experience needed</span></div>'
         '<div style="position:absolute;left:12mm;right:12mm;top:226mm;font-size:9.4pt;max-width:150mm">'
         'You fit the big parts by hand on the board JLCPCB assembled, add three tails that plug into the stock ECU, '
-        'and test it on the bench. Fitting it in the truck is not in this guide.</div>'
+        'test it on the bench, then plug it in beside the stock ECU and take over the valves, parked, for the first time.</div>'
         '<div style="position:absolute;left:12mm;right:12mm;bottom:10mm;border-top:1pt solid #000;padding-top:2mm;'
         'display:flex;justify-content:space-between;font-size:8pt"><span>%s</span><span>%s</span>'
         '<span>Board junkr_ecu_b, 4 layers, 200 x 140 mm</span></div>') % (hero, DOC_NO, EDITION), header=False)
@@ -84,7 +84,7 @@ def build(refs=None):
                 "Touch grounded metal before you handle the board (static).",
                 "Power only from a bench supply, current limit set as the page says. Never a car battery.",
                 dots=True) +
-            warn("The truck stays stock until the bench checks are done. This guide ends on the bench.") +
+            warn("The truck stays stock until every bench check has passed. The stock ECU never comes out.") +
             '<h2>How this guide works</h2>' + say(
                 "Big number = one step. Do the steps in order.",
                 "Numbered bubbles in a picture match the numbered lines under it.",
@@ -107,6 +107,7 @@ def build(refs=None):
                 ["CP4", "<b>All 64 pins</b>", R("cp4"), "1 h"],
                 ["13-14", "RUN lead, clean", R("s13"), "1 h"],
                 ["", "Flash the two chips, bench check", R("flash"), "1 h"],
+                ["15-17", "<b>In the truck</b>: plug in, shadow drives, first takeover", R("truck"), "days"],
             ], ["STEP", "WHAT", "PAGE", "TIME"]), cls="wide-r") +
         F(fig3d.view("top", ghost=(), done=board.HAND, callouts=[
             ("J1", "J1"), ("J4", "J4 E8 tail"), ("J3", "J3 E6 tail"), ("J2", "J2 E5 tail"), ("J7", "J7"),
@@ -489,21 +490,64 @@ def build(refs=None):
         chips=["20 min"], sub="Proves the safety chain on the bench. Nothing here can pull in a relay, and that is the point.",
         tag="Test", key="bench")
 
-    d.page("Before the truck", (
-        warn("The engine must never stall while driving. These rules keep the stock ECU in charge while you learn "
-             "how the board behaves.") +
-        say("<b>The stock ECU stays connected</b>, on the tails. Always.",
-            "<b>RUN lead unplugged.</b> With J9 empty the relays cannot pull in: shadow mode, listen and log only.",
-            "<b>Key on, engine off first.</b> Dash lamps, glow, no new check-engine light. Then drive normally.",
-            "<b>Follow docs/ecu-revb/FIRMWARE.md and the README [VERIFY] list in order.</b> Plug the RUN lead in "
-            "only when they say so: parked, idling, switch OFF.",
-            "<b>The way back:</b> truck plugs off the board and back onto the stock ECU. Exactly stock again.") +
-        '<h2>If anything seems wrong in the truck</h2>' +
-        say("RUN switch OFF (if fitted).", "Pull over safely, engine off.", "Reconnect stock, read the log on the bench.",
-            dots=True) +
-        note("ECU: behind the glovebox, passenger (left) side, plugs facing down (EWD269F p.27). Wiring: "
-             "docs/standalone-ecu/INSTALL.md.")),
-        tag="Test", key="truck")
+    # ================================================================ in the truck
+    d.page("In the truck: plug it in", (
+        warn("The stock ECU stays in the truck for good. Relays off = the stock ECU drives. You never take it out.") +
+        F(IB.fig_truck_connect()) +
+        two(say("Battery negative off. Glovebox out: the stock ECU is behind it, passenger side, plugs facing down.",
+                "Press each latch, unplug E5, E6, E8 from the stock ECU and plug them into J1. Each fits one place only.",
+                "Tails into the stock ECU, same places. Fix the tray so no tail is tight.",
+                "J7 to the laptop, wired as on the right. RUN lead stays out of J9.",
+                "Battery on, key on, engine off: dash lamps and glow as always; green and yellow LEDs on.", start=1),
+            F(IB.fig_j7_log()) +
+            note("J7 needs a Micro-Fit 2x6 plug (Molex 43025-1200) and 3 crimps (43030-0007). The adapter must do "
+                 "3.3 V and 2 Mbaud: FTDI FT232R or CH340. The ATtiny adapter works with its 4.7 kΩ removed."))),
+        num=15, chips=["USB-serial 3.3 V", "2x6 plug + 3 crimps", "laptop", "30 min"],
+        sub="Shadow mode: the board listens and logs, the stock ECU drives everything.", tag="Truck", key="truck")
+
+    d.page("Shadow drives: listen and log", (
+        say("Laptop: <code>pip install pyserial</code>, then <code>python3 tools/junkrlog.py capture PORT drive1.jlog</code>. "
+            "A status line appears every second.",
+            "Start and drive as normal: 5 minutes of warm idle, town, a steady cruise. It must feel exactly stock.",
+            "Ctrl-C to stop. <code>junkrlog.py info drive1.jlog</code> lists events; "
+            "<code>junkrlog.py csv drive1.jlog</code> makes spreadsheets.") +
+        '<h2>What the logs must show</h2>' + grid([
+            ["Engine sync", "<code>f_synced</code>, <code>sync_losses</code>", "synced whenever it runs; losses stay at 0"],
+            ["Our plan matches stock", "<code>q</code> and <code>stock_q</code>, <code>agree_run</code>",
+             "close at idle and at a steady cruise; <code>agree_run</code> keeps climbing"],
+            ["Timing valve", "<code>stock_tcv_duty</code>", "steady and in range, never stuck at 0 or 100 %"],
+            ["Faults", "<code>junkrlog.py info</code>", "no <code>dtc</code>, no <code>tiny_trip</code>"],
+        ], ["CHECK", "LOOK AT", "OK"]) +
+        note("Two checks need a scope, not a log: the stock spill-valve current and the relay switching times. Do "
+             "them, and the rest of the [VERIFY] lists in docs/ecu-revb/FIRMWARE.md and README.md, before the next "
+             "page.") +
+        warn("Anything feels different from stock: pull over, engine off, and go back to stock (below).") +
+        '<h2>The way back to stock, any time</h2>' +
+        say("Truck plugs off J1 and back into the stock ECU.", "Tails out of the stock ECU.",
+            "That is the truck exactly as it was.", dots=True) + done("Several drives logged, all checks OK")),
+        num=16, chips=["laptop", "a few drives"],
+        sub="The RUN lead is still out, so the relays cannot pull in. The board only learns.", tag="Truck", key="shadow")
+
+    d.page("First takeover, parked", (
+        warn("Parked only: handbrake on, in P, wheels chocked, nobody in front. Keep a hand on the RUN switch.") +
+        say("Engine warm and idling, recording running. RUN switch OFF, then plug the RUN lead into J9.",
+            "RUN ON, then type <b>t</b> + Enter. The status line says what takeover is waiting for: 10 s running, "
+            "a steady idle, our plan agreeing with stock.",
+            "K2 clicks (timing), then K1 half a second later (fuel). Status: driving. The idle stays steady.",
+            "After a minute, RUN OFF. Both relays drop and the stock ECU drives. The idle barely moves.",
+            "Again with <b>t</b>, then <b>s</b> + Enter instead of the switch. Stop the engine: an automatic hand-back "
+            "stays latched until it stops.") +
+        grid([
+            ["Idle", "within ±60 rpm the whole time, no stall"],
+            ["Hand-backs in the log", "only the ones you caused: <code>user</code>, <code>run_switch</code>"],
+            ["Stock ECU", "no new check-engine light afterwards"],
+        ], ["CHECK", "OK"]) +
+        note("Driving with takeover comes only after every [VERIFY] item is ticked. That is not in this guide.") +
+        '<h2>If anything seems wrong</h2>' +
+        say("RUN OFF.", "Engine off.", "Back to stock (%s) and read the log on the bench." % R("shadow"), dots=True) +
+        done()),
+        num=17, chips=["RUN lead", "laptop", "a helper", "30 min"],
+        sub="The first time the board drives the valves. The stock ECU is one switch away.", tag="Truck", key="takeover")
 
     # ================================================================ troubleshooting
     d.page("If something is wrong", (

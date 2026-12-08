@@ -403,3 +403,105 @@ def fig_how_it_works():
     s.text(3, 60, "The switch is spring-loaded toward the stock ECU. It takes power to hold it the other way, and that power has to\npass the RUN switch, the main computer AND the watchdog chip. Lose any one (or all power) and the spring snaps it back.",
            size=2.15)
     return s.svg()
+
+
+# ------------------------------------------------------------ in the truck
+def fig_truck_connect():
+    """What plugs into what in the truck (shadow mode). Schematic, not to scale: the truck's three plugs go
+    into J1, the board's tails go into the stock ECU (which stays in), the RUN lead stays out, a laptop
+    logs from J7 through a 3.3 V USB-serial adapter."""
+    W, H = 180, 104
+    s = Svg(W, H)
+    rows = [("E5", 30), ("E6", 46), ("E8", 62)]
+    # truck harness
+    s.text(2, 8, "TRUCK HARNESS", size=2.6, weight="bold")
+    s.text(2, 11.6, "nothing cut", size=2.1)
+    for name, y in rows:
+        for k in range(6):
+            s.line(2, y - 3.5 + k * 1.4, 14, y - 3.5 + k * 1.4, sw=THIN)
+        s.rect(14, y - 6, 16, 12, sw=MED, fill="#fff", r=0.8)
+        s.text(22, y + 1.2, name, size=3.2, anchor="middle", weight="bold")
+        s.line(30, y, 47.5, y, sw=THK, arrow="end")
+    s.bubble(38.5, 22, 2)
+    s.text(38.5, 17.2, "into J1", size=2.1, anchor="middle")
+    # JUNKR board
+    s.rect(48, 14, 66, 62, sw=THK, fill="#fff", r=1.2)
+    s.text(81, 20.5, "JUNKR BOARD", size=2.8, anchor="middle", weight="bold")
+    s.text(81, 24, "in its tray, beside the stock ECU", size=2.0, anchor="middle")
+    s.rect(48, 23.5, 5, 45, sw=MED, fill="#000")
+    s.text(50.5, 74, "J1", size=2.4, anchor="middle", weight="bold")
+    for name, y in rows:
+        s.text(56, y + 1, name, size=2.0)
+        s.path("M61,%s L104,%s" % (y, y), sw=THIN, dash="1.2 0.8")
+    s.text(81, 37.8, "straight through", size=1.9, anchor="middle", italic=True)
+    s.rect(64, 49, 34, 10, sw=MED, fill="#fff", r=0.6)
+    s.text(81, 53, "K1, K2 relays on E5-11, E5-12", size=1.9, anchor="middle")
+    s.text(81, 56.8, "off = stock ECU drives", size=1.9, anchor="middle", weight="bold")
+    for name, y in rows:
+        s.rect(104, y - 2.4, 10, 4.8, sw=MED, fill="#fff")
+    s.text(109, 70.5, "J2 J3 J4\ntail pads", size=1.9, anchor="middle")
+    # tails
+    for name, y in rows:
+        s.path("M114,%s C124,%s 126,%s 134,%s" % (y - 1, y - 1, y - 1, y - 1), sw=MED)
+        s.path("M114,%s C124,%s 126,%s 134,%s" % (y + 1, y + 1, y + 1, y + 1), sw=MED)
+        s.rect(134, y - 5, 12, 10, sw=MED, fill="#fff", r=0.8)
+        s.text(140, y + 1, name, size=2.6, anchor="middle", weight="bold")
+    s.text(124, 18, "TAILS", size=2.4, anchor="middle", weight="bold")
+    s.bubble(124, 24, 3)
+    # stock ECU
+    s.rect(148, 14, 30, 62, sw=THK, fill="#fff", r=1.2)
+    s.text(163, 20.5, "STOCK ECU", size=2.8, anchor="middle", weight="bold")
+    s.text(163, 24, "stays in, always", size=2.0, anchor="middle")
+    for name, y in rows:
+        s.rect(146, y - 5.5, 3.2, 11, sw=MED, fill="#000")
+    s.bubble(163, 34, 1)
+    s.text(163, 40, "unplug the\ntruck's plugs\nfrom here", size=1.9, anchor="middle")
+    # J9 RUN, J7 log
+    s.rect(64, 76, 8, 4, sw=MED, fill="#fff")
+    s.text(70, 85, "J9", size=2.2, weight="bold")
+    s.path("M68,80 L68,94", sw=MED, dash="1.4 1")
+    s.rect(58, 94, 20, 8, sw=MED, dash="1.4 1", r=0.8)
+    s.text(68, 99, "RUN switch", size=2.1, anchor="middle")
+    s.text(80, 97.5, "leave unplugged\nuntil the takeover page", size=1.9)
+    s.rect(96, 76, 12, 4, sw=MED, fill="#fff")
+    s.text(98, 85, "J7", size=2.2, anchor="end", weight="bold")
+    s.path("M102,80 L102,88 L120,88", sw=MED)
+    s.rect(120, 85, 16, 6, sw=MED, fill="#fff", r=0.6)
+    s.text(128, 89, "USB-serial", size=1.9, anchor="middle")
+    s.line(136, 88, 146, 88, sw=MED)
+    s.rect(146, 82, 22, 12, sw=MED, fill="#fff", r=0.8)
+    s.rect(144, 94, 26, 1.6, sw=MED, fill="#fff", r=0.6)
+    s.text(157, 89.5, "laptop", size=2.2, anchor="middle")
+    s.bubble(113, 95, 4)
+    s.text(116, 96, "logs", size=2.0)
+    return s.svg()
+
+
+def fig_j7_log():
+    """J7 seen from above (board coordinates from the KiCad file: pins 1-6 on the row nearer the harness
+    edge, pin 1 at the left), and the three wires to a 3.3 V USB-serial adapter."""
+    W, H = 88, 46
+    s = Svg(W, H)
+    s.text(2, 5, "J7 FROM ABOVE: 3 WIRES TO THE ADAPTER", size=2.3, weight="bold")
+    s.line(2, 9, 46, 9, sw=MED, dash="2 1")
+    s.text(24, 7.6, "harness edge of the board", size=1.8, anchor="middle")
+    x0, y0, p = 6, 14, 6.0
+    s.rect(x0 - 3, y0 - 3, 6 * p, 2 * p, sw=MED, fill="#fff", r=0.8)
+    pads = {n: (x0 + (n - 1) * p, y0) if n <= 6 else (x0 + (n - 7) * p, y0 + p) for n in range(1, 13)}
+    use = {4: "GND", 9: "TX", 10: "RX"}
+    for n, (x, y) in pads.items():
+        s.rect(x - 1.7, y - 1.7, 3.4, 3.4, sw=THIN, fill="#000" if n in use else "#fff", r=0.4)
+        s.text(x, y + 0.7, str(n), size=1.6, anchor="middle", fill="#fff" if n in use else "#000")
+    # wires
+    s.path("M%s,%s L%s,30 L52,30" % (pads[9][0], pads[9][1] + 1.7, pads[9][0]), sw=MED)
+    s.path("M%s,%s L%s,34 L52,34" % (pads[10][0], pads[10][1] + 1.7, pads[10][0]), sw=MED)
+    s.path("M%s,%s L%s,11.5 L44,11.5 L44,38 L52,38" % (pads[4][0], pads[4][1] - 1.7, pads[4][0]), sw=MED)
+    s.rect(52, 27, 22, 14, sw=MED, fill="#fff", r=0.8)
+    s.text(55, 31, "RX", size=2.0)
+    s.text(55, 35, "TX", size=2.0)
+    s.text(55, 39, "GND", size=2.0)
+    s.text(63, 25, "adapter, 3.3 V", size=1.9, anchor="middle")
+    s.line(74, 34, 82, 34, sw=MED)
+    s.text(84, 35, "USB", size=1.9)
+    s.text(2, 44.5, "pin 9 = board sends the log, pin 10 = board reads t / s, pin 4 = ground", size=1.8)
+    return s.svg()

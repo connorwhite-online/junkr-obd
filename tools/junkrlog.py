@@ -9,6 +9,9 @@ firmware adds one.
     python3 tools/junkrlog.py csv   drive_00012.jlog            # -> drive_00012/{samples,injections,events}.csv
     python3 tools/junkrlog.py parquet drive_00012.jlog          # needs pandas + pyarrow
     python3 tools/junkrlog.py fetch http://junkr.local logs/    # download every drive from the truck
+    python3 tools/junkrlog.py capture PORT drive1.jlog         # rev B: record from J7 with a 3.3 V USB-serial
+                                                                # adapter (needs pyserial); type t or s + Enter
+                                                                # to ask for takeover / go back to shadow
 
 As a library:
 
@@ -50,6 +53,10 @@ HANDBACK = ["user", "run_switch", "starter", "supervisor", "sync", "low_rpm", "o
 TINY_TRIPS = ["heartbeat", "stall", "overspeed", "spv_stuck", "spv_open", "spv_short", "starve"]
 DTCS = ["ne", "timing", "pedal", "overspeed", "ect", "map", "vbatt", "supervisor", "egt", "wideband"]
 MODES = {0: "shadow", 1: "takeover"}
+# Why takeover is not happening: Handover::NotReady bits (src/ecu/core/handover.h), channel ho_wait.
+NOT_READY = ["request", "run_switch", "safe_ok", "starter", "sync", "rpm", "steady", "warm", "agree", "stock",
+             "dtc", "vbatt", "valve", "limit", "state"]
+HO_STATES = {0: "shadow", 1: "taking_timing", 2: "driving", 3: "locked"}
 
 
 def crc16(data: bytes, crc: int = 0xFFFF) -> int:
@@ -161,6 +168,8 @@ def parse(buf: bytes, decode_bits: bool = True) -> Log:
                         row["f_" + nm] = int(row["flags"]) >> b & 1
                 if "mode" in row:
                     row["mode_name"] = MODES.get(int(row["mode"]), str(row["mode"]))
+                if "ho_wait" in row:
+                    row["ho_wait_names"] = wait_names(int(row["ho_wait"]))
             log.samples.append(row)
         elif typ == T_INJ and len(p) >= 21:
             t, per, seg, q, close, opn, _r = struct.unpack_from("<IIIHhhH", p)
@@ -236,6 +245,71 @@ def info(log: Log) -> str:
     return "\n".join(out)
 
 
+def wait_names(bits: int) -> str:
+    return ",".join(n for i, n in enumerate(NOT_READY) if bits >> i & 1)
+
+
+def status_line(row: dict) -> str:
+    """One line for the live view while capturing."""
+    st = HO_STATES.get(int(row.get("ho_state", 0)), "?")
+    return (f"{row.get('t_s', 0):8.1f} s  rpm {row.get('rpm', 0):5.0f}  q {row.get('q', 0):5.1f}  "
+            f"stock_q {row.get('stock_q', 0):5.1f}  agree {int(row.get('agree_run', 0)):6d}  {st:<13} "
+            f"waiting: {wait_names(int(row.get('ho_wait', 0))) or '-'}")
+
+
+def capture(port, out, stop=None, show=print, period_s=1.0, commands=None):
+    """Copy the board's log stream (J7 pin 9, 2 Mbaud) byte for byte into `out` until `stop()`,
+    printing a status line about every `period_s`. `port` needs read(n) and write(b) (a pyserial
+    Serial, or anything shaped like one); `commands` is a queue of letters to send (T, S)."""
+    import time
+    tail, last, n = bytearray(), time.monotonic(), 0
+    while not (stop and stop()):
+        while commands is not None and not commands.empty():
+            port.write(commands.get().encode())
+        b = port.read(4096)
+        if not b:
+            if stop is None:
+                break
+            continue
+        out.write(b)
+        n += len(b)
+        tail += b
+        del tail[:-65536]
+        if time.monotonic() - last >= period_s:
+            last = time.monotonic()
+            log = parse(bytes(tail))
+            if log.samples:
+                show(status_line(log.samples[-1]))
+    return n
+
+
+def capture_cli(dev: str, path: str, baud: int):
+    import queue
+    import threading
+    try:
+        import serial  # pyserial
+    except ImportError:
+        sys.exit("capture needs pyserial: pip install pyserial")
+    port = serial.Serial(dev, baud, timeout=0.2)
+    cmds = queue.Queue()
+    done = threading.Event()
+
+    def keys():
+        for line in sys.stdin:
+            c = line.strip().upper()[:1]
+            if c in ("T", "S"):
+                cmds.put(c)
+                print("sent", c)
+    threading.Thread(target=keys, daemon=True).start()
+    print(f"recording {dev} at {baud} baud to {path}. t + Enter = ask for takeover, s + Enter = shadow, Ctrl-C = stop")
+    with open(path, "ab") as f:
+        try:
+            n = capture(port, f, stop=done.is_set, commands=cmds)
+        except KeyboardInterrupt:
+            n = None
+    print("saved", path, "" if n is None else f"{n} bytes")
+
+
 def fetch(base: str, outdir: str):
     """Download every drive the ECU lists that isn't already in outdir."""
     os.makedirs(outdir, exist_ok=True)
@@ -261,7 +335,14 @@ def main(argv=None):
     s = sub.add_parser("fetch")
     s.add_argument("url", help="e.g. http://junkr.local or http://192.168.4.1")
     s.add_argument("outdir", nargs="?", default="logs")
+    s = sub.add_parser("capture")
+    s.add_argument("port", help="the USB-serial adapter, e.g. /dev/tty.usbserial-1410 or COM5")
+    s.add_argument("file", nargs="?", default="drive.jlog")
+    s.add_argument("--baud", type=int, default=2000000)
     a = ap.parse_args(argv)
+    if a.cmd == "capture":
+        capture_cli(a.port, a.file, a.baud)
+        return
     if a.cmd == "fetch":
         fetch(a.url, a.outdir)
         return
