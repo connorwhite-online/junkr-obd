@@ -1,5 +1,8 @@
 # Building rev B
 
+The full step-by-step assembly manual (soldering and crimping school, checkpoints, flashing) is
+[manual/JUNKR_ECU_revB_Assembly_Manual.pdf](manual/JUNKR_ECU_revB_Assembly_Manual.pdf).
+
 Everything is hand soldered. Nothing is finer than SOT-23 or SOIC, and the
 passives are 0805 with hand-solder pads. Work from the smallest parts up.
 
