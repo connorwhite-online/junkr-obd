@@ -39,16 +39,16 @@ BAT54S,"D10,D11,D12,D13",SOT-23,BAT54S,4,6,inputs,https://www.mouser.com/c/?q=BA
 1M,"R60,R66",R_0805_2012Metric_Pad1.20x1.40mm_HandSolder,Yageo RC0805FR-071ML,2,12,inputs,,
 LM2903,U3,SOIC-8_3.9x4.9mm_P1.27mm,LM2903DR,1,1,inputs,https://www.mouser.com/c/?q=LM2903DR,
 10u,C5,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,CL31B106KBHNNNE (10 uF 50 V X7R 1206),1,1,mcu,,
-NUCLEO-H743ZI2,U2,Nucleo144_MB1364_Morpho_2x35,NUCLEO-H743ZI2,1,1,mcu,https://www.mouser.com/c/?q=NUCLEO-H743ZI2,solder flat on its morpho pins; JP2 on 5-6 (5V_EXT)
-100u 63V,C1,CP_Radial_D8.0mm_P3.50mm,EEU-FR1J101,1,1,power,https://www.mouser.com/c/?q=EEU-FR1J101,
+NUCLEO-H743ZI2,U2,Nucleo144_MB1364_Morpho_2x35,NUCLEO-H753ZI,1,1,mcu,https://www.mouser.com/c/?q=NUCLEO-H753ZI,solder flat on its morpho pins; JP2 on 5-6 (5V_EXT)
+100u 63V,C1,CP_Radial_D8.0mm_P3.50mm,EEU-FC1J470,1,1,power,https://www.mouser.com/c/?q=EEU-FC1J470,
 1u 100V,C2,C_1206_3216Metric_Pad1.33x1.80mm_HandSolder,GRM31CR72A105KA01L,1,1,power,,
-220u 16V,C3,CP_Radial_D8.0mm_P3.50mm,EEU-FR1C221,1,1,power,https://www.mouser.com/c/?q=EEU-FR1C221,
+220u 16V,C3,CP_Radial_D8.0mm_P3.50mm,EEU-FR1E221,1,1,power,https://www.mouser.com/c/?q=EEU-FR1E221,
 SMCJ33A,D7,D_SMC,SMCJ33A,1,1,power,https://www.mouser.com/c/?q=SMCJ33A,
 B560C,D8,D_SMC,B560C-13-F,1,1,power,https://www.mouser.com/c/?q=B560C-13-F,
 green,D9,LED_0805_2012Metric_Pad1.15x1.40mm_HandSolder,Lite-On LTST-C171GKT,1,11,power,,
 PTC 1.1A,F1,Fuse_1812_4532Metric_Pad1.30x3.40mm_HandSolder,1812L110/33MR,1,1,power,https://www.mouser.com/c/?q=1812L110/33MR,
 33uH,L1,L_Bourns_SRR1260,SRR1260-330M,1,1,power,https://www.mouser.com/c/?q=SRR1260-330M,
-LM2596HVS-5.0,U1,TO-263-5_TabPin3,LM2596HVS-5.0/NOPB,1,1,power,https://www.mouser.com/c/?q=LM2596HVS-5.0/NOPB,"HV version: 60 V input, survives the 33 V TVS clamp"
+LM2596HVS-5.0,U1,TO-263-5_TabPin3,LM2592HVS-5.0/NOPB,1,1,power,https://www.mouser.com/c/?q=LM2592HVS-5.0/NOPB,"fit LM2592HVS-5.0 (60 V in, 2 A, same pinout): survives the 33 V TVS clamp"
 1N4148W,"D1,D3",D_SOD-123,1N4148W,2,2,relays,https://www.mouser.com/c/?q=1N4148W,
 BZT52C24,"D2,D4",D_SOD-123,BZT52C24,2,2,relays,https://www.mouser.com/c/?q=BZT52C24,
 Micro-Fit 2x2,J8,Molex_Micro-Fit_3.0_43045-0412_2x02_P3.00mm_Vertical,43045-0412,1,1,relays,https://www.mouser.com/c/?q=43045-0412,optional dummy loads for the stock SPV/TCV outputs while we drive; leave empty unless the bench test asks

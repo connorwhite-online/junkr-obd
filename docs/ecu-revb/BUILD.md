@@ -49,7 +49,7 @@ Wash the flux off around the input dividers. Flux residue at 100k shows up as se
 
 ## 6. Flash and bench test before the truck
 
-1. Flash the ATtiny over UPDI (J10), then the STM32 over the Nucleo's USB.
+1. Flash the ATtiny over UPDI (J10), then the STM32 over the Nucleo's USB (env `ecu-b`; the nucleo_h743zi target also runs on the H753ZI).
 2. With the RUN switch off, check that both relays stay off with power on.
 3. Bench test the [VERIFY] list in [README.md](README.md) before driving on
    the road. Shadow mode (RUN switch off) is safe to run in the truck from
