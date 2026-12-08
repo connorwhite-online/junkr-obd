@@ -616,7 +616,7 @@ def pk_parts_plate():
         x0, y0, w, h = col * cw, row * ch + 1, cw * wspan, ch
         s.rect(x0 + 0.5, y0 + 0.5, w - 1, h - 1, sw=THIN)
         s.text(x0 + 2.5, y0 + 5, ref, size=3.0, weight="bold")
-        s.text(x0 + w - 2.5, y0 + 5, qty, size=2.4, anchor="end")
+        s.text(x0 + w - 2.5, y0 + 5.4, qty, size=3.6, anchor="end", weight="bold")
         s.text(x0 + 2.5, y0 + h - 4.6, name, size=2.0)
         png, meta = fig3d.shoot(job)
         aw, ah = w - 8, h - img_pad[0] - img_pad[1] - 2
@@ -639,30 +639,30 @@ def pk_parts_plate():
     def low(r):
         (x0, y0, z0), (x1, y1, z1) = b[r]
         return [(x0 + x1) / 2, y0, z0]
-    cell(0, 0, "U1", "x1", "LM2592HVS-5.0 buck regulator\nTO-263-5 (flat, surface mount)",
+    cell(0, 0, "U1", "1x", "LM2592HVS-5.0 buck regulator\nTO-263-5 (flat, surface mount)",
          _iso_parts(["U1"], view=(-0.5, -1, 0.9)))
-    cell(1, 0, "C1, C3", "x1 each", "C1 47 µF 63 V, C3 220 µF 25 V\nstripe = minus lead",
+    cell(1, 0, "C1, C3", "1x each", "C1 47 µF 63 V, C3 220 µF 25 V\nstripe = minus lead",
          _iso_parts(["C1", "C3"], anchors={"C1": top("C1", 3), "C3": top("C3", 3)}), labels=[("C1", "C1", 0, -1), ("C3", "C3", 0, -1)])
-    cell(2, 0, "Q4, Q5, Q7", "x3", "Q4, Q7 IRL540N (N-channel)\nQ5 IRF9540N (P-channel)",
+    cell(2, 0, "Q4, Q5, Q7", "3x", "Q4, Q7 IRL540N (N-channel)\nQ5 IRF9540N (P-channel)",
          _iso_parts(["Q4", "Q5", "Q7"], view=(-0.3, -1, 0.35), anchors={r: top(r, 1) for r in ("Q4", "Q5", "Q7")}),
          labels=[(r, r, 0, -1) for r in ("Q4", "Q5", "Q7")])
-    cell(0, 1, "K1, K2", "x2", "Omron G2RL-2 DC12 relay\n(two changeover contacts)", _iso_parts(["K1"], view=(-0.6, -1, 0.5)))
-    cell(1, 1, "J7, J8, J9", "x1 each", "Molex Micro-Fit 3.0 vertical headers\n43045-1212 / -0412 / -0212",
+    cell(0, 1, "K1, K2", "2x", "Omron G2RL-2 DC12 relay\n(two changeover contacts)", _iso_parts(["K1"], view=(-0.6, -1, 0.5)))
+    cell(1, 1, "J7, J8, J9", "1x each", "Molex Micro-Fit 3.0 vertical headers\n43045-1212 / -0412 / -0212",
          _iso_parts(["J7", "J8", "J9"], view=(-0.4, -1, 0.75), anchors={r: top(r, 1) for r in ("J7", "J8", "J9")}),
          labels=[(r, r, 0, -1.5) for r in ("J7", "J8", "J9")])
-    cell(2, 1, "J10", "x1", "1x3 pin header, 2.54 mm\n(UPDI programming)", _iso_parts(["J10"], view=(-0.6, -1, 0.5)))
-    cell(0, 2, "J1", "x1", "TE 176122-6 64-way harness header (Ballenger CONN-100747). Same part as the\nstock ECU's own header: the truck's E5, E6, E8 plugs click into it.",
+    cell(2, 1, "J10", "1x", "1x3 pin header, 2.54 mm\n(UPDI programming)", _iso_parts(["J10"], view=(-0.6, -1, 0.5)))
+    cell(0, 2, "J1", "1x", "TE 176122-6 64-way harness header (Ballenger CONN-100747). Same part as the\nstock ECU's own header: the truck's E5, E6, E8 plugs click into it.",
          _iso_parts(["J1", "J1PINS"], view=(-0.35, -1, 0.5)), wspan=2)
-    cell(2, 2, "U2", "x1", "NUCLEO-H753ZI (or -H743ZI2)\nengine computer board", _iso_parts(["U2"], view=(-0.5, -1, 0.9)))
-    cell(0, 3, "TAIL PLUGS", "x1 each", "TE housings: 174516-6 (E5, 26-way), 174514-6 (E6, 16-way), 174515-6 (E8,\n22-way). These plug into the stock ECU. -6 = the grey key that matches the truck.",
+    cell(2, 2, "U2", "1x", "NUCLEO-H753ZI (or -H743ZI2)\nengine computer board", _iso_parts(["U2"], view=(-0.5, -1, 0.9)))
+    cell(0, 3, "TAIL PLUGS", "1x each", "TE housings: 174516-6 (E5, 26-way), 174514-6 (E6, 16-way), 174515-6 (E8,\n22-way). These plug into the stock ECU. -6 = the grey key that matches the truck.",
          kjob(kp["E5"], view=[-0.35, -1.0, 0.45], px=1200, dth=0.1), wspan=2)
-    cell(2, 3, "TERMINALS", "", "173716-1 small (22 AWG) x55\n173631-6 big (18 AWG) x20",
+    cell(2, 3, "TERMINALS", "", "173716-1 small (22 AWG) 55x\n173631-6 big (18 AWG) 20x",
          kjob(kp["term"], view=[-0.6, -1.0, 0.6], px=1000, dth=0.03))
-    cell(0, 4, "J9 PLUG", "x1 + 4", "Molex 43025-0200 plug +\n43030-0007 crimps (RUN switch lead)",
+    cell(0, 4, "J9 PLUG", "1x + 4x", "Molex 43025-0200 plug +\n43030-0007 crimps (RUN switch lead)",
          kjob(kp["mfplug"], view=[-0.6, -1.0, 0.55], px=900, dth=0.05))
     cell(1, 4, "WIRE (buy)", "", "22 AWG + 18 AWG stranded, about 12 m\nand 3 m. Braided sleeve, heat-shrink.",
          kjob(kp["wire"], view=[-0.3, -1.0, 0.7], px=1000, dth=0.03))
-    cell(2, 4, "RUN SWITCH (buy)", "x1", "any 12 V toggle, 1 A or more,\nON-OFF (SPST)",
+    cell(2, 4, "RUN SWITCH (buy)", "1x", "any 12 V toggle, 1 A or more,\nON-OFF (SPST)",
          kjob(kp["switch"], view=[-0.6, -1.0, 0.4], px=900, dth=0.1))
     return s.svg()
 

@@ -1,23 +1,23 @@
 # JUNKR ECU rev B: assembly manual
 
-[JUNKR_ECU_revB_Assembly_Manual.pdf](JUNKR_ECU_revB_Assembly_Manual.pdf) is a 53-page, Toyota repair-manual
-style guide to building the rev B board as ordered: JLCPCB fitted the 151 SMD parts, and you fit the 17 hand
-parts, crimp the three tails, flash both chips and run the bench checks. It is written for someone who has
-never soldered.
+[JUNKR_ECU_revB_Assembly_Manual.pdf](JUNKR_ECU_revB_Assembly_Manual.pdf) is a 38-page, IKEA-style build guide
+for the rev B board as ordered: JLCPCB fitted the 151 SMD parts, and you fit the 17 hand parts, crimp the three
+tails, flash both chips and run the bench checks. It is written for someone who has never soldered.
 
-| Code | Section |
-|------|---------|
-| IN | Introduction, how the board works, board map and build order |
-| SF | Safety |
-| TL | Tools, iron settings, materials |
-| PK | Parts identification, inventory, incoming board check |
-| SS | Soldering school, with practice on a spare bare board |
-| CR | Crimping school |
-| AS | Assembly steps A to I with checkpoints 1 to 4 |
-| TT | Flashing the STM32 and the ATtiny, bench function check |
-| FI | Final inspection and rules before the truck |
-| TS | Troubleshooting |
-| AP | Tail pin tables, glossary, build record |
+The pictures carry the instructions. Words are short numbered lines that match the bubbles in the picture and
+say only what a picture cannot: a number, a temperature, a warning. One big step number per page, with chips
+for the parts, tip and time. Pages:
+
+| Pages | What |
+|-------|------|
+| 1-5 | Cover, safety and order of work, tools and iron settings, parts with counts, incoming board check |
+| 6-13 | Learn: soldering (4 pages), practice exercises, crimping (3 pages) |
+| 14-30 | Build: steps 1 to 14 with checkpoints 1 to 4 |
+| 31-33 | Flash both chips, bench check and final inspection, rules before the truck |
+| 34-38 | Troubleshooting, tail pin tables, build record |
+
+The pipeline is reusable: the `ship-documentation` skill in connorwhite-online/loadpath describes the same
+method for any PCB or harness kit (see its "Electronics kits" section).
 
 ## Rebuilding
 
@@ -59,15 +59,15 @@ module's figures.
 
 ## How the connector facts were settled
 
-- **J1 rows and ends (AS-9 bench lead).** J1's pads put pins 1-11 of E8 (and the first row of E6, E5) on the
+- **J1 rows and ends (Checkpoint 1 bench lead).** J1's pads put pins 1-11 of E8 (and the first row of E6, E5) on the
   row farther from the board edge, which on a right-angle header is the upper row. The wide 3.5 mm column pitch
   sits at E8 pins 1, 2, 11 and E5 pins 1, 2, 11, 12, 13, the same columns where EWD269F p.210 draws the wide
   power and ground terminals, and TE's 175110-6 model puts the plug's lock on that upper row. E8 is on the
   right seen from outside the board edge, matching the plug order observed in the truck (wire side: E5, E6, E8
   left to right).
-- **Tail plug cavity 1 (AS-17).** Toyota's rule (EWD269F p.5): female plugs are drawn from the mating face with
+- **Tail plug cavity 1 (step 10).** Toyota's rule (EWD269F p.5): female plugs are drawn from the mating face with
   the lock on top and numbered from the upper left. The 2-wide / 1- or 3-wide terminal pattern on E8 and E5
-  makes the orientation unambiguous. The one-wire beep in AS-17 is now a check of the builder's hands only.
-- **Tail length (AS-16).** Not fixed by any drawing, because the tray's position beside the stock ECU is chosen
+  makes the orientation unambiguous. The one-wire beep in step 10 is now a check of the builder's hands only.
+- **Tail length (step 9).** Not fixed by any drawing, because the tray's position beside the stock ECU is chosen
   in the truck (the install sheet flags this too). The manual gives a rule: measure L from the lid slots to the
   ECU plug face along the route and cut L + 80 mm, at least 150 mm, or 250 mm without measuring.
