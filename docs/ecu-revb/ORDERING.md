@@ -7,7 +7,9 @@ been ordered.** Prices are estimates from 2026-12-02, not quotes.
 | Order | What | Estimate |
 | --- | --- | --- |
 | JLCPCB | 5 bare boards, 2 of them with the 151 small parts fitted (JLC's minimum assembly quantity is 2) | ~$185 + shipping |
-| Mouser | Nucleo, harness header, relays, TO-220s, LM2596, the two big capacitors, Micro-Fit headers, tail plugs and crimps | ~$100 |
+| Mouser | Nucleo, relays, TO-220s, LM2592HV, the two big capacitors, Micro-Fit headers, E5/E8 tail plugs and crimps (17 lines, all in stock 2026-12-08) | ~$121 with ground shipping and tariff |
+| Ballenger Motorsports | J1 harness header CONN-100747 (TE 176122-6 is not stocked at Mouser or DigiKey) | |
+| DigiKey | E6 tail plug TE 174514-6 (Mouser has no -6) | ~$2 + shipping |
 
 ## JLCPCB
 

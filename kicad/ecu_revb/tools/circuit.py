@@ -57,7 +57,7 @@ MPN = {  # value -> manufacturer part number
     "INA240A1": "INA240A1DR",
     "UCC27517ADBVR": "UCC27517ADBVR",
     "SN65HVD230": "SN65HVD230DR",
-    "LM2596HVS-5.0": "LM2596HVS-5.0/NOPB",
+    "LM2596HVS-5.0": "LM2592HVS-5.0/NOPB",  # TI makes no LM2596HV; LM2592HV is the 60 V, 2 A, same-pinout part
     "IRL540N": "IRL540NPBF",
     "IRF9540N": "IRF9540NPBF",
     "2N7002": "2N7002", "BSS123": "BSS123",
@@ -67,7 +67,7 @@ MPN = {  # value -> manufacturer part number
     "G2RL-2-DC12": "G2RL-2 DC12",
     "33uH": "SRR1260-330M",
     "PTC 1.1A": "1812L110/33MR", "PTC 0.5A": "1812L050/30PR",
-    "100u 63V": "EEU-FR1J101", "220u 16V": "EEU-FR1C221",
+    "100u 63V": "EEU-FC1J470", "220u 16V": "EEU-FR1E221",  # 8 mm / 3.5 mm parts that fit CP8 (C1 fitted as 47 uF)
     "0R02 3W": "CRA2512-FZ-R020ELF",
     "TE 176122-6": "176122-6",
     "Micro-Fit 2x6": "43045-1212", "Micro-Fit 2x2": "43045-0412", "Micro-Fit 2x1": "43045-0212",

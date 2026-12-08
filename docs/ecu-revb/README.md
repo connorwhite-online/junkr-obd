@@ -22,13 +22,13 @@ valves again within about 3 ms. The engine keeps running.
 | Harness | J1 TE 176122-6, tails J2-J4 to the stock ECU | Every pin passes straight through except SPV (E5-11) and TCV (E5-12). |
 | Relays | K1 (SPV), K2 (TCV): Omron G2RL-2-DC12 | Pole 1: COM = harness, NC = stock ECU, NO = this board. Pole 2 puts an optional dummy load (J8) on the stock output while we drive. |
 | Coil chain | J9 RUN switch, Q1/Q2 (STM32 TAKE_FUEL/TAKE_TIME), Q3 (ATtiny SAFE_OK, shared), 1N4148W + BZT52C24 clamps | 24 V zener clamp so the relays drop out fast. |
-| Engine CPU | NUCLEO-H743ZI2 soldered flat on its morpho pins | ST-LINK USB at the left board edge for flashing and the console. Powered from 5 V via 5V_EXT (JP2 on 5-6). |
+| Engine CPU | NUCLEO-H753ZI (or the obsolete H743ZI2: same MB1364 board, same firmware) soldered flat on its morpho pins | ST-LINK USB at the left board edge for flashing and the console. Powered from 5 V via 5V_EXT (JP2 on 5-6). |
 | Supervisor | ATtiny1616 | Watches the heartbeat, NE overspeed, SPV on-time, valve state against command, and rpm while we drive. Drives SAFE_OK and the driver inhibit line. |
 | SPV driver | UCC27517 + IRL540N, SMCJ58A fast-decay clamp, IRF9540N recirculation | Peak and hold; the clamp is switched in for a fast close. |
 | TCV driver | UCC27517 + IRL540N, SS310 freewheel | PWM. |
 | Shadow sense | 20 mΩ shunt + INA240A1 in the **harness** leg of SPV; valve edge dividers on both sides of each relay | Measures the stock ECU's SPV current while it is driving (rev A could not). |
 | Inputs | 0-5 V dividers, 12 V dividers, LM2903 VR comparators for NE and TDC | High impedance only. The stock ECU still supplies VC and the sensor pull-ups. |
-| Power | SS310 diode-OR of +B and IGSW, 1.1 A PTC, SMCJ33A, LM2596HVS-5.0 | 3.3 V comes from the Nucleo's own regulator. |
+| Power | SS310 diode-OR of +B and IGSW, 1.1 A PTC, SMCJ33A, LM2592HVS-5.0 (60 V in, 2 A, LM2596 pinout) | 3.3 V comes from the Nucleo's own regulator. |
 | AUX J7 | Micro-Fit 2x6: CAN, 12 V and 5 V (0.5 A PTCs), 2 analog in, log UART, BOOT0, NRST | For the logger, EGT and wideband later. |
 
 Numbers: 168 parts, 60 BOM lines, 4 layers, 200 x 140 mm (the rev A outline and
@@ -73,7 +73,7 @@ These are open, and they decide whether rev B is allowed to drive on the road.
    stock ECU clamps higher than about 70 V, swap it for a higher one.
 6. **PB3 as TDC.** PB3 is the Nucleo's SWO line. The ST-LINK only listens on
    it, but confirm nothing on the Nucleo loads it.
-7. **Cranking dip.** The LM2596 may drop out below about 7 V while cranking.
+7. **Cranking dip.** The LM2592HV may drop out below about 7 V while cranking.
    That is accepted: the board only takes over after the engine is idling, and
    the relays are off during cranking.
 8. **Nucleo morpho tail length** through the 1.6 mm board (about 3 mm expected).
