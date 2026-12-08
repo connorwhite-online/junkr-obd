@@ -65,7 +65,7 @@ def spark(ax, x, y, w, h, data, lw=1.0, ls="-", limit=None):
 # ---------------------------------------------------------------- KZC-601
 def sheet_601():
     fig = plt.figure(figsize=(11.69, 8.27), dpi=150)
-    ax = frame(fig, "KZC-601", "Where the data goes: ECU to link to phone to CarPlay")
+    ax = frame(fig, "KZC-601", "Where the data goes: ECU to dash gauge to phone to CarPlay")
 
     # truck boundary
     box(ax, 0.03, 0.135, 0.56, 0.785, r=0.01, ls=(0, (6, 3)), lw=1)
@@ -81,28 +81,30 @@ def sheet_601():
     text(ax, 0.16, 0.43, "always powered\ntakes the valves back\nin ~3 ms on any fault", size=7.5)
     arrow(ax, 0.16, 0.62, 0.16, 0.53, "hand-back", off=(0.045, 0))
 
-    box(ax, 0.36, 0.6, 0.2, 0.24, lw=2)
-    text(ax, 0.46, 0.81, "JUNKR LINK (new)", w="bold", size=9)
-    text(ax, 0.46, 0.73, "ESP32-S3 + microSD\nBLE 5: live + health\nWi-Fi: bulk log download\nsame firmware for every board", size=7.5)
-    text(ax, 0.46, 0.63, "read-only to the ECU,\nexcept one command: GO STOCK", size=7, style="italic")
-    arrow(ax, 0.26, 0.74, 0.36, 0.74, "jlog 2 Mbaud", off=(0, 0.02))
-    arrow(ax, 0.26, 0.68, 0.36, 0.68, "CAN 500k", off=(0, -0.02))
-
-    box(ax, 0.36, 0.2, 0.2, 0.2)
+    # round gauge = the Bluetooth bridge (default)
+    box(ax, 0.36, 0.52, 0.2, 0.32, lw=2)
+    text(ax, 0.46, 0.815, "ROUND DASH GAUGE = BRIDGE", w="bold", size=8.5)
     AR = 8.27 / 11.69
-    ax.add_patch(Ellipse((0.46, 0.3), 0.12 * AR, 0.12, fill=False, ec=K, lw=1.2))
-    ax.add_patch(Arc((0.46, 0.3), 0.09 * AR, 0.09, theta1=-45, theta2=225, lw=3, color=K))
-    text(ax, 0.46, 0.3, "12.4\npsi", size=7)
-    text(ax, 0.46, 0.215, "Round dash gauge: LIVE (20-50 Hz)", size=7)
-    arrow(ax, 0.46, 0.6, 0.46, 0.4, "CAN", off=(0.02, 0))
+    ax.add_patch(Ellipse((0.46, 0.715), 0.1 * AR, 0.1, fill=False, ec=K, lw=1.2))
+    ax.add_patch(Arc((0.46, 0.715), 0.075 * AR, 0.075, theta1=-45, theta2=225, lw=3, color=K))
+    text(ax, 0.46, 0.715, "12.4\npsi", size=6.5)
+    text(ax, 0.46, 0.6, "Qualia ESP32-S3 (already planned)\nscreen: live 20-50 Hz\n+ Bluetooth LE: live + health", size=7.5)
+    text(ax, 0.46, 0.535, "view only, except one command: GO STOCK", size=6.5, style="italic")
+    arrow(ax, 0.26, 0.7, 0.36, 0.7, "CAN 500k", off=(0, 0.02))
+
+    # optional link box
+    box(ax, 0.36, 0.18, 0.2, 0.25, ls=(0, (6, 3)))
+    text(ax, 0.46, 0.4, "OPTIONAL: JUNKR LINK", w="bold", size=8.5)
+    text(ax, 0.46, 0.31, "ESP32-S3 + microSD on AUX J7\nfor builds with no gauge,\nor for full-rate logs on a card\n(same Bluetooth service)", size=7.5)
+    arrow(ax, 0.26, 0.64, 0.36, 0.35, "jlog UART", ls=(0, (4, 2)), off=(0.0, -0.02))
 
     # phone
     box(ax, 0.66, 0.5, 0.12, 0.38, r=0.015, lw=1.5)
     text(ax, 0.72, 0.85, "iPhone", w="bold", size=9)
-    text(ax, 0.72, 0.69, "JUNKR app\n\nhealth model\ndrive store\ngraphs\nalerts", size=7.5)
+    text(ax, 0.72, 0.69, "JUNKR app\n\nrecords drives\nfrom the 10 Hz stream\ngraphs\nhealth trends", size=7.5)
     text(ax, 0.72, 0.535, "BLE in background", size=6.5, style="italic")
-    arrow(ax, 0.56, 0.76, 0.66, 0.76, "BLE 10 Hz", off=(0, 0.02))
-    arrow(ax, 0.56, 0.66, 0.66, 0.66, "Wi-Fi (parked)", ls=(0, (4, 2)), off=(0, -0.02))
+    arrow(ax, 0.56, 0.72, 0.66, 0.72, "BLE 10 Hz", off=(0, 0.02))
+    arrow(ax, 0.56, 0.3, 0.66, 0.55, "BLE / Wi-Fi", ls=(0, (4, 2)), off=(0.0, 0.0))
 
     # carplay
     box(ax, 0.83, 0.52, 0.14, 0.34, r=0.01, lw=1.5)
@@ -222,7 +224,7 @@ def sheet_602():
     text(ax, 0.21, yb + 0.078, "Ease off. Same alert as the dash gauge, logged at 0:31.", size=8, ha="left")
     text(ax, 0.58, yb + 0.12, "Rules", size=8, w="bold", ha="left")
     text(ax, 0.58, yb + 0.06,
-         "Alerts are decided by the link box (same rules as the dash gauge),\n"
+         "Alerts are decided by the dash gauge (its existing alert rules),\n"
          "so they do not depend on the phone app being awake.\n"
          "CarPlay is view-only: nothing on it can request takeover.",
          size=7.5, ha="left")
