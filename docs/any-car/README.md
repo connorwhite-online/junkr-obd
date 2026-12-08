@@ -107,7 +107,7 @@ Rough grades by family:
 ![onboarding](drawings/KZX-603_onboarding.png)
 
 The KZJ95 had no public ECU dumps, maps or tuning community, and the ECU program
-is likely in mask ROM ([stock-ecu-readout research](../ECU_INTERPOSER_RESEARCH.md)).
+is likely in mask ROM (no public dumps turned up in the November readout research).
 It still worked, because only the electrical facts had to be known in advance.
 The behaviour came from shadow logging.
 
