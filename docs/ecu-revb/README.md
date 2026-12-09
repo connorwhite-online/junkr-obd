@@ -86,3 +86,11 @@ hand-over tested end to end in software with injected faults
 (`pio test -e native -f test_ecu_revb`). See [FIRMWARE.md](FIRMWARE.md).
 
 Open: ISPV peak detection on COMP1 (the HAL reads SPV_H edges today), CAN.
+
+The log goes out of the Nucleo's ST-LINK USB as well as J7 (921600 baud), so one USB cable from a laptop
+flashes, logs and sends the t / s commands: `python3 tools/junkrlog.py capture PORT drive1.jlog`.
+
+## Next board revision (to do)
+
+- USB-C port on the board itself for flashing and logs, so the laptop cable does not go to the Nucleo's
+  Micro-B socket. Rev B gets the same result through the Nucleo's ST-LINK port.

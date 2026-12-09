@@ -1,3 +1,4 @@
 *.html
 src/.pcbgeo.pkl
 src/__pycache__/
+!src/la/render.html

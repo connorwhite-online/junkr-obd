@@ -41,10 +41,17 @@ static Uart tiny_link(PD6, PD5);     // USART2 from the ATtiny
 #define FW_VERSION "dev"
 #endif
 #define LINK_BAUD 2000000   // the AUX logger (src/ecu_comms) must match
+// The same log also goes out of the Nucleo's ST-LINK USB (virtual COM port, USART3), so one laptop cable
+// flashes and records (tools/junkrlog.py capture PORT). The log averages about 14 kB/s (100 Hz samples plus
+// one frame per injection), so 921600 baud leaves 6x headroom. [VERIFY] on the bench: bad_frames = 0.
+#define USB_LOG_BAUD 921600
 
 struct UartTx : LinkTx {
-    size_t room() override { return (size_t)log_link.availableForWrite(); }
-    void write(const uint8_t *p, size_t n) override { log_link.write(p, n); }
+    size_t room() override {
+        int a = log_link.availableForWrite(), b = Serial.availableForWrite();
+        return (size_t)(a < b ? a : b);
+    }
+    void write(const uint8_t *p, size_t n) override { log_link.write(p, n); Serial.write(p, n); }
 };
 static UartTx uart_tx;
 static Telemetry telem(uart_tx, FW_VERSION, "junkr-ecu-revB");
@@ -234,7 +241,7 @@ static void poll_tiny() {
 }
 
 // ---------------------------------------------------------------- commands
-// One letter from the AUX logger or the ST-LINK console:
+// One letter from the AUX logger or the ST-LINK USB:
 //   T  request takeover (the hand-over still decides)   S  back to shadow
 static void command(int ch) {
     if (ch == 'S') eng.set_mode(Mode::Shadow);
@@ -252,7 +259,7 @@ void setup() {
     for (uint32_t p : outs) { pinMode(p, OUTPUT); digitalWrite(p, LOW); }
     pinMode(PE3, INPUT);   // SAFE_OK (ATtiny)
     pinMode(PE4, INPUT);   // DRV_INH (ATtiny drives it; we only read it)
-    Serial.begin(115200);  // ST-LINK console
+    Serial.begin(USB_LOG_BAUD);  // ST-LINK USB: the log out, t / s commands in
     log_link.begin(LINK_BAUD);
     tiny_link.begin(115200);
     analogReadResolution(12);

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+</head><body style="margin:0;background:#fff">
+<script type="module">
+// Black-and-white technical line art from a GLB: silhouettes from depth, creases from
+// normals, part boundaries from an id buffer, optional 45-degree hatching per part.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+const cache = {};
+async function loadGLB(url) {
+  if (!cache[url]) cache[url] = await new Promise((res, rej) => new GLTFLoader().load(url, g => res(g.scene), undefined, rej));
+  return cache[url];
+}
+
+const STYLE = { normal: 1, dim: 2, hatch: 3, bold: 4, hatchdim: 5, solid: 6, sec: 7, secr: 8, secx: 9, grey: 10, ghost: 11, light: 12, stip: 13, dark: 14 };
+
+window.render = async function (job) {
+  const W = job.width;
+  const renderer = new THREE.WebGLRenderer({ antialias: false, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(1);
+  renderer.setSize(W, job.height);
+  document.body.innerHTML = '';
+  document.body.appendChild(renderer.domElement);
+
+  const root = (await loadGLB(job.glb)).clone(true);
+  const scene = new THREE.Scene();
+  scene.add(root);
+  // extra meshes (tools, wires) from their own GLBs, with their own transforms
+  for (const ex of (job.extras || [])) {
+    const g = (await loadGLB(ex.glb)).clone(true);
+    g.name = ex.name;
+    if (ex.matrix) { const m = new THREE.Matrix4(); m.fromArray(ex.matrix); g.applyMatrix4(m); }
+    g.traverse(o => { if (o.isMesh) o.userData.group = ex.name; });
+    scene.add(g);
+  }
+
+
+  const styleOf = name => {
+    const st = job.styles || {};
+    if (st[name] !== undefined) return st[name];
+    for (const k in st) if (k.endsWith('*') && name.startsWith(k.slice(0, -1))) return st[k];
+    return job.default || 'normal';
+  };
+  const meshes = [];
+  let id = 1;
+  scene.traverse(o => {
+    if (!o.isMesh) return;
+    let nm = o.userData.group || o.name;
+    let p = o;
+    while (!o.userData.group && p.parent && p.parent !== root && p.parent !== scene) p = p.parent;
+    if (!o.userData.group && p !== o && p.name) nm = p.name;
+    nm = nm.replace(/_\d+$/, '');
+    o.userData.ref = nm;
+    const s = styleOf(nm);
+    o.visible = s !== 'hide';
+    o.userData.style = STYLE[s] || 1;
+    o.userData.id = id++;
+    meshes.push(o);
+  });
+
+  for (const o of meshes) { const off = (job.offsets || {})[o.userData.ref]; if (off) o.position.add(new THREE.Vector3(...off)); }
+  scene.updateMatrixWorld(true);
+  // fit box: union of named refs, or given box, in world coords
+  const box = new THREE.Box3();
+  if (job.fitBox) box.set(new THREE.Vector3(...job.fitBox.slice(0, 3)), new THREE.Vector3(...job.fitBox.slice(3)));
+  else for (const m of meshes) if (m.visible && (!job.fit || job.fit.includes(m.userData.ref))) box.expandByObject(m);
+  const ctr = box.getCenter(new THREE.Vector3());
+  const dir = new THREE.Vector3(...job.dir).normalize();
+  const up = new THREE.Vector3(...(job.up || [0, 0, 1]));
+  const cam = new THREE.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+  cam.up.copy(up);
+  cam.position.copy(ctr.clone().add(dir.clone().multiplyScalar(1000)));
+  cam.lookAt(ctr);
+  cam.updateMatrixWorld(true);
+  // size the frustum from the visible geometry (inside the clip box) in view space
+  const inv = cam.matrixWorldInverse;
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const v = new THREE.Vector3();
+  const inClip = p => !job.clip || (p.x >= job.clip[0] - 0.01 && p.x <= job.clip[2] + 0.01 && p.y >= job.clip[1] - 0.01 && p.y <= job.clip[3] + 0.01);
+  for (const o of meshes) {
+    if (!o.visible) continue;
+    if (job.fit && !job.fit.includes(o.userData.ref)) continue;
+    const pos = o.geometry.attributes.position;
+    const step = Math.max(1, Math.floor(pos.count / 20000));
+    for (let i = 0; i < pos.count; i += step) {
+      v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+      if (job.fitBox && (v.x < box.min.x || v.x > box.max.x || v.y < box.min.y || v.y > box.max.y)) continue;
+      if (!inClip(v)) continue;
+      v.applyMatrix4(inv);
+      x0 = Math.min(x0, v.x); x1 = Math.max(x1, v.x); y0 = Math.min(y0, v.y); y1 = Math.max(y1, v.y);
+    }
+  }
+  const m = job.margin || 0.04;
+  let w = (x1 - x0), h = (y1 - y0);
+  let H = job.height;
+  let mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  let sc;
+  if (job.frame) {            // fixed framing: [cx, cy, cz] world centre, width in mm (height from job.height)
+    const c = new THREE.Vector3(...job.frame.slice(0, 3)).applyMatrix4(inv);
+    mx = c.x; my = c.y; sc = job.frame[3] / W;
+  } else {
+    if (job.autoHeight) { H = Math.round(W * h / w); renderer.setSize(W, H); }
+    sc = Math.max(w / W, h / H) * (1 + 2 * m);   // mm per px
+  }
+  cam.left = mx - sc * W / 2; cam.right = mx + sc * W / 2;
+  cam.bottom = my - sc * H / 2; cam.top = my + sc * H / 2;
+  cam.updateProjectionMatrix();
+
+  // render targets
+  const mk = () => { const t = new THREE.WebGLRenderTarget(W, H, { type: THREE.FloatType }); return t; };
+  const rtN = mk(), rtI = mk();
+  rtN.depthTexture = new THREE.DepthTexture(W, H); rtN.depthTexture.type = THREE.FloatType;
+
+  renderer.localClippingEnabled = true;
+  const clip = job.clip ? [
+    new THREE.Plane(new THREE.Vector3(1, 0, 0), -job.clip[0]), new THREE.Plane(new THREE.Vector3(-1, 0, 0), job.clip[2]),
+    new THREE.Plane(new THREE.Vector3(0, 1, 0), -job.clip[1]), new THREE.Plane(new THREE.Vector3(0, -1, 0), job.clip[3])] : [];
+  const normalMat = new THREE.MeshNormalMaterial({ flatShading: true, side: THREE.DoubleSide, clippingPlanes: clip });
+  const idMats = {};
+  const idMat = (o) => new THREE.MeshBasicMaterial({ color: new THREE.Color(o.userData.style / 16, (o.userData.id % 251) / 251, Math.floor(o.userData.id / 251) / 251), side: THREE.DoubleSide, clippingPlanes: clip });
+  const saved = new Map();
+  for (const o of meshes) saved.set(o, o.material);
+
+  for (const o of meshes) o.material = normalMat;
+  renderer.setRenderTarget(rtN); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
+  for (const o of meshes) o.material = idMat(o);
+  renderer.setRenderTarget(rtI); renderer.setClearColor(0x000000, 0); renderer.clear(); renderer.render(scene, cam);
+  renderer.setRenderTarget(null);
+
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+    uniforms: {
+      tN: { value: rtN.texture }, tD: { value: rtN.depthTexture }, tI: { value: rtI.texture },
+      res: { value: new THREE.Vector2(W, H) },
+      depthScale: { value: (cam.far - cam.near) },
+      dTh: { value: Math.max(job.depthThreshold || 0.6, sc * (job.dthPx || 0)) },          // mm
+      nTh: { value: Math.cos((job.creaseDeg || 32) * Math.PI / 180) },
+      sil: { value: job.silhouette || 2.0 }, crease: { value: job.creaseWidth || 1.0 },
+      hatch: { value: job.hatchSpacing || 7.0 },
+      mmpx: { value: sc },
+    },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0., 1.); }',
+    fragmentShader: `
+      precision highp float;
+      varying vec2 vUv;
+      uniform sampler2D tN, tD, tI; uniform vec2 res; uniform float depthScale, dTh, nTh, sil, crease, hatch, mmpx;
+      float D(vec2 p){ return texture2D(tD, p).r * depthScale; }
+      vec4 N(vec2 p){ return texture2D(tN, p); }
+      vec4 I(vec2 p){ return texture2D(tI, p); }
+      void main(){
+        vec2 px = 1.0 / res;
+        vec4 i0 = I(vUv); float d0 = D(vUv); vec3 n0 = N(vUv).xyz * 2. - 1.;
+        float edge = 0.0; float estyle = i0.a > 0. ? i0.r * 16. : 0.;
+        // silhouettes and part boundaries (wider)
+        for (int k = 0; k < 16; k++) {
+          float a = float(k) * 0.3927;
+          vec2 o = vec2(cos(a), sin(a)) * sil * px;
+          vec4 i1 = I(vUv + o);
+          float d1 = D(vUv + o);
+          bool bg0 = i0.a == 0., bg1 = i1.a == 0.;
+          // expected depth change across the offset if this pixel's plane continued (removes false edges on
+          // surfaces seen at a grazing angle)
+          float dd = 0.0;
+          if (abs(n0.z) > 0.08) dd = (n0.x * cos(a) + n0.y * sin(a)) * sil * mmpx / n0.z;
+          else dd = d1 - d0;
+          if (bg0 != bg1 || (!bg0 && (abs(d1 - d0 - dd) > dTh || distance(i1.gb, i0.gb) > 0.001))) {
+            float s1 = bg1 ? 0. : i1.r * 16.;
+            // the nearer surface owns the line
+            if (bg0 || (!bg1 && d1 < d0)) estyle = s1;
+            edge = 1.0;
+          }
+        }
+        // creases (narrower)
+        if (i0.a > 0. && edge < 1.0) {
+          for (int k = 0; k < 8; k++) {
+            float a = float(k) * 0.7854;
+            vec2 o = vec2(cos(a), sin(a)) * crease * px;
+            vec4 i1 = I(vUv + o);
+            if (i1.a == 0.) continue;
+            vec3 n1 = N(vUv + o).xyz * 2. - 1.;
+            if (dot(normalize(n0), normalize(n1)) < nTh && abs(D(vUv + o) - d0) < dTh * 3.) { edge = 0.85; }
+          }
+        }
+        float st = estyle;
+        vec3 col = vec3(1.0);
+        if (i0.a > 0.) {
+          float s0 = i0.r * 16.;
+          vec2 fc = gl_FragCoord.xy;
+          if (s0 > 2.5 && s0 < 3.5 || s0 > 4.5 && s0 < 5.5) {        // hatch
+            float h = mod(fc.x + fc.y, hatch);
+            if (h < 1.25) col = (s0 > 4.5) ? vec3(0.62) : vec3(0.0);
+          }
+          if (s0 > 5.5 && s0 < 6.5) col = vec3(0.0);                  // solid black
+          if (s0 > 6.5 && s0 < 7.5 && mod(fc.x + fc.y, hatch) < 1.25) col = vec3(0.0);       // section 45 deg
+          if (s0 > 7.5 && s0 < 8.5 && mod(fc.x - fc.y, hatch) < 1.25) col = vec3(0.0);       // section -45 deg
+          if (s0 > 8.5 && s0 < 9.5 && (mod(fc.x + fc.y, hatch * 0.7) < 1.1 || mod(fc.x - fc.y, hatch * 0.7) < 1.1)) col = vec3(0.0);  // cross hatch
+          if (s0 > 9.5 && s0 < 10.5) col = vec3(0.80);                // grey fill (solder)
+          if (s0 > 11.5 && s0 < 12.5) col = vec3(0.92);               // light tone
+          if (s0 > 12.5 && s0 < 13.5) { vec2 q = mod(fc + vec2(mod(floor(fc.y / 4.), 2.) * 2., 0.), 4.); col = (q.x < 1.6 && q.y < 1.6) ? vec3(0.0) : vec3(0.92); }   // stipple
+          if (s0 > 13.5 && s0 < 14.5) col = (mod(fc.x + fc.y, hatch * 0.5) < 1.4 || mod(fc.x - fc.y, hatch * 0.5) < 1.4) ? vec3(0.0) : vec3(0.55);  // dark, oxidised
+        }
+        if (edge > 0.0) {
+          float g = (st > 1.5 && st < 2.5 || st > 4.5 && st < 5.5) ? 0.6 : (st > 10.5 && st < 11.5 ? 0.72 : 0.0);   // dim parts: grey lines
+          col = min(col, vec3(g + (1.0 - edge) * 0.4));
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }`,
+  }));
+  const qs = new THREE.Scene(); qs.add(quad);
+  const qc = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  renderer.setRenderTarget(null); renderer.setClearColor(0xffffff, 1); renderer.clear(); renderer.render(qs, qc);
+
+  // anchors -> pixel coords
+  const anchors = {};
+  const proj = v => { const p = v.clone().project(cam); return [(p.x + 1) / 2 * W, (1 - p.y) / 2 * H]; };
+  for (const [k, a] of Object.entries(job.anchors || {})) {
+    if (Array.isArray(a)) anchors[k] = proj(new THREE.Vector3(...a));
+    else {
+      const b = new THREE.Box3();
+      for (const o of meshes) if (o.userData.ref === a) b.expandByObject(o);
+      if (!b.isEmpty()) {
+        const c = b.getCenter(new THREE.Vector3()); c.z = b.max.z;
+        anchors[k] = proj(c);
+      }
+    }
+  }
+  const png = renderer.domElement.toDataURL('image/png');
+  renderer.dispose(); rtN.dispose(); rtI.dispose();
+  return { png, anchors, mmPerPx: sc, width: W, height: H };
+};
+window.ready = true;
+</script></body></html>
