@@ -409,7 +409,7 @@ def fig_how_it_works():
 def fig_truck_connect():
     """What plugs into what in the truck (shadow mode). Schematic, not to scale: the truck's three plugs go
     into J1, the board's tails go into the stock ECU (which stays in), the RUN lead stays out, a laptop
-    logs from J7 through a 3.3 V USB-serial adapter."""
+    logs over the Nucleo's ST-LINK USB."""
     W, H = 180, 104
     s = Svg(W, H)
     rows = [("E5", 30), ("E6", 46), ("E8", 62)]
@@ -463,45 +463,14 @@ def fig_truck_connect():
     s.rect(58, 94, 20, 8, sw=MED, dash="1.4 1", r=0.8)
     s.text(68, 99, "RUN switch", size=2.1, anchor="middle")
     s.text(80, 97.5, "leave unplugged\nuntil the takeover page", size=1.9)
-    s.rect(96, 76, 12, 4, sw=MED, fill="#fff")
-    s.text(98, 85, "J7", size=2.2, anchor="end", weight="bold")
-    s.path("M102,80 L102,88 L120,88", sw=MED)
-    s.rect(120, 85, 16, 6, sw=MED, fill="#fff", r=0.6)
-    s.text(128, 89, "USB-serial", size=1.9, anchor="middle")
-    s.line(136, 88, 146, 88, sw=MED)
+    s.rect(74, 66, 12, 7, sw=MED, fill="#fff", r=0.6)
+    s.text(80, 70.6, "U2 USB", size=1.8, anchor="middle")
+    s.path("M86,69.5 L92,69.5 L92,88 L146,88", sw=MED)
+    s.text(124, 86.6, "one USB cable", size=1.9, anchor="middle")
     s.rect(146, 82, 22, 12, sw=MED, fill="#fff", r=0.8)
     s.rect(144, 94, 26, 1.6, sw=MED, fill="#fff", r=0.6)
     s.text(157, 89.5, "laptop", size=2.2, anchor="middle")
-    s.bubble(113, 95, 4)
-    s.text(116, 96, "logs", size=2.0)
+    s.bubble(113, 95, 5)
+    s.text(116, 96, "flash, log, t / s", size=2.0)
     return s.svg()
 
-
-def fig_j7_log():
-    """J7 seen from above (board coordinates from the KiCad file: pins 1-6 on the row nearer the harness
-    edge, pin 1 at the left), and the three wires to a 3.3 V USB-serial adapter."""
-    W, H = 88, 46
-    s = Svg(W, H)
-    s.text(2, 5, "J7 FROM ABOVE: 3 WIRES TO THE ADAPTER", size=2.3, weight="bold")
-    s.line(2, 9, 46, 9, sw=MED, dash="2 1")
-    s.text(24, 7.6, "harness edge of the board", size=1.8, anchor="middle")
-    x0, y0, p = 6, 14, 6.0
-    s.rect(x0 - 3, y0 - 3, 6 * p, 2 * p, sw=MED, fill="#fff", r=0.8)
-    pads = {n: (x0 + (n - 1) * p, y0) if n <= 6 else (x0 + (n - 7) * p, y0 + p) for n in range(1, 13)}
-    use = {4: "GND", 9: "TX", 10: "RX"}
-    for n, (x, y) in pads.items():
-        s.rect(x - 1.7, y - 1.7, 3.4, 3.4, sw=THIN, fill="#000" if n in use else "#fff", r=0.4)
-        s.text(x, y + 0.7, str(n), size=1.6, anchor="middle", fill="#fff" if n in use else "#000")
-    # wires
-    s.path("M%s,%s L%s,30 L52,30" % (pads[9][0], pads[9][1] + 1.7, pads[9][0]), sw=MED)
-    s.path("M%s,%s L%s,34 L52,34" % (pads[10][0], pads[10][1] + 1.7, pads[10][0]), sw=MED)
-    s.path("M%s,%s L%s,11.5 L44,11.5 L44,38 L52,38" % (pads[4][0], pads[4][1] - 1.7, pads[4][0]), sw=MED)
-    s.rect(52, 27, 22, 14, sw=MED, fill="#fff", r=0.8)
-    s.text(55, 31, "RX", size=2.0)
-    s.text(55, 35, "TX", size=2.0)
-    s.text(55, 39, "GND", size=2.0)
-    s.text(63, 25, "adapter, 3.3 V", size=1.9, anchor="middle")
-    s.line(74, 34, 82, 34, sw=MED)
-    s.text(84, 35, "USB", size=1.9)
-    s.text(2, 44.5, "pin 9 = board sends the log, pin 10 = board reads t / s, pin 4 = ground", size=1.8)
-    return s.svg()

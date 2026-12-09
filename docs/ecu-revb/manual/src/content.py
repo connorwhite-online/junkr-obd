@@ -469,7 +469,7 @@ def build(refs=None):
     d.page("Bench check", (
         grid([
             ["1", "J9 empty. 12 V, then USB", "Green and yellow steady, current as Checkpoint 3"],
-            ["", "Send <b>T</b> on the console (115200 baud)", "No click: takeover refused, no engine"],
+            ["", "<code>junkrlog.py capture PORT bench.jlog</code>, type <b>t</b> + Enter", "No click: takeover refused, waiting: rpm, sync, ..."],
             ["2", "Power off. RUN lead into J9, switch OFF. Power on", "J9 pin 2 to ground: 0 V. No click"],
             ["3", "Switch ON", "J9 pin 2: just under 12 V. Still no click"],
             ["4", "Switch OFF, power off", "<b>Unplug the RUN lead and store it</b>"],
@@ -494,20 +494,21 @@ def build(refs=None):
     d.page("In the truck: plug it in", (
         warn("The stock ECU stays in the truck for good. Relays off = the stock ECU drives. You never take it out.") +
         F(IB.fig_truck_connect()) +
-        two(say("Battery negative off. Glovebox out: the stock ECU is behind it, passenger side, plugs facing down.",
-                "Press each latch, unplug E5, E6, E8 from the stock ECU and plug them into J1. Each fits one place only.",
-                "Tails into the stock ECU, same places. Fix the tray so no tail is tight.",
-                "J7 to the laptop, wired as on the right. RUN lead stays out of J9.",
-                "Battery on, key on, engine off: dash lamps and glow as always; green and yellow LEDs on.", start=1),
-            F(IB.fig_j7_log()) +
-            note("J7 needs a Micro-Fit 2x6 plug (Molex 43025-1200) and 3 crimps (43030-0007). The adapter must do "
-                 "3.3 V and 2 Mbaud: FTDI FT232R or CH340. The ATtiny adapter works with its 4.7 kΩ removed."))),
-        num=15, chips=["USB-serial 3.3 V", "2x6 plug + 3 crimps", "laptop", "30 min"],
+        say("Battery negative off. Glovebox out: the stock ECU is behind it, passenger side, plugs facing down.",
+            "Press each latch, unplug E5, E6, E8 from the stock ECU and plug them into J1. Each fits one place only.",
+            "Tails into the stock ECU, same places. Fix the tray so no tail is tight.",
+            "Battery on, key on, engine off: dash lamps and glow as always; green and yellow LEDs on.",
+            "Then the USB cable from the Nucleo's ST-LINK port to the laptop. RUN lead stays out of J9.", start=1) +
+        note("The ST-LINK port is Micro-B: a USB-C to Micro-B cable suits most laptops. The same cable flashes "
+             "the STM32 and records the log. Key on before you plug it in, unplug it before key off. Run the "
+             "laptop on its battery, not a car inverter.")),
+        num=15, chips=["USB-C to Micro-B cable", "laptop", "30 min"],
         sub="Shadow mode: the board listens and logs, the stock ECU drives everything.", tag="Truck", key="truck")
 
     d.page("Shadow drives: listen and log", (
         say("Laptop: <code>pip install pyserial</code>, then <code>python3 tools/junkrlog.py capture PORT drive1.jlog</code>. "
-            "A status line appears every second.",
+            "PORT is the Nucleo (/dev/tty.usbmodem... on a Mac, COM5 or similar on Windows). A status line "
+            "appears every second.",
             "Start and drive as normal: 5 minutes of warm idle, town, a steady cruise. It must feel exactly stock.",
             "Ctrl-C to stop. <code>junkrlog.py info drive1.jlog</code> lists events; "
             "<code>junkrlog.py csv drive1.jlog</code> makes spreadsheets.") +

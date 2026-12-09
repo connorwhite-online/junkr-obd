@@ -9,9 +9,10 @@ firmware adds one.
     python3 tools/junkrlog.py csv   drive_00012.jlog            # -> drive_00012/{samples,injections,events}.csv
     python3 tools/junkrlog.py parquet drive_00012.jlog          # needs pandas + pyarrow
     python3 tools/junkrlog.py fetch http://junkr.local logs/    # download every drive from the truck
-    python3 tools/junkrlog.py capture PORT drive1.jlog         # rev B: record from J7 with a 3.3 V USB-serial
-                                                                # adapter (needs pyserial); type t or s + Enter
-                                                                # to ask for takeover / go back to shadow
+    python3 tools/junkrlog.py capture PORT drive1.jlog         # rev B: record over the Nucleo's ST-LINK USB
+                                                                # (needs pyserial); type t or s + Enter to ask
+                                                                # for takeover / go back to shadow. From J7
+                                                                # instead: add --baud 2000000
 
 As a library:
 
@@ -258,7 +259,7 @@ def status_line(row: dict) -> str:
 
 
 def capture(port, out, stop=None, show=print, period_s=1.0, commands=None):
-    """Copy the board's log stream (J7 pin 9, 2 Mbaud) byte for byte into `out` until `stop()`,
+    """Copy the board's log stream (ST-LINK USB at 921600, or J7 pin 9 at 2 Mbaud) byte for byte into `out` until `stop()`,
     printing a status line about every `period_s`. `port` needs read(n) and write(b) (a pyserial
     Serial, or anything shaped like one); `commands` is a queue of letters to send (T, S)."""
     import time
@@ -336,9 +337,9 @@ def main(argv=None):
     s.add_argument("url", help="e.g. http://junkr.local or http://192.168.4.1")
     s.add_argument("outdir", nargs="?", default="logs")
     s = sub.add_parser("capture")
-    s.add_argument("port", help="the USB-serial adapter, e.g. /dev/tty.usbserial-1410 or COM5")
+    s.add_argument("port", help="the Nucleo's ST-LINK port, e.g. /dev/tty.usbmodem14203 or COM5")
     s.add_argument("file", nargs="?", default="drive.jlog")
-    s.add_argument("--baud", type=int, default=2000000)
+    s.add_argument("--baud", type=int, default=921600, help="921600 on USB (default), 2000000 on J7")
     a = ap.parse_args(argv)
     if a.cmd == "capture":
         capture_cli(a.port, a.file, a.baud)

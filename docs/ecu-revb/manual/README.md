@@ -15,7 +15,7 @@ for the parts, tip and time. Pages:
 | 6-13 | Learn: soldering (4 pages), practice exercises, crimping (3 pages) |
 | 14-30 | Build: steps 1 to 14 with checkpoints 1 to 4 |
 | 31-32 | Flash both chips, bench check and final inspection |
-| 33-35 | In the truck: what plugs into what, shadow drives with a laptop logging from J7, first takeover (parked) |
+| 33-35 | In the truck: what plugs into what, shadow drives with a laptop logging over the Nucleo's USB, first takeover (parked) |
 | 36-40 | Troubleshooting, tail pin tables, build record |
 
 The pipeline is reusable: the `ship-documentation` skill in connorwhite-online/loadpath describes the same
