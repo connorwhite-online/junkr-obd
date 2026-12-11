@@ -21,6 +21,35 @@ Drawings (black and white, sources next to them):
 
 **Open question for Connor:** what is the current receiver? The RHD wiring manual has no factory keyless entry, so it's either a JDM factory unit or an aftermarket alarm or engine starter (Comtec, Yupiteru and Carmate are common on JDM imports). Fob A's bay gets sized from the old fob's board. If the receiver turns out to be an engine starter already, it may already have outputs we can reuse.
 
+## The build: Bluetooth-only (Connor, 2026-12-11)
+
+Remote start only, the key does the handover, so the ultra-wideband (UWB) distance check has nothing to do yet. The build uses a **Seeed XIAO nRF52840** ($9.90, Bluetooth with USB-C and battery charging built in) in the box and in each fob. Everything is through-hole and hand-solderable. The safety rules, the logic and the tests are unchanged. UWB and push to start can come back with Rev C.
+
+| | Cost (reference prices and estimates, 2026-12-11) |
+|---|---|
+| Start box | about $90. Most of it is 2 latching 30 A relays ($10 each, [VERIFY] part number) and their 2 DRV8871 driver boards ($7.50 each) |
+| Each fob | about $17 (XIAO, 3 switches, LiPo, perfboard) plus about 21 g of PETG |
+| Install parts | about $45 (Y-harness housings, Posi-Taps, hood switch, wire) |
+| **Total, box + 1 fob** | **about $150**; a second fob adds about $17 |
+
+Full BOM, wiring table and the illustrated fob build guide (Loadpath docpack, from `lite/junkr_key_lite.docs.json`): `lite/out/bom.md`, `lite/out/wiring.svg`, `lite/out/guide.pdf`. Rebuild with `python3 lite/make_manifest.py && python -m loadpath docpack lite/junkr_key_lite.docs.json --out lite/out`.
+
+**Install** ([KZF-804](drawings/KZF-804_install.png)): **1 plug, 7 clip-on taps, 1 ground bolt, 1 new hood switch**, nothing cut, all around the steering column.
+
+1. Ignition switch: unplug, fit the Y-harness, replug (6 heavy wires to the box).
+2. Key-in switch U1: clip-on tap.
+3. to 7. Back of the gauge cluster (4 screws): tach C13-15, charge lamp C13-11, glow lamp C14-12, speed C12-1 (V-W), brake lamp C12-8 (R-W, lit = hand brake on). From EWD269F printed pp. 504-506. Check each with a meter first: key ON engine off, then running.
+8. Brake pedal switch: clip-on tap (+12 V when pressed).
+9. Ground: ring terminal on a dash bolt.
+10. Hood pin switch: new, one wire through the firewall grommet.
+11. and 12. (fob B only) door lock lines L-W and L-Y.
+
+The ECU plug E8 isn't needed for this build: the cluster has the same signals right next to the column. The box reads "running" as tach turning **or** charge lamp out. There's no P/N sensor: the neutral start switch still blocks cranking in gear, the hand brake must be on, and brake = engine off without the key.
+
+**Inside the box**: XIAO, 2x DRV8871 (latching IG relays), ULN2803 (K1, K4, K5, lock outputs), 2x PC847 optocouplers (8 isolated inputs), CD4538 + CD4081 speed gate (blocks IG-off while speed pulses arrive), 5 V buck, 25 A + 25 A + 1 A fuses, screw terminals. Next step: draw it as a 2-layer through-hole board.
+
+## The original design (UWB), for later
+
 ## How it works
 
 - **Fob**: Qorvo DWM3001C module (nRF52833 Bluetooth LE + DW3110 ultra-wideband (UWB) in one 27 x 19 mm module), three buttons (LOCK, UNLOCK, START), an LED, a 200 mAh LiPo and USB-C charging.

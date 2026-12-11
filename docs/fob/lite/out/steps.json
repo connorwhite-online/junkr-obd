@@ -1,0 +1,176 @@
+[
+ {
+  "n": 1,
+  "title": "Solder the XIAO flat on the perfboard, USB-C over the edge",
+  "note": "Every castellated pad gets a joint. Flash the fob firmware over USB before closing anything.",
+  "tools": [
+   "soldering iron 330 C",
+   "flux"
+  ],
+  "before": [],
+  "new": [
+   "perfboard",
+   "xiao"
+  ],
+  "explode": {
+   "perfboard": [
+    -0.0,
+    -0.0,
+    14.0
+   ],
+   "xiao": [
+    -0.0,
+    -0.0,
+    14.0
+   ]
+  },
+  "explodeBy": {
+   "perfboard": "axis",
+   "xiao": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 2,
+  "title": "Solder the three switches",
+  "note": "LOCK nearest the XIAO, then UNLOCK, then START.",
+  "tools": [
+   "soldering iron 330 C"
+  ],
+  "before": [
+   "perfboard",
+   "xiao"
+  ],
+  "new": [
+   "switches"
+  ],
+  "explode": {
+   "switches": [
+    -0.0,
+    -0.0,
+    12.0
+   ]
+  },
+  "explodeBy": {
+   "switches": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 3,
+  "title": "Battery under the board, leads to BAT+ / BAT-",
+  "note": "Red to BAT+. Polarity reversed kills the XIAO charger.",
+  "tools": [
+   "soldering iron 330 C"
+  ],
+  "before": [
+   "perfboard",
+   "xiao",
+   "switches"
+  ],
+  "new": [
+   "lipo"
+  ],
+  "explode": {
+   "lipo": [
+    -0.0,
+    -0.0,
+    -12.0
+   ]
+  },
+  "explodeBy": {
+   "lipo": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 4,
+  "title": "Board into the bottom shell",
+  "note": "Battery side down, USB-C to the slot end.",
+  "tools": [],
+  "before": [
+   "perfboard",
+   "xiao",
+   "switches",
+   "lipo"
+  ],
+  "new": [
+   "fob_bottom"
+  ],
+  "explode": {
+   "fob_bottom": [
+    -0.0,
+    -0.0,
+    -18.0
+   ]
+  },
+  "explodeBy": {
+   "fob_bottom": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 5,
+  "title": "Caps into the lid, lid on, two screws from the back",
+  "note": "Snug only: the thread is printed.",
+  "tools": [
+   "#0 Phillips"
+  ],
+  "before": [
+   "perfboard",
+   "xiao",
+   "switches",
+   "lipo",
+   "fob_bottom"
+  ],
+  "new": [
+   "cap1",
+   "cap2",
+   "cap3",
+   "fob_top"
+  ],
+  "explode": {
+   "cap1": [
+    -0.0,
+    -0.0,
+    14.0
+   ],
+   "cap2": [
+    -0.0,
+    -0.0,
+    14.0
+   ],
+   "cap3": [
+    -0.0,
+    -0.0,
+    14.0
+   ],
+   "fob_top": [
+    -0.0,
+    -0.0,
+    14.0
+   ]
+  },
+  "explodeBy": {
+   "cap1": "axis",
+   "cap2": "axis",
+   "cap3": "axis",
+   "fob_top": "axis"
+  },
+  "fasteners": [
+   {
+    "id": "m2x6",
+    "name": "M2 x 6 self-tapping screw (plastic)",
+    "qty": 2,
+    "into": "fob_bottom"
+   }
+  ],
+  "cumulativeFasteners": {
+   "m2x6": 2
+  }
+ }
+]

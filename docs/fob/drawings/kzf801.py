@@ -65,18 +65,18 @@ def panel(ax, x0, title, variant):
     ax.plot([x0 + 4, x0 + 92], [94, 94], color=K, lw=1.2)
     s = 0.46 if variant == "B" else 0.42
     Lf = fob(ax, x0 + (48 - (74.2 if variant == "B" else 120.2) * s / 2), 83, s, variant)
-    ax.text(x0 + 48, 71.5 if variant == "B" else 70.5, "FOB A  (120 x 38 x 14 mm, bay sized after the old fob is measured)" if variant == "A"
-            else "FOB B  (74 x 38 x 14 mm)", ha="center", fontsize=7.8)
+    ax.text(x0 + 48, 71.5 if variant == "B" else 70.5, "FOB A  (118 x 34 x 16 mm, bay sized after the old fob is measured)" if variant == "A"
+            else "FOB B  (72 x 34 x 16 mm)", ha="center", fontsize=7.8)
 
     # truck side
-    box(ax, x0 + 30, 42, 36, 12, "START BOX", "BLE + UWB radio, relays, gate", bold=True)
+    box(ax, x0 + 30, 42, 36, 12, "START BOX", "XIAO nRF52840, relays, gate", bold=True)
     box(ax, x0 + 2, 18, 26, 10, "IGNITION SW", "Y-harness at I19")
     box(ax, x0 + 35, 18, 26, 10, "ECU PLUG E8", "sense: STP NSW SP1 G-IND")
     box(ax, x0 + 68, 18, 26, 10, "START/STOP", "button on dash")
     arrow(ax, (x0 + 36, 42), (x0 + 20, 28))
     arrow(ax, (x0 + 48, 28), (x0 + 48, 42))
     arrow(ax, (x0 + 81, 28), (x0 + 58, 42))
-    arrow(ax, (x0 + 48, 70), (x0 + 48, 54), "BLE (long range) + UWB (distance)", radio=True, off=(0, 1.8))
+    arrow(ax, (x0 + 48, 70), (x0 + 48, 54), "Bluetooth (long range)", radio=True, off=(0, 1.8))
 
     if variant == "A":
         box(ax, x0 + 2, 46, 20, 10, "OLD RECEIVER", "stays as is", fs=9)
@@ -89,7 +89,7 @@ def panel(ax, x0, title, variant):
         box(ax, x0 + 70, 46, 24, 10, "OLD RECEIVER", "removed", dashed=True, crossed=True)
         box(ax, x0 + 4, 46, 22, 8, "DOOR LOCKS", "integration relay")
         arrow(ax, (x0 + 30, 48), (x0 + 26, 48))
-        ax.text(x0 + 48, 4, "Locks and start: start box.\nOne radio, one fob, phone-as-key later.",
+        ax.text(x0 + 48, 4, "Locks and start: start box.\nOne radio, one fob.",
                 ha="center", fontsize=8.6)
 
 

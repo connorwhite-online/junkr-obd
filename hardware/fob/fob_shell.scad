@@ -16,14 +16,17 @@ PART = "both";
 $fn = 48;
 
 // ---- our board (FOB-1) --------------------------------------------------
-// 1.0 mm 2-layer PCB, 34 x 60. Underside: DWM3001C (27 x 19.13 x 3.2) at the
-// USB end with its UWB antenna at the very end (no screws or metal there),
-// then the LiPo. Top side: 3 tact switches, LED, USB-C, charger, regulator.
-pcb_w = 34;     // [mm]
-pcb_l = 60;
-pcb_t = 1.0;
+// Bluetooth-only build: a 30 x 58 mm piece of 2.54 mm perfboard (1.6 mm).
+// Top side: Seeed XIAO nRF52840 soldered flat (castellated pads) at the end,
+// its own USB-C at the shell's end and its RGB LED under the light pipe; three
+// 6 x 6 x 4.3 mm tact switches. Underside: the LiPo (XIAO BAT+/BAT- pads).
+pcb_w = 30;     // [mm]
+pcb_l = 58;
+pcb_t = 1.6;
+sw_h = 4.3;                            // tact switch, board to actuator top
+usb_zc = 2.8;                          // XIAO USB-C centre above the perfboard
 bat_l = 30; bat_w = 20; bat_t = 4.2;   // 402030 LiPo, ~200 mAh
-usb_w = 9.4; usb_h = 3.4;              // USB-C receptacle opening
+usb_w = 9.6; usb_h = 3.9;              // opening for the XIAO's USB-C
 
 // ---- old fob board (variant A) --------------------------------------------
 // [MEASURE] the old fob's board and its button positions, then edit these.
@@ -39,9 +42,9 @@ extra = VARIANT == "A" ? old_l + 4 : 0;   // the A fob is longer
 L = pcb_l + 2 * wall + 2 * gap + 10 + extra;   // +10: key ring end
 W = pcb_w + 2 * wall + 2 * gap;
 H_bot = wall + bat_t + 1.2 + pcb_t;    // battery under the board
-H_top = wall + 4.2;                    // module + switches above the board
+H_top = wall + sw_h + 0.9;             // switches + cap flange above the board
 
-btns = [[0, 15, "LOCK"], [0, 0, "UNLOCK"], [0, -16, "START"]];  // on our board, from its centre
+btns = [[0, 1, "LOCK"], [0, -10, "UNLOCK"], [0, -21, "START"]];  // on the perfboard, from its centre
 btn_d = 9;
 
 module rr(l, w, h, rad) {
@@ -63,8 +66,6 @@ module bottom() {
         if (VARIANT == "A") translate([old_cx, 0, wall]) rr(old_l + 2 * gap, old_w + 2 * gap, 20, 2);
         // key ring hole
         translate([ring_x, 0, -1]) cylinder(d = 5, h = 20);
-        // USB-C at the end, centred on the board plane
-        translate([L / 2 - wall - 1, -usb_w / 2, H_bot - pcb_t - usb_h + 0.4]) cube([wall + 2, usb_w, usb_h]);
         // screw holes (through, countersunk from below)
         for (s = screws) translate([s[0], s[1], -1]) {
             cylinder(d = 2.3, h = 30);
@@ -96,14 +97,14 @@ module top() {
         // our buttons: round windows, a printed cap sits in each
         for (b = btns) translate([pcb_cx + b[1], b[0], -1]) cylinder(d = btn_d + 0.6, h = 30);
         // LED light pipe
-        translate([pcb_cx + pcb_l / 2 - 5, W / 2 - wall - 5, -1]) cylinder(d = 2, h = 30);
+        translate([pcb_cx + pcb_l / 2 - 8, 4, -1]) cylinder(d = 2.2, h = 30);  // over the XIAO RGB LED [check]
         translate([ring_x, 0, -1]) cylinder(d = 5, h = 20);
         // labels next to the buttons
         for (b = btns) translate([pcb_cx + b[1], -btn_d / 2 - 2.5, H_top - 0.5])
             linear_extrude(1) text(b[2], size = 2.4, halign = "center", valign = "top",
                                    font = "DejaVu Sans Mono:style=Bold");
-        // USB-C half-slot
-        translate([L / 2 - wall - 1, -usb_w / 2, -1]) cube([wall + 2, usb_w, usb_h / 2 + 1 - 0.4]);
+        // the XIAO's USB-C, all in the top half
+        translate([L / 2 - wall - 1, -usb_w / 2, usb_zc - usb_h / 2]) cube([wall + 2, usb_w, usb_h]);
         for (s = screws) translate([s[0], s[1], -1]) cylinder(d = 1.6, h = H_top - 0.6);
     }
     for (s = screws) translate([s[0], s[1], 0]) difference() {
@@ -113,10 +114,11 @@ module top() {
 }
 
 // One printed cap per button: flange keeps it in, stem presses the switch.
+// Printed knob-down: knob through the lid (stands 0.8 proud), flange inside,
+// flange underside 0.1 mm above the switch actuator.
 module cap() {
-    cylinder(d = btn_d, h = 2.6);
-    translate([0, 0, 2.6]) cylinder(d = btn_d + 2.4, h = 0.8);
-    translate([0, 0, 3.4]) cylinder(d = 3, h = 1.4);
+    cylinder(d = btn_d, h = wall + 0.8);
+    translate([0, 0, wall + 0.8]) cylinder(d = btn_d + 2.4, h = 0.8);
 }
 
 if (PART == "bottom") bottom();

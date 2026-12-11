@@ -1,0 +1,380 @@
+{
+ "bom": {
+  "name": "JUNKR Key, Bluetooth build",
+  "sections": {
+   "printed": [
+    {
+     "id": "fob_bottom",
+     "name": "Fob bottom shell",
+     "qty": 1,
+     "notes": "",
+     "material": "PETG",
+     "mass_g": 11.35,
+     "massSource": "solid mesh volume x density (upper bound: no infill model)",
+     "totalMass_g": 11.35
+    },
+    {
+     "id": "fob_top",
+     "name": "Fob lid",
+     "qty": 1,
+     "notes": "",
+     "material": "PETG",
+     "mass_g": 9.11,
+     "massSource": "solid mesh volume x density (upper bound: no infill model)",
+     "totalMass_g": 9.11
+    },
+    {
+     "id": "cap1",
+     "name": "LOCK button cap",
+     "qty": 1,
+     "notes": "",
+     "material": "PETG",
+     "mass_g": 0.31,
+     "massSource": "solid mesh volume x density (upper bound: no infill model)",
+     "totalMass_g": 0.31
+    },
+    {
+     "id": "cap2",
+     "name": "UNLOCK button cap",
+     "qty": 1,
+     "notes": "",
+     "material": "PETG",
+     "mass_g": 0.31,
+     "massSource": "solid mesh volume x density (upper bound: no infill model)",
+     "totalMass_g": 0.31
+    },
+    {
+     "id": "cap3",
+     "name": "START button cap",
+     "qty": 1,
+     "notes": "",
+     "material": "PETG",
+     "mass_g": 0.31,
+     "massSource": "solid mesh volume x density (upper bound: no infill model)",
+     "totalMass_g": 0.31
+    }
+   ],
+   "purchased": [
+    {
+     "id": "perfboard",
+     "name": "Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70)",
+     "qty": 1,
+     "notes": "estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss",
+     "unitCostCents": 100
+    },
+    {
+     "id": "fuseholder",
+     "name": "PCB blade fuse holder + fuse (25 A x2, 1 A x1)",
+     "qty": 3,
+     "notes": "estimate",
+     "unitCostCents": 150
+    },
+    {
+     "id": "terminals",
+     "name": "Screw terminal blocks: 6-way 30 A (power) + 12-way 5 mm (signals)",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 400
+    },
+    {
+     "id": "box_board",
+     "name": "Box board: 2-layer PCB (to draw) or 70 x 90 perfboard with 2.0 mm2 bus wire on the 30 A paths",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 500
+    },
+    {
+     "id": "box_case",
+     "name": "Enclosure about 100 x 70 x 40 mm, printed or Hammond 1591-style",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 600
+    },
+    {
+     "id": "yharness",
+     "name": "Ignition switch Y-harness: Toyota I19 8-pin male + female housings, 6x 2.0 mm2 leads",
+     "qty": 1,
+     "notes": "[VERIFY] housing part numbers; estimate",
+     "unitCostCents": 1500
+    },
+    {
+     "id": "posi",
+     "name": "Posi-Tap clip-on taps (pack of 10)",
+     "qty": 1,
+     "notes": "7 used (9 with fob B locks); estimate",
+     "unitCostCents": 1200
+    },
+    {
+     "id": "hoodsw",
+     "name": "Hood pin switch, ground when open",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 800
+    },
+    {
+     "id": "wire",
+     "name": "Wire: 2.0 mm2 red 2 m, 0.5 mm2 multicolour 6 m, ring terminal",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 800
+    }
+   ],
+   "fastener": [
+    {
+     "id": "m2x6",
+     "name": "M2 x 6 self-tapping screw (plastic)",
+     "qty": 2,
+     "notes": "",
+     "diameter": 2,
+     "length": 6
+    }
+   ],
+   "electronic": [
+    {
+     "id": "xiao",
+     "name": "Seeed XIAO nRF52840",
+     "qty": 1,
+     "notes": "US$9.90 maker retail price per that listing; soldered flat by its castellated pads",
+     "sourceUrl": "https://www.switch-science.com/products/8145",
+     "unitCostCents": 990
+    },
+    {
+     "id": "switches",
+     "name": "Tact switch 6 x 6 x 4.3 mm, through-hole",
+     "qty": 3,
+     "notes": "estimate; one mesh holds all three",
+     "unitCostCents": 10
+    },
+    {
+     "id": "lipo",
+     "name": "LiPo 402030, 3.7 V about 200 mAh, with leads",
+     "qty": 1,
+     "notes": "estimate; to the XIAO BAT+ / BAT- pads",
+     "unitCostCents": 500
+    },
+    {
+     "id": "box_xiao",
+     "name": "Seeed XIAO nRF52840 (start box)",
+     "qty": 1,
+     "notes": "",
+     "sourceUrl": "https://www.switch-science.com/products/8145",
+     "unitCostCents": 990
+    },
+    {
+     "id": "drv8871",
+     "name": "Adafruit DRV8871 H-bridge breakout (3190), drives one latching relay",
+     "qty": 2,
+     "notes": "A$10.92 there, about US$7.50",
+     "sourceUrl": "https://www.digikey.com.au/en/products/detail/adafruit-industries-llc/3190/6138098",
+     "unitCostCents": 750
+    },
+    {
+     "id": "k_latch",
+     "name": "Latching (bistable) 12 V relay, >= 30 A, single coil: TE Micro Relay K bistable",
+     "qty": 2,
+     "notes": "K2 IG1, K3 IG2. [VERIFY] exact TE part number; price estimate",
+     "unitCostCents": 1000
+    },
+    {
+     "id": "k_mono",
+     "name": "TE V23086-C1001-A403 12 V SPDT 30 A PCB relay",
+     "qty": 3,
+     "notes": "K1 ACC, K4 ST, K5 ST cut (uses the NC contact). GBP 1.82 there",
+     "sourceUrl": "https://uk.rs-online.com/web/p/automotive-relays/6194369",
+     "unitCostCents": 250
+    },
+    {
+     "id": "uln2803",
+     "name": "ULN2803A driver, DIP-18",
+     "qty": 1,
+     "notes": "K1, K4, K5 coils + LOCK, UNLOCK outputs; estimate",
+     "unitCostCents": 100
+    },
+    {
+     "id": "pc847",
+     "name": "PC847 quad optocoupler, DIP-16",
+     "qty": 2,
+     "notes": "8 inputs from the truck, isolated; estimate",
+     "unitCostCents": 100
+    },
+    {
+     "id": "cd4538",
+     "name": "CD4538 dual monostable, DIP-16 (speed gate)",
+     "qty": 1,
+     "notes": "",
+     "unitCostCents": 80
+    },
+    {
+     "id": "cd4081",
+     "name": "CD4081 quad AND, DIP-14 (speed gate)",
+     "qty": 1,
+     "notes": "",
+     "unitCostCents": 50
+    },
+    {
+     "id": "buck",
+     "name": "Pololu D36V6F5 5 V step-down (up to 50 V in)",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 800
+    },
+    {
+     "id": "passives",
+     "name": "Resistors, diodes, caps, TVS (SMBJ24A) for the box",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 400
+    }
+   ]
+  },
+  "totals": {
+   "printedParts": 5,
+   "printedMass_g": 21.4,
+   "purchasedCostCents": 14740,
+   "lines": 28
+  }
+ },
+ "lines": [
+  {
+   "name": "Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70)",
+   "quantity": 1,
+   "notes": "estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss",
+   "unitCostCents": 100
+  },
+  {
+   "name": "PCB blade fuse holder + fuse (25 A x2, 1 A x1)",
+   "quantity": 3,
+   "notes": "estimate",
+   "unitCostCents": 150
+  },
+  {
+   "name": "Screw terminal blocks: 6-way 30 A (power) + 12-way 5 mm (signals)",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 400
+  },
+  {
+   "name": "Box board: 2-layer PCB (to draw) or 70 x 90 perfboard with 2.0 mm2 bus wire on the 30 A paths",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 500
+  },
+  {
+   "name": "Enclosure about 100 x 70 x 40 mm, printed or Hammond 1591-style",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 600
+  },
+  {
+   "name": "Ignition switch Y-harness: Toyota I19 8-pin male + female housings, 6x 2.0 mm2 leads",
+   "quantity": 1,
+   "notes": "[VERIFY] housing part numbers; estimate",
+   "unitCostCents": 1500
+  },
+  {
+   "name": "Posi-Tap clip-on taps (pack of 10)",
+   "quantity": 1,
+   "notes": "7 used (9 with fob B locks); estimate",
+   "unitCostCents": 1200
+  },
+  {
+   "name": "Hood pin switch, ground when open",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 800
+  },
+  {
+   "name": "Wire: 2.0 mm2 red 2 m, 0.5 mm2 multicolour 6 m, ring terminal",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 800
+  },
+  {
+   "name": "Seeed XIAO nRF52840",
+   "quantity": 1,
+   "notes": "US$9.90 maker retail price per that listing; soldered flat by its castellated pads",
+   "sourceUrl": "https://www.switch-science.com/products/8145",
+   "unitCostCents": 990
+  },
+  {
+   "name": "Tact switch 6 x 6 x 4.3 mm, through-hole",
+   "quantity": 3,
+   "notes": "estimate; one mesh holds all three",
+   "unitCostCents": 10
+  },
+  {
+   "name": "LiPo 402030, 3.7 V about 200 mAh, with leads",
+   "quantity": 1,
+   "notes": "estimate; to the XIAO BAT+ / BAT- pads",
+   "unitCostCents": 500
+  },
+  {
+   "name": "Seeed XIAO nRF52840 (start box)",
+   "quantity": 1,
+   "notes": "",
+   "sourceUrl": "https://www.switch-science.com/products/8145",
+   "unitCostCents": 990
+  },
+  {
+   "name": "Adafruit DRV8871 H-bridge breakout (3190), drives one latching relay",
+   "quantity": 2,
+   "notes": "A$10.92 there, about US$7.50",
+   "sourceUrl": "https://www.digikey.com.au/en/products/detail/adafruit-industries-llc/3190/6138098",
+   "unitCostCents": 750
+  },
+  {
+   "name": "Latching (bistable) 12 V relay, >= 30 A, single coil: TE Micro Relay K bistable",
+   "quantity": 2,
+   "notes": "K2 IG1, K3 IG2. [VERIFY] exact TE part number; price estimate",
+   "unitCostCents": 1000
+  },
+  {
+   "name": "TE V23086-C1001-A403 12 V SPDT 30 A PCB relay",
+   "quantity": 3,
+   "notes": "K1 ACC, K4 ST, K5 ST cut (uses the NC contact). GBP 1.82 there",
+   "sourceUrl": "https://uk.rs-online.com/web/p/automotive-relays/6194369",
+   "unitCostCents": 250
+  },
+  {
+   "name": "ULN2803A driver, DIP-18",
+   "quantity": 1,
+   "notes": "K1, K4, K5 coils + LOCK, UNLOCK outputs; estimate",
+   "unitCostCents": 100
+  },
+  {
+   "name": "PC847 quad optocoupler, DIP-16",
+   "quantity": 2,
+   "notes": "8 inputs from the truck, isolated; estimate",
+   "unitCostCents": 100
+  },
+  {
+   "name": "CD4538 dual monostable, DIP-16 (speed gate)",
+   "quantity": 1,
+   "notes": "",
+   "unitCostCents": 80
+  },
+  {
+   "name": "CD4081 quad AND, DIP-14 (speed gate)",
+   "quantity": 1,
+   "notes": "",
+   "unitCostCents": 50
+  },
+  {
+   "name": "Pololu D36V6F5 5 V step-down (up to 50 V in)",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 800
+  },
+  {
+   "name": "Resistors, diodes, caps, TVS (SMBJ24A) for the box",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 400
+  },
+  {
+   "name": "M2 x 6 self-tapping screw (plastic)",
+   "quantity": 2,
+   "notes": ""
+  }
+ ]
+}
