@@ -58,13 +58,13 @@ def rrect(l, w, h, r, z0=0.0):
 def core():
     p = {}
     pcb = rrect(BL, BW, BT, BR, Z_B0)
-    pcb -= bx(-BL / 2 - 1, X_USB1 + USB_D, -USB_W / 2 - 0.2, USB_W / 2 + 0.2, 0, 20)   # mid-mount notch
+    pcb -= bx(-BL / 2 - 1, X_USB1 + USB_D, Y_USB - USB_W / 2 - 0.2, Y_USB + USB_W / 2 + 0.2, 0, 20)   # mid-mount notch
     p["pcb"] = pcb
     p["module"] = bx(X_MOD1 - MOD_L, X_MOD1, -MOD_W / 2, MOD_W / 2, Z_B1, Z_B1 + MOD_T)
     p["module_ant"] = bx(X_MOD1 - 3.0, X_MOD1 - 0.6, 1.0, 5.0, Z_B1 + MOD_T, Z_B1 + MOD_T + 0.05)
-    usb = bx(X_USB1, X_USB1 + USB_D, -USB_W / 2, USB_W / 2, USB_ZC - USB_H / 2, USB_ZC + USB_H / 2)
+    usb = bx(X_USB1, X_USB1 + USB_D, Y_USB - USB_W / 2, Y_USB + USB_W / 2, USB_ZC - USB_H / 2, USB_ZC + USB_H / 2)
     usb = fillet(usb.edges().filter_by(Axis.X), USB_H / 2 - 0.05)
-    usb -= fillet(bx(X_USB1 - 1, X_USB1 + 5, -3.9, 3.9, USB_ZC - 1.0, USB_ZC + 1.0).edges().filter_by(Axis.X), 0.95)
+    usb -= fillet(bx(X_USB1 - 1, X_USB1 + 5, Y_USB - 3.9, Y_USB + 3.9, USB_ZC - 1.0, USB_ZC + 1.0).edges().filter_by(Axis.X), 0.95)
     p["usb"] = usb
     p["charger"] = Compound(children=[bx(-4.5, -1.5, 9.0, 10.6, Z_B1, Z_B1 + 1.1),     # MCP73831 SOT-23-5
                                       bx(-4.5, -1.5, -10.6, -9.0, Z_B1, Z_B1 + 1.1),   # LDO
@@ -86,13 +86,13 @@ def core():
 # cylinder ring when the blade is in the lock.
 KEY_L, KEY_W, KEY_T = 40.0, 8.0, 2.0      # blade shank past the pivot boss [MEASURE the truck key]
 KEY_BOSS = 7.0                            # round head the blade turns on
-PIV_D, BTN_D = 3.0, 6.5                   # pivot pin, release button on top
+PIV_D = 3.0                               # steel pivot pin (riveted through the spine)
 CHIP_L, CHIP_W, CHIP_T = 7.0, 4.0, 1.8    # pocket for a 4C/4D carbon transponder [VERIFY with the locksmith]
 WALL = 0.9                                # TPU band at the sides
 GAP = 0.3
 Y_SP0 = BW / 2 + GAP + 0.8                # 13.1: spine starts (wall between board and blade)
 Y_KC = Y_SP0 + 0.5 + KEY_W / 2            # 17.6: blade centre line
-X_PIV = -((KEY_L + 0.5 + 0.96) - KEY_BOSS / 2) / 2      # pivot: blade span (boss edge to tip) centred on x
+X_PIV = ((KEY_L + 0.5 + 0.96) - KEY_BOSS / 2) / 2       # pivot at the +x end: the blade swings out away from the USB-C
 N = 5.0                                   # superellipse power: soft pebble, room for the blade tip
 YC = (Y_KC + KEY_W / 2 + 0.9 - (BW / 2 + GAP + WALL + 1.0)) / 2     # outline centre (shifted to +y)
 B = (Y_KC + KEY_W / 2 + 0.9 + (BW / 2 + GAP + WALL + 1.0)) / 2
@@ -104,7 +104,9 @@ Z_M1 = Z_M0 + MEM                         # 5.5
 Z1 = Z_M1 + 1.2                           # pad crown (0.8 pad + 0.4 dome)
 Z_CUP = 0.0                               # PET base / TPU split: the TPU insert is the whole side band
 Z_KEY = (Z0 + Z1) / 2 - 0.6               # blade mid-plane
-X_TIP = X_PIV + KEY_L + KEY_BOSS / 2 - 3 + 3.96   # folded blade tip (apex)
+X_TIP = X_PIV - (KEY_L + KEY_BOSS / 2 - 3 + 3.96)   # folded blade tip (apex, toward the USB-C end)
+Y_USB = YC                                # USB-C centred on its end face (side to side)
+BTN_D = 8.0                               # release button, big enough for a thumb
 
 
 def superellipse(a, b, n=N, k=96, yc=0.0):
@@ -123,8 +125,8 @@ def inside(a, b, x, y, n=N):
 def fit_a():
     """smallest half-length that keeps the folded blade (tip corner + 0.9 wall) and the boss inside the waist."""
     a = 20.0
-    while not (inside(a, B, X_TIP + 0.8, Y_KC) and inside(a, B, X_TIP - 3.5, Y_KC + KEY_W / 2)
-               and inside(a, B, X_PIV - KEY_BOSS / 2 - 0.9, Y_KC + 1.5)
+    while not (inside(a, B, X_TIP - 0.8, Y_KC) and inside(a, B, X_TIP + 3.5, Y_KC + KEY_W / 2)
+               and inside(a, B, X_PIV + KEY_BOSS / 2 + 0.9, Y_KC + 1.5)
                and inside(a, B, -BL / 2 - 1.5, -BW / 2) and inside(a, B, BL / 2 + 1.5, -BW / 2)):
         a += 0.1
     return round(a, 1)
@@ -167,7 +169,7 @@ def pad_plans():
 
 
 def blade(open_=False):
-    """TOY43-style blade with its round boss; folded along +x, or open (swung 180 deg to -x)."""
+    """TOY43-style blade with its round boss; folded toward -x, or open (swung 180 deg out to +x)."""
     boss = cy(0, 0, -KEY_T / 2, KEY_T / 2, KEY_BOSS) - cy(0, 0, -5, 5, PIV_D + 0.1)
     shank = bx(0, KEY_L + KEY_BOSS / 2 - 3, -KEY_W / 2, KEY_W / 2, -KEY_T / 2, KEY_T / 2)
     tip = Pos(KEY_L + KEY_BOSS / 2 - 3, 0, 0) * (Rot(0, 0, 45) * Box(5.6, 5.6, KEY_T))
@@ -175,8 +177,77 @@ def blade(open_=False):
     b = boss + shank + tip
     b -= bx(4, KEY_L, KEY_W / 2 - 1.2, KEY_W / 2 + 1, -KEY_T / 2 + 0.6, KEY_T)    # milled track (look only)
     b -= bx(4, KEY_L, -KEY_W / 2 - 1, -KEY_W / 2 + 1.2, -KEY_T, KEY_T / 2 - 0.6)
-    b = Pos(X_PIV, Y_KC, Z_KEY) * (Rot(0, 0, 180) * b if open_ else b)
+    b = Pos(X_PIV, Y_KC, Z_KEY) * (b if open_ else Rot(0, 0, 180) * b)
     return b
+
+
+SP_T = 0.6                                # stainless spine 0.6 mm (laser cut + one fold)
+SP_LO0, SP_LO1 = Z_KEY - KEY_T / 2 - 0.2 - SP_T, Z_KEY - KEY_T / 2 - 0.2      # lower plate (whole spine)
+SP_UP0, SP_UP1 = Z_KEY + KEY_T / 2 + 0.2, Z_KEY + KEY_T / 2 + 0.2 + SP_T      # upper ear (clevis over the boss)
+Y_WEB = Y_KC - KEY_W / 2 - 0.3            # web on the board side of the slot = hard stop both ways
+
+
+def spine():
+    """Stiff L-section spine: lower plate along the whole slot, folded web on the board side, and an upper ear that
+    makes a clevis around the blade boss.  The pivot pin is riveted through both and the base screws into it, so
+    turning a stiff lock loads steel, not TPU."""
+    inset = extrude(make_face(Spline(*[(x, y, 0) for x, y in superellipse(A - 1.0, B - 1.0, yc=YC)], periodic=True)), 20)
+    inset = Pos(0, 0, -5) * inset
+    x0, x1 = X_TIP + 1.0, X_PIV + KEY_BOSS / 2 + 1.5
+    lower = bx(x0, x1, Y_WEB - SP_T, Y_KC + KEY_W / 2 + 0.6, SP_LO0, SP_LO1)
+    web = bx(x0, x1, Y_WEB - SP_T, Y_WEB, SP_LO0, SP_UP1)
+    ear = bx(X_PIV - KEY_BOSS / 2 - 1.5, x1, Y_WEB - SP_T, Y_KC + KEY_BOSS / 2 + 0.8, SP_UP0, SP_UP1)
+    f = (lower + web + ear) & inset
+    f = f - cy(X_PIV, Y_KC, 0, 9, PIV_D) - cy(X_TIP + 5, Y_KC, 0, 9, 1.6) - cy(0, Y_KC, 0, 9, 1.6)
+    cut = (bx(x0 - 0.1, x1 + 0.1, Y_WEB - SP_T - 0.1, Y_KC + KEY_W / 2 + 0.7, SP_LO0 - 0.05, SP_LO1)
+           + bx(x0 - 0.1, x1 + 0.1, Y_WEB - SP_T - 0.1, Y_WEB, SP_LO0 - 0.05, SP_UP1 + 0.05)
+           + bx(X_PIV - KEY_BOSS / 2 - 1.6, x1 + 0.1, Y_WEB - SP_T - 0.1, Y_KC + KEY_BOSS / 2 + 0.9, SP_UP0, SP_UP1 + 0.05))
+    return f, cut & inset
+
+
+ICON_H = 0.45                             # icons stand 0.45 proud of the pad, following its curve
+PAD_C = {"pad_lock": (-13.0, 6.7), "pad_unlock": (-13.0, -6.3), "pad_start": (13.0, 0.3)}
+
+
+def _icon_shapes():
+    """chubby 2D icons, local (u right, v up), up = +x (toward the blade pivot)."""
+    from shapely.geometry import LineString, Point, box as sbox
+    from shapely import affinity
+    import numpy as np
+
+    def arc(cx, cy, r, a0, a1, n=40):
+        t = np.radians(np.linspace(a0, a1, n))
+        return LineString(np.c_[cx + r * np.cos(t), cy + r * np.sin(t)])
+
+    st = 1.5
+    body = affinity.translate(sbox(-3.6, -2.7, 3.6, 2.7).buffer(-1.3).buffer(1.3), 0, -1.7)
+    hole = Point(0, -1.4).buffer(0.85).union(sbox(-0.35, -3.0, 0.35, -1.6))
+    lock = body.union(arc(0, 1.1, 2.3, 0, 180).union(LineString([(-2.3, 1.1), (-2.3, 0.6)]))
+                      .union(LineString([(2.3, 1.1), (2.3, 0.6)])).buffer(st / 2)).difference(hole)
+    unl = body.union(arc(0, 2.9, 2.3, 0, 180).union(LineString([(-2.3, 2.9), (-2.3, 0.6)]))
+                     .union(LineString([(2.3, 2.9), (2.3, 2.5)])).buffer(st / 2)).difference(hole)
+    unl = affinity.translate(unl, 0, -0.8)
+    pw = arc(0, -0.3, 4.2, 130, 410).buffer(0.95).union(LineString([(0, 0.6), (0, 4.6)]).buffer(0.95))
+    return {"pad_lock": lock, "pad_unlock": unl, "pad_start": pw}
+
+
+def icons(peb):
+    out = {}
+    up = Pos(0, 0, ICON_H) * peb
+    for k, g in _icon_shapes().items():
+        cx, cy_ = PAD_C[k]
+        polys = getattr(g, "geoms", [g])
+        sol = None
+        for pg in polys:
+            def face(ring):
+                pts = [(cx + v, cy_ - u, 0) for u, v in list(ring.coords)[:-1]]
+                return make_face(Polyline(*pts, close=True))
+            f = Pos(0, 0, Z_M1 + 0.5) * extrude(face(pg.exterior), 4.0)
+            for h in pg.interiors:
+                f -= Pos(0, 0, Z1 - 2.5) * extrude(face(h), 5.0)
+            sol = f if sol is None else sol + f
+        out[k] = sol & up
+    return out
 
 
 def concept():
@@ -187,39 +258,48 @@ def concept():
     tpu = (peb & slab(Z_CUP, Z1 + 5)) - cavity
     rim_in = make_face(Spline(*[(x, y, 0) for x, y in superellipse(A - 2.2, B - 2.2, yc=YC)], periodic=True))
     pads = {}
+    ic = icons(peb)
     for k, plan in pad_plans().items():
         pk = (peb & (Pos(0, 0, Z_M1) * extrude(rim_in, 10))) & plan
+        pk += ic[k]
         pads[k] = pk
         tpu -= pk
     for _, x, y in SW:
         tpu += cy(x, y, Z_SW + NUB_GAP, Z_M0 + 0.01, 2.0)
-    # blade slot: open to the +y side and across the swing; pin, button well and spring pocket at the pivot
+    # blade slot: open to the +y side, along -x for the folded blade and across the +x end for the swing
     slot_z0, slot_z1 = Z_KEY - KEY_T / 2 - 0.2, Z_KEY + KEY_T / 2 + 0.2
-    slot = bx(X_PIV, 60, Y_KC - KEY_W / 2 - 0.3, 60, slot_z0, slot_z1)
+    slot = bx(-60, X_PIV, Y_KC - KEY_W / 2 - 0.3, 60, slot_z0, slot_z1)
     slot += cy(X_PIV, Y_KC, slot_z0, slot_z1, KEY_BOSS + 0.6)
-    slot += bx(-60, X_PIV, Y_KC, 60, slot_z0, slot_z1)                   # swing path out to the -x side
+    slot += bx(X_PIV, 60, Y_KC, 60, slot_z0, slot_z1)                    # swing path out of the +x end
     tpu -= slot
     base -= slot
-    pin = cy(X_PIV, Y_KC, Z0 + 0.3, slot_z1 + 0.6, PIV_D)
-    button = cy(X_PIV, Y_KC, slot_z1 + 0.6, Z1 - 0.6, BTN_D) & peb
-    button += Pos(X_PIV, Y_KC, Z1 - 0.6) * Solid.make_cone(BTN_D / 2, BTN_D / 2 - 0.8, 0.6)
-    tpu -= cy(X_PIV, Y_KC, slot_z1, Z1 + 1, BTN_D + 0.4)
-    spring = cy(X_PIV, Y_KC, slot_z1 + 0.05, slot_z1 + 0.55, KEY_BOSS - 0.6) - cy(X_PIV, Y_KC, 0, 9, PIV_D + 0.6)
-    # transponder chip: pocket in the slot roof over the shank, next to the pivot; the folded blade closes it
-    x0 = X_PIV + KEY_BOSS / 2 + 1.0
+    fr, fr_cut = spine()
+    tpu -= fr_cut
+    pin = cy(X_PIV, Y_KC, Z0 + 0.2, SP_UP1 + 0.2, PIV_D)
+    spring = cy(X_PIV, Y_KC, SP_UP1 + 0.05, SP_UP1 + 0.55, KEY_BOSS - 0.6) - cy(X_PIV, Y_KC, 0, 9, PIV_D + 0.6)
+    tpu -= cy(X_PIV, Y_KC, SP_UP1, SP_UP1 + 0.6, KEY_BOSS)
+    button = cy(X_PIV, Y_KC, SP_UP1 + 0.6, Z1 - 0.5, BTN_D) & peb
+    button += Pos(X_PIV, Y_KC, Z1 - 0.5) * Solid.make_cone(BTN_D / 2, BTN_D / 2 - 0.9, 0.7)
+    tpu -= cy(X_PIV, Y_KC, SP_UP1, Z1 + 1, BTN_D + 0.4)
+    screws = cy(X_TIP + 5, Y_KC, Z0, SP_LO1, 1.6) + cy(0, Y_KC, Z0, SP_LO1, 1.6)
+    base -= screws
+    tpu -= screws
+    # transponder chip: pocket in the slot roof over the shank, just inboard of the pivot; the folded blade closes it
+    x1 = X_PIV - KEY_BOSS / 2 - 2.0
     yc = Y_KC - 1.5
-    chip = bx(x0, x0 + CHIP_L, yc - CHIP_W / 2, yc + CHIP_W / 2, slot_z1 + 0.05, slot_z1 + 0.05 + CHIP_T)
-    tpu -= bx(x0 - 0.2, x0 + CHIP_L + 0.2, yc - CHIP_W / 2 - 0.2, yc + CHIP_W / 2 + 0.2, slot_z1 - 0.01,
+    chip = bx(x1 - CHIP_L, x1, yc - CHIP_W / 2, yc + CHIP_W / 2, slot_z1 + 0.05, slot_z1 + 0.05 + CHIP_T)
+    tpu -= bx(x1 - CHIP_L - 0.2, x1 + 0.2, yc - CHIP_W / 2 - 0.2, yc + CHIP_W / 2 + 0.2, slot_z1 - 0.01,
               slot_z1 + 0.15 + CHIP_T)
     # USB-C: the TPU grips the receptacle all round (the seal); counterbore for the plug's overmould
-    usb_hole = fillet(bx(X_USB1 - 0.01, X_USB1 + USB_D, -USB_W / 2 + 0.1, USB_W / 2 - 0.1,
+    usb_hole = fillet(bx(X_USB1 - 0.01, X_USB1 + USB_D, Y_USB - USB_W / 2 + 0.1, Y_USB + USB_W / 2 - 0.1,
                          USB_ZC - USB_H / 2 + 0.1, USB_ZC + USB_H / 2 - 0.1).edges().filter_by(Axis.X), 1.6)
-    plug = fillet(bx(-40, X_USB1, -6.1, 6.1, USB_ZC - 3.0, USB_ZC + 3.0).edges().filter_by(Axis.X), 2.9)
+    plug = fillet(bx(-40, X_USB1, Y_USB - 6.1, Y_USB + 6.1, USB_ZC - 3.0, USB_ZC + 3.0).edges().filter_by(Axis.X), 2.9)
     tpu -= usb_hole + plug
     base -= plug
     lan = Pos(A - 4.0, YC - B + 4.0, -5) * Cylinder(1.3, 30)            # lanyard hole through the far corner
     parts = {"pet_base": base - lan, "tpu_insert": tpu - lan, **pads,
-             "blade": blade(), "pivot_pin": pin, "release_button": button, "blade_spring": spring, "chip": chip}
+             "blade": blade(), "pivot_pin": pin, "release_button": button, "blade_spring": spring, "chip": chip,
+             "spine": fr, "spine_screws": screws}
     return parts, peb
 
 def tess(s, tol=0.02):

@@ -23,7 +23,8 @@ M = {k: F.tess(s, 0.03) for k, s in {**c, **con}.items()}
 CORE = list(c)
 MAT = {"pet_base": ("////", "white"), "pad_lock": ("////", "white"), "pad_unlock": ("////", "white"),
        "pad_start": ("////", "white"), "tpu_insert": ("xxxx", "white"), "release_button": ("////", "white"),
-       "blade": (None, "0.45"), "pivot_pin": (None, "0.45"), "chip": (None, "0.15")}
+       "blade": (None, "0.45"), "pivot_pin": (None, "0.45"), "chip": (None, "0.15"), "spine": (None, "0.1"),
+       "spine_screws": (None, "0.45")}
 G = "/fob2.glb"
 bb = peb.bounding_box()
 LX, LY, LZ = bb.size.X, bb.size.Y, bb.size.Z
@@ -45,7 +46,8 @@ def place(png, x0, y0, w):
 st = {**{k: "dim" for k in CORE}, "tpu_insert": "light", "tape": "hide", "blade_open": "hide"}
 pts = {"pads": [8, 0, V.Z1 + 24 - 0.4], "tpu": [V.A - 2, V.YC - 6, 6 + 14], "board": [10, -V.BW / 2, V.Z_B1],
        "bat": [3, -V.BAT_W / 2, 1.0 - 5], "base": [V.A - 3, V.YC - 8, -14 + 0.0],
-       "blade": [V.X_TIP - 6, V.Y_KC + 24 + V.KEY_W / 2, V.Z_KEY + 7], "chip": [V.X_PIV + 7, V.Y_KC + 24 - 1.5, V.Z_KEY + 9 + 2.6],
+       "blade": [V.X_TIP + 8, V.Y_KC + 24 + V.KEY_W / 2, V.Z_KEY + 7], "chip": [V.X_PIV - 9, V.Y_KC + 24 - 1.5, V.Z_KEY + 9 + 2.6],
+       "spine": [V.X_TIP + 3, V.Y_WEB + 24, V.SP_LO0 + 3.5],
        "btn": [V.X_PIV, V.Y_KC, V.Z1 + 30]}
 ex = os.path.join(TMP, "807_expl.png")
 asm = os.path.join(TMP, "807_asm.png")
@@ -55,7 +57,7 @@ meta = jobs_run([dict(glb=G, out=ex, dir=[-1.0, -1.5, 1.0], width=1800, height=2
                       offsets={"pad_lock": [0, 0, 24], "pad_unlock": [0, 0, 24], "pad_start": [0, 0, 24],
                                "tpu_insert": [0, 0, 14], "pet_base": [0, 0, -14], "battery": [0, 0, -5],
                                "blade": [0, 24, 7], "blade_spring": [0, 24, 7], "chip": [0, 24, 9],
-                               "release_button": [0, 0, 30], "pivot_pin": [0, 24, 7]}),
+                               "release_button": [0, 0, 30], "pivot_pin": [0, 24, 7], "spine": [0, 24, 3.5], "spine_screws": [0, 24, 3.5]}),
                  dict(glb=G, out=asm, dir=[-1.0, -1.5, 1.1], width=1800, height=1250,
                       styles={**shell_only, "blade_open": "hide"}, margin=0.08),
                  dict(glb=G, out=opn, dir=[-1.0, -1.5, 1.1], width=1800, height=1250,
@@ -64,9 +66,9 @@ ix0, iy0, iw = 12, 118, 112
 ih = place(ex, ix0, iy0, iw)
 lab = {"btn": "release button (PET) on the pivot pin", "pads": "3 PET pads: LOCK, UNLOCK, START",
        "tpu": "TPU insert: band, seams, membrane, nubs, USB-C seal, blade slot",
-       "chip": "transponder chip, in the slot roof by the pivot", "blade": "TOY43 flip blade + spring",
+       "chip": "transponder chip, in the slot roof by the pivot", "blade": "TOY43 flip blade + spring", "spine": "stainless spine 0.6 (clevis + web)",
        "board": "custom board 34 x 24 x 0.8", "bat": "2 mm LiPo 20 x 25, ~50 mAh", "base": "PET base 0.7"}
-side = {"btn": 270, "pads": 256, "tpu": 240, "chip": 224, "blade": 208, "board": 186, "bat": 168, "base": 140}
+side = {"btn": 264, "pads": 252, "tpu": 240, "chip": 228, "blade": 216, "spine": 202, "board": 186, "bat": 168, "base": 140}
 for k, (px, py) in meta[0]["anchors"].items():
     x, y = ix0 + px / 1800 * iw, iy0 + ih - py / 2100 * ih
     ax.plot([x, 130], [y, side[k]], color=K, lw=0.6)
@@ -78,31 +80,44 @@ place(opn, 336, 204, 76)
 ax.text(336, 200, "blade out (press the button)", fontsize=8, fontweight="bold")
 
 # ---- section B-B across the chip, blade, LiPo and LOCK/UNLOCK (x = -8) ------------------------------
-xb = -8.0
+xb = 10.0
 toB = np.array([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, -xb], [0, 0, 0, 1.0]])
 vb = View(ax, 282, 150, 2.6, V.YC, 3.0)
 for k, polys in section(M, [xb, 0, 0], [1, 0, 0], toB).items():
     h, fc = MAT.get(k, (None, "0.86"))
     fill(vb, polys, hatch=h, fc=fc, lw=0.9 if k in MAT else 0.5, z=3 if k in MAT else 2)
-vb.text(V.YC - 18, 13.5, "SECTION B-B (across, through the chip; 2.6:1)", fontsize=8.5, fontweight="bold")
+vb.text(V.YC - 18, 13.5, "SECTION B-B (across, through chip and module; 2.6:1)", fontsize=8.5, fontweight="bold")
 vb.dim((V.YC - V.B, V.Z0), (V.YC + V.B, V.Z0), -5, f"{LY:.1f}", fs=7)
 vb.dim((V.YC + V.B, V.Z0), (V.YC + V.B, V.Z1), 5, f"{LZ:.1f}", horiz=False, fs=7)
 zs = [V.Z0, 0, V.BAT_T + V.TAPE, V.Z_B1, V.Z_TOP_PARTS, V.Z1]
 for i, t in enumerate(["base .7", "LiPo 2.1", "board .8", "module 2", "pad + membrane 1.8"]):
     vb.dim((V.YC - V.B - 1, zs[i]), (V.YC - V.B - 1, zs[i + 1]), -2 - 7 * (i % 2), t, horiz=False, fs=5.5)
 vb.leader(V.Y_KC, V.Z_KEY, *vb.p(V.YC + 13, -6.5), "blade 2.0 in a 2.4 slot", fs=7)
-vb.leader(V.Y_KC, V.Z_KEY + 2.2, *vb.p(V.YC + 13, 12.0), "chip", fs=7)
+vb.leader(V.Y_KC - 1.5, V.Z_KEY + 2.2, *vb.p(V.YC + 13, 12.0), "chip", fs=7)
+vb.leader(V.Y_WEB - 0.3, 2.0, *vb.p(V.YC + 4, -7.5), "steel spine", fs=7, ha="right")
+
+# ---- section C-C through the pivot (x = X_PIV) -------------------------------------------------------
+xc = V.X_PIV
+toC = np.array([[0, 1, 0, 0], [0, 0, 1, 0], [1, 0, 0, -xc], [0, 0, 0, 1.0]])
+vc = View(ax, 282, 95, 2.6, V.YC, 3.0)
+for k, polys in section(M, [xc, 0, 0], [1, 0, 0], toC).items():
+    h, fc = MAT.get(k, (None, "0.86"))
+    fill(vc, polys, hatch=h, fc=fc, lw=0.9 if k in MAT else 0.5, z=3 if k in MAT else 2)
+vc.text(V.YC - 18, 12.0, "SECTION C-C (through the pivot)", fontsize=8.5, fontweight="bold")
+vc.leader(V.Y_KC + 2.5, V.Z1 - 0.8, *vc.p(V.YC + 20, 11.0), "push: unlocks, spring flips it out", fs=6.5)
+vc.leader(V.Y_KC + 0.5, V.SP_UP1 - 0.3, *vc.p(V.YC + 23, 6.0), "steel clevis + riveted pin", fs=6.5)
+vc.leader(V.Y_KC + 2.8, V.Z_KEY, *vc.p(V.YC + 23, 1.0), "blade boss", fs=6.5)
 
 # ---- thickness next to things you know (true scale x 2) ---------------------------------------------
-ax.text(214, 96, "HOW THICK (side on, 2:1)", fontsize=9, fontweight="bold")
+ax.text(214, 80, "HOW THICK (side on, 2:1)", fontsize=9, fontweight="bold")
 things = [(f"this fob {LZ:.1f}", LZ, K, 1.6), ("AirTag 8.0", 8.0, "0.45", 0.9), ("iPhone 17 ~7.8 (approx.)", 7.8, "0.45", 0.9),
           ("AA battery 14.5", 14.5, "0.45", 0.9), ("Toyota smart key ~15", 15.0, "0.45", 0.9),
           ("v1 perfboard fob 16", 16.0, "0.45", 0.9)]
 x = 216
 for name, t, col, lw in things:
-    ax.add_patch(FancyBboxPatch((x, 52), 18, 2 * t, boxstyle="round,pad=0,rounding_size=1.2",
+    ax.add_patch(FancyBboxPatch((x, 40), 18, 2 * t, boxstyle="round,pad=0,rounding_size=1.2",
                                 fill=False, ec=col, lw=lw))
-    ax.text(x + 9, 48, name, ha="center", va="top", fontsize=6, color=col if col != K else K, wrap=True)
+    ax.text(x + 9, 36, name, ha="center", va="top", fontsize=6, color=col if col != K else K, wrap=True)
     x += 31
 
 # ---- actual size plan ------------------------------------------------------------------------------
@@ -127,13 +142,18 @@ rows = ["WHAT CHANGED FROM v1 (KZF-805/806)",
         "Buttons: three PET pads cover the board area; each floats on the TPU membrane with a nub over",
         "  its dome.  The TPU seams between them are the hinges.  START is the big one.",
         "USB-C: no plug.  The receptacle is sealed (IPX7) and the TPU insert grips its shell all round.",
-        "Key: a TOY43 flip blade swings out of the side slot (press the button on the pivot).  Its",
-        "  transponder chip sits beside the pivot, so it lands at the ignition's ring when the key is in.",
-        "  A locksmith moves the old chip over or programs a new one.  Blade 40 x 8 x 2 [MEASURE your key].",
+        "Key: a TOY43 flip blade lies in a side slot and swings out of the end opposite the USB-C.  Press",
+        "  the 8 mm button: it frees the pin's lock and a torsion spring flips the blade out and locks it.",
+        "  Its transponder chip sits by the pivot, so it lands at the ignition ring.  Blade 40 x 8 x 2 [MEASURE].",
+        "Rigid when cranking a stiff lock: the blade boss is clamped in a 0.6 mm stainless clevis on a riveted",
+        "  steel pin, and the spine (plate + web, full length) screws to the PET base.  The web is the hard",
+        "  stop, so twist goes into steel, never TPU.  Target 3 N.m without play [VERIFY: 3 kg on a 10 cm bar].",
+        "Icons: chubby LOCK, UNLOCK and START (power) symbols stand 0.45 mm proud of the pads; up = blade end.",
+        "USB-C centred side to side on its end (0.5 mm below the middle, set by the board).",
         "[VERIFY] module, USB-C, LiPo, snap dome, blade kit and chip type before the board is drawn.",
-        "[VERIFY] blade near the antenna: test range with the blade in; the module end faces away from it."]
+        "[VERIFY] blade near the antenna: test range with the blade in."]
 for i, t in enumerate(rows):
-    ax.text(12, 110 - i * 6.0, t, fontsize=8.0 if i else 9.5, fontweight="bold" if i == 0 else None)
+    ax.text(12, 113 - i * 5.3, t, fontsize=7.6 if i else 9.5, fontweight="bold" if i == 0 else None)
 fig.savefig(os.path.join(HERE, "KZF-807_fob_v2_pebble.png"), dpi=220, facecolor="white")
 fig.savefig(os.path.join(HERE, "KZF-807_fob_v2_pebble.pdf"), facecolor="white")
 print("ok", LX, LY, LZ, VOL)
