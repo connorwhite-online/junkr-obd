@@ -125,4 +125,5 @@ tag(lx + 52, ly - 13, "", "NEW"); ax.text(lx + 56, ly - 13, "NEW part", fontsize
 ax.text(4, -6, "Verify each cluster pin with a meter first: key ON, engine off, then running (lamps go out).",
         fontsize=7.4)
 ax.text(4, -10, "JUNKR KEY  KZF-804  rev 0   Bluetooth-only build (XIAO nRF52840)", fontsize=8.4, fontweight="bold")
-fig.savefig(os.path.join(HERE, "KZF-804_install.png"), dpi=150, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-804_install.png"), dpi=300, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-804_install.pdf"), bbox_inches="tight", facecolor="white")

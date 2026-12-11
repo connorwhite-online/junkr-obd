@@ -72,4 +72,5 @@ lane(ax, 10, "PUSH TO START   (later: off for now, see README)", [
 ax.add_patch(Rectangle((148, -5), 50, 9, ec=K, fc="white", lw=1.6))
 ax.text(150, 1.6, "JUNKR KEY  KZF-803  rev 0", fontsize=8.6, fontweight="bold", va="center")
 ax.text(150, -2.4, "Logic: src/fob/start_logic.h (24 host tests)", fontsize=6.6, va="center")
-fig.savefig(os.path.join(HERE, "KZF-803_sequences.png"), dpi=150, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-803_sequences.png"), dpi=300, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-803_sequences.pdf"), bbox_inches="tight", facecolor="white")

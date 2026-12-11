@@ -1,46 +1,75 @@
 [
  {
   "n": 1,
-  "title": "Solder the XIAO flat on the perfboard, USB-C over the edge",
-  "note": "Every castellated pad gets a joint. Flash the fob firmware over USB before closing anything.",
+  "title": "Two wires on the XIAO's underside pads",
+  "note": "Red to BAT+, black to BAT-. Flash the fob firmware over USB-C now, while it is easy to reach.",
   "tools": [
    "soldering iron 330 C",
    "flux"
   ],
   "before": [],
   "new": [
-   "perfboard",
-   "xiao"
+   "xiao",
+   "wires"
   ],
   "explode": {
-   "perfboard": [
-    -0.0,
-    -0.0,
-    14.0
-   ],
    "xiao": [
     -0.0,
     -0.0,
-    14.0
+    10.0
+   ],
+   "wires": [
+    -0.0,
+    -0.0,
+    10.0
    ]
   },
   "explodeBy": {
-   "perfboard": "axis",
-   "xiao": "axis"
+   "xiao": "axis",
+   "wires": "axis"
   },
   "fasteners": [],
   "cumulativeFasteners": {}
  },
  {
   "n": 2,
-  "title": "Solder the three switches",
-  "note": "LOCK nearest the XIAO, then UNLOCK, then START.",
+  "title": "XIAO flat on the perfboard, USB-C over the end",
+  "note": "Wires down through the two holes under the pads first. Then solder every castellated pad.",
   "tools": [
    "soldering iron 330 C"
   ],
   "before": [
-   "perfboard",
-   "xiao"
+   "xiao",
+   "wires"
+  ],
+  "new": [
+   "perfboard"
+  ],
+  "explode": {
+   "perfboard": [
+    -0.0,
+    -0.0,
+    14.0
+   ]
+  },
+  "explodeBy": {
+   "perfboard": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 3,
+  "title": "Three switches",
+  "note": "LOCK nearest the XIAO, then UNLOCK, then START. Cut the legs flush underneath.",
+  "tools": [
+   "soldering iron 330 C",
+   "flush cutters"
+  ],
+  "before": [
+   "xiao",
+   "wires",
+   "perfboard"
   ],
   "new": [
    "switches"
@@ -59,21 +88,29 @@
   "cumulativeFasteners": {}
  },
  {
-  "n": 3,
-  "title": "Battery under the board, leads to BAT+ / BAT-",
-  "note": "Red to BAT+. Polarity reversed kills the XIAO charger.",
+  "n": 4,
+  "title": "Battery under the board",
+  "note": "Join red to red, black to black, heat-shrink both. Foam tape on, press the battery under the switch end.",
   "tools": [
-   "soldering iron 330 C"
+   "soldering iron 330 C",
+   "lighter or heat gun"
   ],
   "before": [
-   "perfboard",
    "xiao",
+   "wires",
+   "perfboard",
    "switches"
   ],
   "new": [
+   "foam",
    "lipo"
   ],
   "explode": {
+   "foam": [
+    -0.0,
+    -0.0,
+    -12.0
+   ],
    "lipo": [
     -0.0,
     -0.0,
@@ -81,20 +118,23 @@
    ]
   },
   "explodeBy": {
+   "foam": "axis",
    "lipo": "axis"
   },
   "fasteners": [],
   "cumulativeFasteners": {}
  },
  {
-  "n": 4,
-  "title": "Board into the bottom shell",
-  "note": "Battery side down, USB-C to the slot end.",
+  "n": 5,
+  "title": "Into the bottom shell",
+  "note": "USB-C end first; the board sits on the two posts at that end.",
   "tools": [],
   "before": [
-   "perfboard",
    "xiao",
+   "wires",
+   "perfboard",
    "switches",
+   "foam",
    "lipo"
   ],
   "new": [
@@ -114,16 +154,18 @@
   "cumulativeFasteners": {}
  },
  {
-  "n": 5,
-  "title": "Caps into the lid, lid on, two screws from the back",
-  "note": "Snug only: the thread is printed.",
+  "n": 6,
+  "title": "Caps, lid, two screws from the back",
+  "note": "Caps knob-up into the lid, lid down (its rim drops into the groove), then the screws. Snug only.",
   "tools": [
    "#0 Phillips"
   ],
   "before": [
-   "perfboard",
    "xiao",
+   "wires",
+   "perfboard",
    "switches",
+   "foam",
    "lipo",
    "fob_bottom"
   ],

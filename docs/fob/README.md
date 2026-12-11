@@ -9,7 +9,7 @@ Two fobs and one start box for the KZJ95 (1KZ-TE, automatic, RHD).
 | Push to start | later (off for now) | later (off for now) |
 | Old fob | still works | retired |
 | Old receiver | stays | comes out |
-| Size | 120 x 38 x 14 mm (bay is a placeholder) | 74 x 38 x 14 mm |
+| Size | 117 x 32 x 16 mm (bay is a placeholder) | 71 x 25 x 16 mm |
 
 Both fobs use the **same fob board**, and both trucks use the **same start box**. Fob A only adds a bay that holds the old fob's circuit board, so its own buttons still talk to the old receiver.
 
@@ -18,6 +18,13 @@ Drawings (black and white, sources next to them):
 - [KZF-801](drawings/KZF-801_two_fobs.png): the two fobs side by side
 - [KZF-802](drawings/KZF-802_truck_wiring.png): how the start box wires into the truck
 - [KZF-803](drawings/KZF-803_sequences.png): what the buttons do
+- [KZF-804](drawings/KZF-804_install.png): installing the start box
+- [KZF-805](drawings/KZF-805_fob_stack.png): the fob core's component stack and build volume (54.6 x 20.4 x 10.9 mm), for designing an enclosure. CAD: `hardware/fob/core/junkr_fob_core.step` (one named solid per part) and `junkr_fob_envelope.stl`
+- [KZF-806](drawings/KZF-806_sandwich_concept.png): enclosure concept, PET / TPU / PET sandwich (TPU seal skirt, membrane and flex domes). CAD: `hardware/fob/concept/`
+
+Each drawing has a PNG (300 dpi, or 220 dpi for the A3 sheets) and a vector PDF next to it. The 3D line art
+comes from `docs/fob/art/` (the core and concept CAD in build123d, rendered by the same three.js line renderer
+as the ECU manual); the build guide's step pictures are made there too (`guide_art.py`).
 
 **Open question for Connor:** what is the current receiver? The RHD wiring manual has no factory keyless entry, so it's either a JDM factory unit or an aftermarket alarm or engine starter (Comtec, Yupiteru and Carmate are common on JDM imports). Fob A's bay gets sized from the old fob's board. If the receiver turns out to be an engine starter already, it may already have outputs we can reuse.
 

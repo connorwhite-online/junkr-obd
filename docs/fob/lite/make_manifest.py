@@ -1,64 +1,51 @@
-"""Writes junkr_key_lite.docs.json (Loadpath docpack manifest) and the simple
-placeholder meshes for the bought fob parts, all in the assembled fob frame.
+"""Writes junkr_key_lite.docs.json (Loadpath docpack manifest) and the meshes for the bought fob
+parts, all in the assembled fob frame (hardware/fob/fob_shell.scad variant B).
 
-    python3 make_manifest.py
-    python -m loadpath docpack junkr_key_lite.docs.json --check
-    python -m loadpath docpack junkr_key_lite.docs.json --out out
+    /root/venv/bin/python make_manifest.py
+    /root/venv/bin/python ../art/guide_art.py           # the step pictures (line art, high resolution)
+    /root/venv/bin/python make_guide.py                 # guide.html/pdf + the combined PDF
 
-Fob frame: from hardware/fob/fob_shell.scad (variant B): shell 72.2 x 34.2,
-bottom half z 0..8.8, perfboard top at z = 8.8, lid z 8.8..15.8.
+The geometry comes from docs/fob/art/fob_model.py (the fob core, KZF-805), so the BOM, the
+pictures and the enclosure STEP all agree.
 Prices are estimates (2026-12-11) unless a source is given; not quotes.
 """
 import json
 import os
+import sys
 
 import trimesh
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(HERE, "..", "art"))
+import fob_model as F  # noqa: E402
+
 STL = "../../../hardware/fob/stl/"
 MESH = os.path.join(HERE, "mesh")
 os.makedirs(MESH, exist_ok=True)
-
-# fob_shell.scad numbers (variant B)
-wall, gap, pcb_l, pcb_w, pcb_t = 1.8, 0.3, 58, 30, 1.6
-L = pcb_l + 2 * wall + 2 * gap + 10
-H_bot = wall + 4.2 + 1.2 + pcb_t
-H_top = wall + 4.3 + 0.9
-pcb_cx = L / 2 - wall - gap - pcb_l / 2
-board_top = H_bot
+for f in os.listdir(MESH):
+    os.remove(os.path.join(MESH, f))
+L, H_bot, H_top = F.SHELL_L, F.H_BOT, F.H_TOP
+pcb_cx = F.PCB_CX
+_core = F.parts()
 
 
-def box(name, size, centre):
-    m = trimesh.creation.box(extents=size)
-    m.apply_translation(centre)
+def mesh(name, keys):
+    m = trimesh.util.concatenate([F.tess(_core[k], 0.05) for k in keys])
+    m.apply_translation([F.PCB_CX, 0, F.WALL])
     m.export(os.path.join(MESH, name + ".stl"))
     return "mesh/" + name + ".stl"
 
 
-def cyl(name, d, h, centre):
-    m = trimesh.creation.cylinder(radius=d / 2, height=h, sections=32)
-    m.apply_translation(centre)
-    return m
-
-
-perf = box("perfboard", (pcb_l, pcb_w, pcb_t), (pcb_cx, 0, board_top - pcb_t / 2))
-xiao_x = pcb_cx + pcb_l / 2 - 10.5 - 1.0
-x = trimesh.util.concatenate([
-    trimesh.creation.box(extents=(21, 17.8, 1.2)).apply_translation((xiao_x, 0, board_top + 0.6)),
-    trimesh.creation.box(extents=(7.4, 9.0, 3.2)).apply_translation((xiao_x + 8.2, 0, board_top + 2.8)),
-    trimesh.creation.box(extents=(8, 9, 1.4)).apply_translation((xiao_x - 3, 0, board_top + 1.9)),
-])
-x.export(os.path.join(MESH, "xiao.stl"))
-sw = []
-for dx in (1, -10, -21):
-    sw.append(trimesh.creation.box(extents=(6, 6, 3.5)).apply_translation((pcb_cx + dx, 0, board_top + 1.75)))
-    sw.append(cyl("", 3.5, 0.8, (pcb_cx + dx, 0, board_top + 3.9)))
-trimesh.util.concatenate(sw).export(os.path.join(MESH, "switches.stl"))
-box("lipo", (30, 20, 4.2), (pcb_cx - 8, 0, wall + 0.6 + 2.1))
+perf = mesh("perfboard", ["perfboard"])
+mesh("xiao", ["xiao", "xiao_can", "xiao_usb", "xiao_ant", "xiao_led", "xiao_rst"])
+mesh("switches", ["sw1", "sw2", "sw3"])
+mesh("lipo", ["battery", "battery_pcm", "bat_leads", "heatshrink"])
+mesh("wires", ["wires"])
+mesh("foam", ["foam"])
 
 R_flip = [[1, 0, 0], [0, -1, 0], [0, 0, -1]]
 caps = []
-for i, dx in enumerate((1, -10, -21)):
+for i, (dx, _) in enumerate(F.SW):
     caps.append({"id": f"cap{i + 1}", "name": ["LOCK", "UNLOCK", "START"][i] + " button cap", "kind": "printed",
                  "mesh": STL + "fob_button_cap.stl", "material": "PETG",
                  "placement": {"R": R_flip, "T": [pcb_cx + dx, 0, H_bot + H_top + 0.8]}})
@@ -72,15 +59,19 @@ parts = [
      "placement": {"R": R_flip, "T": [0, 0, H_bot]}},
     *caps,
     # ---- fob (bought) ----
-    {"id": "perfboard", "name": "Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70)", "kind": "purchased",
-     "mesh": perf, "unitCostCents": C(1.0), "notes": "estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss"},
+    {"id": "perfboard", "name": "Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70",
+     "kind": "purchased", "mesh": perf, "unitCostCents": C(1.0), "notes": "estimate"},
     {"id": "xiao", "name": "Seeed XIAO nRF52840", "kind": "electronic", "mesh": "mesh/xiao.stl",
      "unitCostCents": C(9.90), "sourceUrl": "https://www.switch-science.com/products/8145",
      "notes": "US$9.90 maker retail price per that listing; soldered flat by its castellated pads"},
+    {"id": "wires", "name": "Wire 26 AWG, red + black, 40 mm each", "kind": "purchased", "mesh": "mesh/wires.stl",
+     "notes": "XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit"},
+    {"id": "foam", "name": "Double-sided foam tape 1 mm, 25 x 15 mm", "kind": "purchased", "mesh": "mesh/foam.stl",
+     "unitCostCents": C(0.2), "notes": "estimate"},
     {"id": "switches", "name": "Tact switch 6 x 6 x 4.3 mm, through-hole", "kind": "electronic", "qty": 3,
      "mesh": "mesh/switches.stl", "unitCostCents": C(0.10), "notes": "estimate; one mesh holds all three"},
-    {"id": "lipo", "name": "LiPo 402030, 3.7 V about 200 mAh, with leads", "kind": "electronic",
-     "mesh": "mesh/lipo.stl", "unitCostCents": C(5.0), "notes": "estimate; to the XIAO BAT+ / BAT- pads"},
+    {"id": "lipo", "name": "LiPo 402030, 3.7 V about 200 mAh, protected, with leads + 2 heat-shrink", "kind": "electronic",
+     "mesh": "mesh/lipo.stl", "unitCostCents": C(5.0), "notes": "estimate; leads joined to the two wires"},
     {"id": "m2x6", "name": "M2 x 6 self-tapping screw (plastic)", "kind": "fastener", "diameter": 2, "length": 6},
     # ---- start box (no meshes yet: board drawing is the next step) ----
     {"id": "box_xiao", "name": "Seeed XIAO nRF52840 (start box)", "kind": "electronic", "unitCostCents": C(9.90),
@@ -122,19 +113,24 @@ parts = [
 ]
 
 steps = [
-    {"title": "Solder the XIAO flat on the perfboard, USB-C over the edge", "parts": ["perfboard", "xiao"],
-     "axis": [0, 0, -1], "distance": 14, "tools": ["soldering iron 330 C", "flux"],
-     "note": "Every castellated pad gets a joint. Flash the fob firmware over USB before closing anything."},
-    {"title": "Solder the three switches", "parts": ["switches"], "axis": [0, 0, -1], "distance": 12,
-     "tools": ["soldering iron 330 C"], "note": "LOCK nearest the XIAO, then UNLOCK, then START."},
-    {"title": "Battery under the board, leads to BAT+ / BAT-", "parts": ["lipo"], "axis": [0, 0, 1], "distance": 12,
-     "tools": ["soldering iron 330 C"], "note": "Red to BAT+. Polarity reversed kills the XIAO charger."},
-    {"title": "Board into the bottom shell", "parts": ["fob_bottom"], "axis": [0, 0, 1], "distance": 18, "tools": [],
-     "note": "Battery side down, USB-C to the slot end."},
-    {"title": "Caps into the lid, lid on, two screws from the back", "parts": ["cap1", "cap2", "cap3", "fob_top"],
+    {"title": "Two wires on the XIAO's underside pads", "parts": ["xiao", "wires"], "axis": [0, 0, -1], "distance": 10,
+     "tools": ["soldering iron 330 C", "flux"],
+     "note": "Red to BAT+, black to BAT-. Flash the fob firmware over USB-C now, while it is easy to reach."},
+    {"title": "XIAO flat on the perfboard, USB-C over the end", "parts": ["perfboard"], "axis": [0, 0, -1], "distance": 14,
+     "tools": ["soldering iron 330 C"],
+     "note": "Wires down through the two holes under the pads first. Then solder every castellated pad."},
+    {"title": "Three switches", "parts": ["switches"], "axis": [0, 0, -1], "distance": 12,
+     "tools": ["soldering iron 330 C", "flush cutters"],
+     "note": "LOCK nearest the XIAO, then UNLOCK, then START. Cut the legs flush underneath."},
+    {"title": "Battery under the board", "parts": ["foam", "lipo"], "axis": [0, 0, 1], "distance": 12,
+     "tools": ["soldering iron 330 C", "lighter or heat gun"],
+     "note": "Join red to red, black to black, heat-shrink both. Foam tape on, press the battery under the switch end."},
+    {"title": "Into the bottom shell", "parts": ["fob_bottom"], "axis": [0, 0, 1], "distance": 18, "tools": [],
+     "note": "USB-C end first; the board sits on the two posts at that end."},
+    {"title": "Caps, lid, two screws from the back", "parts": ["cap1", "cap2", "cap3", "fob_top"],
      "axis": [0, 0, -1], "distance": 14,
-     "fasteners": [{"id": "m2x6", "qty": 2, "into": "fob_bottom"}], "tools": ["#0 Phillips"], "render": True,
-     "note": "Snug only: the thread is printed."},
+     "fasteners": [{"id": "m2x6", "qty": 2, "into": "fob_bottom"}], "tools": ["#0 Phillips"],
+     "note": "Caps knob-up into the lid, lid down (its rim drops into the groove), then the screws. Snug only."},
 ]
 
 
@@ -192,10 +188,8 @@ links = [
     P("box.S9 LOCK", "door.LOCK L-W", "LOCK", "Posi-Tap 11", "0.5 mm2", "signal"),
     P("box.S10 UNLOCK", "door.UNLOCK L-Y", "UNLOCK", "Posi-Tap 12", "0.5 mm2", "signal"),
 ]
-man = {"name": "JUNKR Key, Bluetooth build", "version": "rev 0 (2026-12-11)", "parts": parts, "steps": steps,
-       "wiring": {"nodes": nodes, "links": links, "root": "box"},
-       "closeups": [{"part": "fob_bottom", "name": "USB-C end (XIAO port opening + screw boss)",
-                     "at": [L / 2 - 2, 0, H_bot + 2.8], "normal": [1, 0, 0], "span": 34}]}
+man = {"name": "JUNKR Key, Bluetooth build", "version": "rev A (2026-12-11)", "parts": parts, "steps": steps,
+       "wiring": {"nodes": nodes, "links": links, "root": "box"}}
 with open(os.path.join(HERE, "junkr_key_lite.docs.json"), "w") as f:
     json.dump(man, f, indent=1)
 print("ok", round(L, 1), H_bot, H_top)

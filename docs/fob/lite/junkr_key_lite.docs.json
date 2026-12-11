@@ -1,6 +1,6 @@
 {
  "name": "JUNKR Key, Bluetooth build",
- "version": "rev 0 (2026-12-11)",
+ "version": "rev A (2026-12-11)",
  "parts": [
   {
    "id": "fob_bottom",
@@ -36,7 +36,7 @@
     "T": [
      0,
      0,
-     8.8
+     8.4
     ]
    }
   },
@@ -65,9 +65,9 @@
      ]
     ],
     "T": [
-     6.000000000000007,
+     5.2300000000000075,
      0,
-     16.6
+     16.2
     ]
    }
   },
@@ -96,9 +96,9 @@
      ]
     ],
     "T": [
-     -4.999999999999993,
+     -4.929999999999993,
      0,
-     16.6
+     16.2
     ]
    }
   },
@@ -127,19 +127,19 @@
      ]
     ],
     "T": [
-     -15.999999999999993,
+     -15.089999999999993,
      0,
-     16.6
+     16.2
     ]
    }
   },
   {
    "id": "perfboard",
-   "name": "Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70)",
+   "name": "Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70",
    "kind": "purchased",
    "mesh": "mesh/perfboard.stl",
    "unitCostCents": 100,
-   "notes": "estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss"
+   "notes": "estimate"
   },
   {
    "id": "xiao",
@@ -149,6 +149,21 @@
    "unitCostCents": 990,
    "sourceUrl": "https://www.switch-science.com/products/8145",
    "notes": "US$9.90 maker retail price per that listing; soldered flat by its castellated pads"
+  },
+  {
+   "id": "wires",
+   "name": "Wire 26 AWG, red + black, 40 mm each",
+   "kind": "purchased",
+   "mesh": "mesh/wires.stl",
+   "notes": "XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit"
+  },
+  {
+   "id": "foam",
+   "name": "Double-sided foam tape 1 mm, 25 x 15 mm",
+   "kind": "purchased",
+   "mesh": "mesh/foam.stl",
+   "unitCostCents": 20,
+   "notes": "estimate"
   },
   {
    "id": "switches",
@@ -161,11 +176,11 @@
   },
   {
    "id": "lipo",
-   "name": "LiPo 402030, 3.7 V about 200 mAh, with leads",
+   "name": "LiPo 402030, 3.7 V about 200 mAh, protected, with leads + 2 heat-shrink",
    "kind": "electronic",
    "mesh": "mesh/lipo.stl",
    "unitCostCents": 500,
-   "notes": "estimate; to the XIAO BAT+ / BAT- pads"
+   "notes": "estimate; leads joined to the two wires"
   },
   {
    "id": "m2x6",
@@ -308,10 +323,27 @@
  ],
  "steps": [
   {
-   "title": "Solder the XIAO flat on the perfboard, USB-C over the edge",
+   "title": "Two wires on the XIAO's underside pads",
    "parts": [
-    "perfboard",
-    "xiao"
+    "xiao",
+    "wires"
+   ],
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "distance": 10,
+   "tools": [
+    "soldering iron 330 C",
+    "flux"
+   ],
+   "note": "Red to BAT+, black to BAT-. Flash the fob firmware over USB-C now, while it is easy to reach."
+  },
+  {
+   "title": "XIAO flat on the perfboard, USB-C over the end",
+   "parts": [
+    "perfboard"
    ],
    "axis": [
     0,
@@ -320,13 +352,12 @@
    ],
    "distance": 14,
    "tools": [
-    "soldering iron 330 C",
-    "flux"
+    "soldering iron 330 C"
    ],
-   "note": "Every castellated pad gets a joint. Flash the fob firmware over USB before closing anything."
+   "note": "Wires down through the two holes under the pads first. Then solder every castellated pad."
   },
   {
-   "title": "Solder the three switches",
+   "title": "Three switches",
    "parts": [
     "switches"
    ],
@@ -337,13 +368,15 @@
    ],
    "distance": 12,
    "tools": [
-    "soldering iron 330 C"
+    "soldering iron 330 C",
+    "flush cutters"
    ],
-   "note": "LOCK nearest the XIAO, then UNLOCK, then START."
+   "note": "LOCK nearest the XIAO, then UNLOCK, then START. Cut the legs flush underneath."
   },
   {
-   "title": "Battery under the board, leads to BAT+ / BAT-",
+   "title": "Battery under the board",
    "parts": [
+    "foam",
     "lipo"
    ],
    "axis": [
@@ -353,12 +386,13 @@
    ],
    "distance": 12,
    "tools": [
-    "soldering iron 330 C"
+    "soldering iron 330 C",
+    "lighter or heat gun"
    ],
-   "note": "Red to BAT+. Polarity reversed kills the XIAO charger."
+   "note": "Join red to red, black to black, heat-shrink both. Foam tape on, press the battery under the switch end."
   },
   {
-   "title": "Board into the bottom shell",
+   "title": "Into the bottom shell",
    "parts": [
     "fob_bottom"
    ],
@@ -369,10 +403,10 @@
    ],
    "distance": 18,
    "tools": [],
-   "note": "Battery side down, USB-C to the slot end."
+   "note": "USB-C end first; the board sits on the two posts at that end."
   },
   {
-   "title": "Caps into the lid, lid on, two screws from the back",
+   "title": "Caps, lid, two screws from the back",
    "parts": [
     "cap1",
     "cap2",
@@ -395,8 +429,7 @@
    "tools": [
     "#0 Phillips"
    ],
-   "render": true,
-   "note": "Snug only: the thread is printed."
+   "note": "Caps knob-up into the lid, lid down (its rim drops into the groove), then the screws. Snug only."
   }
  ],
  "wiring": {
@@ -759,22 +792,5 @@
    }
   ],
   "root": "box"
- },
- "closeups": [
-  {
-   "part": "fob_bottom",
-   "name": "USB-C end (XIAO port opening + screw boss)",
-   "at": [
-    34.1,
-    0,
-    11.600000000000001
-   ],
-   "normal": [
-    1,
-    0,
-    0
-   ],
-   "span": 34
-  }
- ]
+ }
 }

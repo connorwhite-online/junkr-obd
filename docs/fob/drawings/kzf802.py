@@ -168,4 +168,5 @@ for i, t in enumerate(["Our relays sit in PARALLEL with the key.",
 ax.add_patch(Rectangle((4, -32), 40, 10, ec=K, fc="white", lw=1.6))
 ax.text(6, -25, "JUNKR KEY  KZF-802  rev 0", fontsize=8.6, fontweight="bold", va="center")
 ax.text(6, -29, "Black coil = latching. [VERIFY] = bench check.", fontsize=6.6, va="center")
-fig.savefig(os.path.join(HERE, "KZF-802_truck_wiring.png"), dpi=150, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-802_truck_wiring.png"), dpi=300, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-802_truck_wiring.pdf"), bbox_inches="tight", facecolor="white")

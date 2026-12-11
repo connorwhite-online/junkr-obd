@@ -1,10 +1,12 @@
 kind,id,name,qty,material,mass_g_each,unit_cost_cents,source,notes
-printed,fob_bottom,Fob bottom shell,1,PETG,11.35,,,
-printed,fob_top,Fob lid,1,PETG,9.11,,,
-printed,cap1,LOCK button cap,1,PETG,0.31,,,
-printed,cap2,UNLOCK button cap,1,PETG,0.31,,,
-printed,cap3,START button cap,1,PETG,0.31,,,
-purchased,perfboard,"Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70)",1,,,100,,estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss
+printed,fob_bottom,Fob bottom shell,1,PETG,8.42,,,
+printed,fob_top,Fob lid,1,PETG,7.34,,,
+printed,cap1,LOCK button cap,1,PETG,0.2,,,
+printed,cap2,UNLOCK button cap,1,PETG,0.2,,,
+printed,cap3,START button cap,1,PETG,0.2,,,
+purchased,perfboard,"Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70",1,,,100,,estimate
+purchased,wires,"Wire 26 AWG, red + black, 40 mm each",1,,,,,XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit
+purchased,foam,"Double-sided foam tape 1 mm, 25 x 15 mm",1,,,20,,estimate
 purchased,fuseholder,"PCB blade fuse holder + fuse (25 A x2, 1 A x1)",3,,,150,,estimate
 purchased,terminals,Screw terminal blocks: 6-way 30 A (power) + 12-way 5 mm (signals),1,,,400,,estimate
 purchased,box_board,Box board: 2-layer PCB (to draw) or 70 x 90 perfboard with 2.0 mm2 bus wire on the 30 A paths,1,,,500,,estimate
@@ -16,7 +18,7 @@ purchased,wire,"Wire: 2.0 mm2 red 2 m, 0.5 mm2 multicolour 6 m, ring terminal",1
 fastener,m2x6,M2 x 6 self-tapping screw (plastic),2,,,,,
 electronic,xiao,Seeed XIAO nRF52840,1,,,990,https://www.switch-science.com/products/8145,US$9.90 maker retail price per that listing; soldered flat by its castellated pads
 electronic,switches,"Tact switch 6 x 6 x 4.3 mm, through-hole",3,,,10,,estimate; one mesh holds all three
-electronic,lipo,"LiPo 402030, 3.7 V about 200 mAh, with leads",1,,,500,,estimate; to the XIAO BAT+ / BAT- pads
+electronic,lipo,"LiPo 402030, 3.7 V about 200 mAh, protected, with leads + 2 heat-shrink",1,,,500,,estimate; leads joined to the two wires
 electronic,box_xiao,Seeed XIAO nRF52840 (start box),1,,,990,https://www.switch-science.com/products/8145,
 electronic,drv8871,"Adafruit DRV8871 H-bridge breakout (3190), drives one latching relay",2,,,750,https://www.digikey.com.au/en/products/detail/adafruit-industries-llc/3190/6138098,"A$10.92 there, about US$7.50"
 electronic,k_latch,"Latching (bistable) 12 V relay, >= 30 A, single coil: TE Micro Relay K bistable",2,,,1000,,"K2 IG1, K3 IG2. [VERIFY] exact TE part number; price estimate"

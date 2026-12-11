@@ -35,38 +35,38 @@ def arrow(ax, p, q, label="", radio=False, lw=1.5, off=(0, 1.0)):
 
 
 def fob(ax, x, y, s, variant):
-    """Top view, true proportions (mm * s). x,y = key-ring end centre."""
-    W = 38.2
-    L = 74.2 if variant == "B" else 120.2
-    ax.add_patch(FancyBboxPatch((x, y - W * s / 2), L * s, W * s, boxstyle=f"round,pad=0,rounding_size={7 * s}",
+    """Top view, true proportions (mm * s), from hardware/fob/fob_shell.scad. x,y = key-ring end centre."""
+    W = 32.2 if variant == "A" else 24.52
+    L = 116.54 if variant == "A" else 70.54
+    ax.add_patch(FancyBboxPatch((x, y - W * s / 2), L * s, W * s, boxstyle=f"round,pad=0,rounding_size={4 * s}",
                                 ec=K, fc="white", lw=2.0))
     ax.add_patch(Circle((x + 5 * s, y), 2.5 * s, ec=K, fc="white", lw=1.3))
-    pcb_cx = L - 1.8 - 0.3 - 30
-    for dx, lab in ((15, "LOCK"), (0, "UNLOCK"), (-16, "START")):
+    pcb_cx = L - 1.8 - 0.3 - 26.67
+    for dx, lab in ((-1.27, "LOCK"), (-11.43, "UNLOCK"), (-21.59, "START")):
         cx = x + (pcb_cx + dx) * s
-        ax.add_patch(Circle((cx, y + 2 * s), 4.5 * s, ec=K, fc="white", lw=1.6))
-        ax.text(cx, y - 6.2 * s, lab, ha="center", va="center", fontsize=6.4, fontweight="bold")
-    ax.add_patch(Circle((x + (pcb_cx + 25) * s, y + (W / 2 - 7) * s), 1.0 * s, color=K))
+        ax.add_patch(Circle((cx, y), 3.5 * s, ec=K, fc="white", lw=1.6))
+        ax.text(cx, y - 7.0 * s, lab, ha="center", va="center", fontsize=5.6, fontweight="bold")
+    ax.add_patch(Circle((x + (pcb_cx + 22.97) * s, y + 6 * s), 1.0 * s, color=K))
     ax.add_patch(Rectangle((x + L * s - 0.6 * s, y - 4.7 * s), 0.8 * s, 9.4 * s, color=K))
     ax.text(x + L * s + 1.2 * s, y, "USB-C", va="center", fontsize=6.6)
     if variant == "A":
-        ox = 1.8 + 0.3 + 6 + 21
+        ox = pcb_cx - 26.67 - 2 - 21
         ax.add_patch(Rectangle((x + (ox - 21) * s, y - 14 * s), 42 * s, 28 * s, ec=K, fc="none", lw=1.1,
                                ls=(0, (3, 2))))
         for bx, by in ((-6, 8), (6, 8), (0, -6)):
             ax.add_patch(Circle((x + (ox + bx) * s, y + by * s), 3.5 * s, ec=K, fc="white", lw=1.3,
                                 hatch="////"))
-        ax.text(x + ox * s, y - 22.5 * s, "old fob board + its buttons", ha="center", fontsize=6.6)
+        ax.text(x + ox * s, y - 19 * s, "old fob board + its buttons", ha="center", fontsize=6.6)
     return L * s
 
 
 def panel(ax, x0, title, variant):
     ax.text(x0 + 48, 96, title, ha="center", fontsize=13, fontweight="bold")
     ax.plot([x0 + 4, x0 + 92], [94, 94], color=K, lw=1.2)
-    s = 0.46 if variant == "B" else 0.42
-    Lf = fob(ax, x0 + (48 - (74.2 if variant == "B" else 120.2) * s / 2), 83, s, variant)
-    ax.text(x0 + 48, 71.5 if variant == "B" else 70.5, "FOB A  (118 x 34 x 16 mm, bay sized after the old fob is measured)" if variant == "A"
-            else "FOB B  (72 x 34 x 16 mm)", ha="center", fontsize=7.8)
+    s = 0.62 if variant == "B" else 0.48
+    Lf = fob(ax, x0 + (48 - (70.54 if variant == "B" else 116.54) * s / 2), 83, s, variant)
+    ax.text(x0 + 48, 71.5 if variant == "B" else 70.5, "FOB A  (117 x 32 x 16 mm, bay sized after the old fob is measured)" if variant == "A"
+            else "FOB B  (71 x 25 x 16 mm)", ha="center", fontsize=7.8)
 
     # truck side
     box(ax, x0 + 30, 42, 36, 12, "START BOX", "XIAO nRF52840, relays, gate", bold=True)
@@ -108,4 +108,5 @@ ax.text(122, -4.2, "JUNKR KEY: REMOTE START + PUSH TO START", fontsize=9.5, font
 ax.text(122, -8.4, "KZF-801  two fobs, one start box   KZJ95 1KZ-TE A/T   rev 0", fontsize=8, va="center")
 ax.text(2, -6, "Dashed arrows: radio.  Same start box and same fob board in both.  "
         "Fob A only adds a bay for the old fob's board.", fontsize=8.2, va="center")
-fig.savefig(os.path.join(HERE, "KZF-801_two_fobs.png"), dpi=150, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-801_two_fobs.png"), dpi=300, bbox_inches="tight", facecolor="white")
+fig.savefig(os.path.join(HERE, "KZF-801_two_fobs.pdf"), bbox_inches="tight", facecolor="white")

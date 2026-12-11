@@ -3,7 +3,7 @@
 //   VARIANT = "B": our board only (replaces the old receiver).
 //   VARIANT = "A": our board plus a bay for the old fob's circuit board, so
 //                  the old receiver keeps doing the locks/alarm.
-//   PART = "top" | "bottom" | "both" (preview, opened)
+//   PART = "top" | "bottom" | "cap" | "both" (preview, opened)
 //
 //   openscad -D 'VARIANT="B"' -D 'PART="top"' -o fob_B_top.stl fob_shell.scad
 //
@@ -15,17 +15,20 @@ PART = "both";
 
 $fn = 48;
 
-// ---- our board (FOB-1) --------------------------------------------------
-// Bluetooth-only build: a 30 x 58 mm piece of 2.54 mm perfboard (1.6 mm).
-// Top side: Seeed XIAO nRF52840 soldered flat (castellated pads) at the end,
-// its own USB-C at the shell's end and its RGB LED under the light pipe; three
-// 6 x 6 x 4.3 mm tact switches. Underside: the LiPo (XIAO BAT+/BAT- pads).
-pcb_w = 30;     // [mm]
-pcb_l = 58;
+// ---- our board (FOB-1), the "fob core" ------------------------------------
+// Bluetooth-only build, compact layout (docs/fob/art/KZF-805): a 21 x 8 hole
+// piece of 2.54 mm perfboard (53.34 x 20.32 x 1.6 mm).
+// Top side: Seeed XIAO nRF52840 soldered flat (castellated pads) at the +x
+// end, its USB-C 1.2 mm past the board edge; three 6 x 6 x 4.3 mm tact switches
+// on the centreline at 10.16 mm pitch. Underside: the 402030 LiPo on 1 mm of
+// foam tape (switch legs cut flush above it), clear of the XIAO's antenna end.
+pcb_w = 20.32;  // [mm]
+pcb_l = 53.34;
 pcb_t = 1.6;
 sw_h = 4.3;                            // tact switch, board to actuator top
-usb_zc = 2.8;                          // XIAO USB-C centre above the perfboard
-bat_l = 30; bat_w = 20; bat_t = 4.2;   // 402030 LiPo, ~200 mAh
+usb_zc = 2.5;                          // XIAO USB-C centre above the perfboard
+bat_l = 30; bat_w = 20; bat_t = 4.0;   // 402030 LiPo, ~200 mAh (allow +0.4 swell)
+under = 1.0;                           // foam tape / cut legs between battery and board
 usb_w = 9.6; usb_h = 3.9;              // opening for the XIAO's USB-C
 
 // ---- old fob board (variant A) --------------------------------------------
@@ -36,16 +39,16 @@ old_btn_d = 7;
 
 // ---- shell -----------------------------------------------------------------
 wall = 1.8;
-r = 7;               // corner radius
+r = 4;               // corner radius
 gap = 0.3;           // clearance around boards
 extra = VARIANT == "A" ? old_l + 4 : 0;   // the A fob is longer
-L = pcb_l + 2 * wall + 2 * gap + 10 + extra;   // +10: key ring end
-W = pcb_w + 2 * wall + 2 * gap;
-H_bot = wall + bat_t + 1.2 + pcb_t;    // battery under the board
+L = pcb_l + 2 * wall + 2 * gap + 13 + extra;   // +13: key ring + screws end
+W = max(pcb_w, VARIANT == "A" ? old_w : 0) + 2 * wall + 2 * gap;
+H_bot = wall + bat_t + under + pcb_t;  // battery under the board
 H_top = wall + sw_h + 0.9;             // switches + cap flange above the board
 
-btns = [[0, 1, "LOCK"], [0, -10, "UNLOCK"], [0, -21, "START"]];  // on the perfboard, from its centre
-btn_d = 9;
+btns = [[0, -1.27, "LOCK"], [0, -11.43, "UNLOCK"], [0, -21.59, "START"]];  // on the perfboard, from its centre
+btn_d = 7;
 
 module rr(l, w, h, rad) {
     hull() for (x = [-l / 2 + rad, l / 2 - rad], y = [-w / 2 + rad, w / 2 - rad])
@@ -56,7 +59,17 @@ module rr(l, w, h, rad) {
 pcb_cx = L / 2 - wall - gap - pcb_l / 2;
 old_cx = pcb_cx - pcb_l / 2 - 2 - old_l / 2;
 ring_x = -L / 2 + 5;
-screws = [[pcb_cx - pcb_l / 2 - 1.2, 0], [L / 2 - wall - 2.6, W / 2 - wall - 2.6]];
+// both screws in the solid key-ring end; a tongue-and-groove rim holds the USB end
+scr_x = (VARIANT == "A" ? old_cx - old_l / 2 : pcb_cx - pcb_l / 2) - gap - 3.2;
+screws = [[scr_x, 6.5], [scr_x, -6.5]];
+tg = 1.0;            // tongue height (groove 1.2 deep)
+
+module rim(inset_o, inset_i, h) {   // a ring following the outline
+    difference() {
+        rr(L - 2 * inset_o, W - 2 * inset_o, h, r - inset_o);
+        translate([0, 0, -1]) rr(L - 2 * inset_i, W - 2 * inset_i, h + 2, r - inset_i);
+    }
+}
 
 module bottom() {
     difference() {
@@ -72,18 +85,14 @@ module bottom() {
             cylinder(d1 = 4.4, d2 = 2.3, h = 2.1);
         }
         // name, debossed on the back
+        translate([0, 0, H_bot - tg - 0.2]) rim(0.45, 1.35, 5);    // groove for the lid's tongue
         translate([pcb_cx, 0, 0.5]) rotate([180, 0, 0]) linear_extrude(1)
             text("JUNKR", size = 6, halign = "center", valign = "center", font = "DejaVu Sans:style=Bold");
     }
-    // board ledge: PCB rests on these, battery underneath
-    for (x = [-1, 1], y = [-1, 1])
-        translate([pcb_cx + x * (pcb_l / 2 - 3), y * (pcb_w / 2 - 3), wall - 0.01])
+    // board posts at the XIAO end; the far end rests on the battery's foam tape
+    for (y = [-1, 1])
+        translate([pcb_cx + pcb_l / 2 - 3, y * (pcb_w / 2 - 3), wall - 0.01])
             cylinder(d = 4, h = H_bot - wall - pcb_t + 0.01);
-    // screw bosses
-    for (s = screws) translate([s[0], s[1], wall - 0.01]) difference() {
-        cylinder(d = 5, h = H_bot - wall + 0.01);
-        translate([0, 0, -1]) cylinder(d = 2.3, h = 30);
-    }
 }
 
 module top() {
@@ -97,19 +106,19 @@ module top() {
         // our buttons: round windows, a printed cap sits in each
         for (b = btns) translate([pcb_cx + b[1], b[0], -1]) cylinder(d = btn_d + 0.6, h = 30);
         // LED light pipe
-        translate([pcb_cx + pcb_l / 2 - 8, 4, -1]) cylinder(d = 2.2, h = 30);  // over the XIAO RGB LED [check]
+        translate([pcb_cx + pcb_l / 2 - 3.7, 6, -1]) cylinder(d = 2.2, h = 30);  // over the XIAO RGB LED [check on yours]
         translate([ring_x, 0, -1]) cylinder(d = 5, h = 20);
         // labels next to the buttons
         for (b = btns) translate([pcb_cx + b[1], -btn_d / 2 - 2.5, H_top - 0.5])
-            linear_extrude(1) text(b[2], size = 2.4, halign = "center", valign = "top",
+            linear_extrude(1) text(b[2], size = 1.7, halign = "center", valign = "top",
                                    font = "DejaVu Sans Mono:style=Bold");
         // the XIAO's USB-C, all in the top half
-        translate([L / 2 - wall - 1, -usb_w / 2, usb_zc - usb_h / 2]) cube([wall + 2, usb_w, usb_h]);
-        for (s = screws) translate([s[0], s[1], -1]) cylinder(d = 1.6, h = H_top - 0.6);
+        translate([L / 2 - wall - 1, -usb_w / 2, -1]) cube([wall + 2, usb_w, usb_zc + usb_h / 2 + 1]);
+        for (s = screws) translate([s[0], s[1], -tg - 1]) cylinder(d = 1.6, h = H_top - 0.6 + tg + 1);
     }
-    for (s = screws) translate([s[0], s[1], 0]) difference() {
-        cylinder(d = 5, h = H_top - wall);
-        translate([0, 0, -1]) cylinder(d = 1.6, h = 30);
+    difference() {   // tongue: aligns the halves and closes the seam
+        translate([0, 0, -tg]) rim(0.55, 1.25, tg + 0.01);
+        translate([L / 2 - wall - 1, -usb_w / 2, -tg - 1]) cube([wall + 2, usb_w, usb_zc + usb_h / 2 + tg + 1]);
     }
 }
 

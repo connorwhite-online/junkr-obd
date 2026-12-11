@@ -9,9 +9,9 @@
      "qty": 1,
      "notes": "",
      "material": "PETG",
-     "mass_g": 11.35,
+     "mass_g": 8.42,
      "massSource": "solid mesh volume x density (upper bound: no infill model)",
-     "totalMass_g": 11.35
+     "totalMass_g": 8.42
     },
     {
      "id": "fob_top",
@@ -19,9 +19,9 @@
      "qty": 1,
      "notes": "",
      "material": "PETG",
-     "mass_g": 9.11,
+     "mass_g": 7.34,
      "massSource": "solid mesh volume x density (upper bound: no infill model)",
-     "totalMass_g": 9.11
+     "totalMass_g": 7.34
     },
     {
      "id": "cap1",
@@ -29,9 +29,9 @@
      "qty": 1,
      "notes": "",
      "material": "PETG",
-     "mass_g": 0.31,
+     "mass_g": 0.2,
      "massSource": "solid mesh volume x density (upper bound: no infill model)",
-     "totalMass_g": 0.31
+     "totalMass_g": 0.2
     },
     {
      "id": "cap2",
@@ -39,9 +39,9 @@
      "qty": 1,
      "notes": "",
      "material": "PETG",
-     "mass_g": 0.31,
+     "mass_g": 0.2,
      "massSource": "solid mesh volume x density (upper bound: no infill model)",
-     "totalMass_g": 0.31
+     "totalMass_g": 0.2
     },
     {
      "id": "cap3",
@@ -49,18 +49,31 @@
      "qty": 1,
      "notes": "",
      "material": "PETG",
-     "mass_g": 0.31,
+     "mass_g": 0.2,
      "massSource": "solid mesh volume x density (upper bound: no infill model)",
-     "totalMass_g": 0.31
+     "totalMass_g": 0.2
     }
    ],
    "purchased": [
     {
      "id": "perfboard",
-     "name": "Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70)",
+     "name": "Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70",
      "qty": 1,
-     "notes": "estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss",
+     "notes": "estimate",
      "unitCostCents": 100
+    },
+    {
+     "id": "wires",
+     "name": "Wire 26 AWG, red + black, 40 mm each",
+     "qty": 1,
+     "notes": "XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit"
+    },
+    {
+     "id": "foam",
+     "name": "Double-sided foam tape 1 mm, 25 x 15 mm",
+     "qty": 1,
+     "notes": "estimate",
+     "unitCostCents": 20
     },
     {
      "id": "fuseholder",
@@ -147,9 +160,9 @@
     },
     {
      "id": "lipo",
-     "name": "LiPo 402030, 3.7 V about 200 mAh, with leads",
+     "name": "LiPo 402030, 3.7 V about 200 mAh, protected, with leads + 2 heat-shrink",
      "qty": 1,
-     "notes": "estimate; to the XIAO BAT+ / BAT- pads",
+     "notes": "estimate; leads joined to the two wires",
      "unitCostCents": 500
     },
     {
@@ -229,17 +242,28 @@
   },
   "totals": {
    "printedParts": 5,
-   "printedMass_g": 21.4,
-   "purchasedCostCents": 14740,
-   "lines": 28
+   "printedMass_g": 16.4,
+   "purchasedCostCents": 14760,
+   "lines": 30
   }
  },
  "lines": [
   {
-   "name": "Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70)",
+   "name": "Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70",
    "quantity": 1,
-   "notes": "estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss",
+   "notes": "estimate",
    "unitCostCents": 100
+  },
+  {
+   "name": "Wire 26 AWG, red + black, 40 mm each",
+   "quantity": 1,
+   "notes": "XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit"
+  },
+  {
+   "name": "Double-sided foam tape 1 mm, 25 x 15 mm",
+   "quantity": 1,
+   "notes": "estimate",
+   "unitCostCents": 20
   },
   {
    "name": "PCB blade fuse holder + fuse (25 A x2, 1 A x1)",
@@ -303,9 +327,9 @@
    "unitCostCents": 10
   },
   {
-   "name": "LiPo 402030, 3.7 V about 200 mAh, with leads",
+   "name": "LiPo 402030, 3.7 V about 200 mAh, protected, with leads + 2 heat-shrink",
    "quantity": 1,
-   "notes": "estimate; to the XIAO BAT+ / BAT- pads",
+   "notes": "estimate; leads joined to the two wires",
    "unitCostCents": 500
   },
   {

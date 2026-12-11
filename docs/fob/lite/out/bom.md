@@ -4,17 +4,19 @@
 
 | Part | Qty | Material | Mass each | Mass source |
 |---|--:|---|--:|---|
-| Fob bottom shell | 1 | PETG | 11.35 g | solid mesh volume x density (upper bound: no infill model) |
-| Fob lid | 1 | PETG | 9.11 g | solid mesh volume x density (upper bound: no infill model) |
-| LOCK button cap | 1 | PETG | 0.31 g | solid mesh volume x density (upper bound: no infill model) |
-| UNLOCK button cap | 1 | PETG | 0.31 g | solid mesh volume x density (upper bound: no infill model) |
-| START button cap | 1 | PETG | 0.31 g | solid mesh volume x density (upper bound: no infill model) |
+| Fob bottom shell | 1 | PETG | 8.42 g | solid mesh volume x density (upper bound: no infill model) |
+| Fob lid | 1 | PETG | 7.34 g | solid mesh volume x density (upper bound: no infill model) |
+| LOCK button cap | 1 | PETG | 0.2 g | solid mesh volume x density (upper bound: no infill model) |
+| UNLOCK button cap | 1 | PETG | 0.2 g | solid mesh volume x density (upper bound: no infill model) |
+| START button cap | 1 | PETG | 0.2 g | solid mesh volume x density (upper bound: no infill model) |
 
 ## Purchased parts
 
 | Item | Qty | Unit price | Source / notes |
 |---|--:|--:|---|
-| Perfboard 30 x 58 mm, 2.54 mm pitch (cut from a 50 x 70) | 1 | $1.00 | estimate; drill a 2.5 mm hole at the USB-end corner for the screw boss |
+| Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70 | 1 | $1.00 | estimate |
+| Wire 26 AWG, red + black, 40 mm each | 1 |  | XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit |
+| Double-sided foam tape 1 mm, 25 x 15 mm | 1 | $0.20 | estimate |
 | PCB blade fuse holder + fuse (25 A x2, 1 A x1) | 3 | $1.50 | estimate |
 | Screw terminal blocks: 6-way 30 A (power) + 12-way 5 mm (signals) | 1 | $4.00 | estimate |
 | Box board: 2-layer PCB (to draw) or 70 x 90 perfboard with 2.0 mm2 bus wire on the 30 A paths | 1 | $5.00 | estimate |
@@ -36,7 +38,7 @@
 |---|--:|--:|---|
 | Seeed XIAO nRF52840 | 1 | $9.90 | https://www.switch-science.com/products/8145 |
 | Tact switch 6 x 6 x 4.3 mm, through-hole | 3 | $0.10 | estimate; one mesh holds all three |
-| LiPo 402030, 3.7 V about 200 mAh, with leads | 1 | $5.00 | estimate; to the XIAO BAT+ / BAT- pads |
+| LiPo 402030, 3.7 V about 200 mAh, protected, with leads + 2 heat-shrink | 1 | $5.00 | estimate; leads joined to the two wires |
 | Seeed XIAO nRF52840 (start box) | 1 | $9.90 | https://www.switch-science.com/products/8145 |
 | Adafruit DRV8871 H-bridge breakout (3190), drives one latching relay | 2 | $7.50 | https://www.digikey.com.au/en/products/detail/adafruit-industries-llc/3190/6138098 |
 | Latching (bistable) 12 V relay, >= 30 A, single coil: TE Micro Relay K bistable | 2 | $10.00 | K2 IG1, K3 IG2. [VERIFY] exact TE part number; price estimate |
@@ -48,4 +50,4 @@
 | Pololu D36V6F5 5 V step-down (up to 50 V in) | 1 | $8.00 | estimate |
 | Resistors, diodes, caps, TVS (SMBJ24A) for the box | 1 | $4.00 | estimate |
 
-Printed: 5 parts, 21.4 g. Purchased components: $147.40 (reference prices).
+Printed: 5 parts, 16.4 g. Purchased components: $147.60 (reference prices).
