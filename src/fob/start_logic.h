@@ -74,6 +74,7 @@ struct Config {
     uint32_t emergency_hold_ms = 3000;
     uint32_t fob_grace_ms = 60000;     // key crank allowed this long after the fob was inside
     bool immobiliser = true;           // use the ST cut relay at all
+    bool push_start = false;           // cabin START/STOP button (off: Connor chose remote start only, 2026-12-11)
     bool latch_on_key_start = false;   // also latch IG when the key starts it (key OFF then needs key-out)
 };
 
@@ -199,7 +200,7 @@ class StartLogic {
             }
             return;
         }
-        if (!press || !in.fob_inside) return;
+        if (!c_.push_start || !press || !in.fob_inside) return;
         if (in.brake && in.in_park) {            // push to start
             remote_ = false; attempts_ = 0; fault_ = false;
             to(State::PREHEAT);

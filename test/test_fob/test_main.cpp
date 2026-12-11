@@ -16,6 +16,8 @@ void tearDown() {}
 
 static constexpr uint32_t DT = 10;  // ms per tick
 
+static Config push() { Config c; c.push_start = true; return c; }
+
 struct Truck {
     // Physical state.
     bool ig_latched = false;  // the bistable relays
@@ -38,7 +40,7 @@ struct Truck {
     HwGate gate;
     Outputs out;
 
-    explicit Truck(Config c = Config()) : logic(c) { logic.boot(inputs(Cmd::NONE)); }
+    explicit Truck(Config c = push()) : logic(c) { logic.boot(inputs(Cmd::NONE)); }
 
     bool ig() const { return ig_latched || key_on; }
     bool glow_lamp() const { return ig() && glow_ms < glow_needed; }
@@ -236,7 +238,7 @@ static void test_stop_button_when_stopped() {
 
 static void test_box_reset_while_driving_keeps_engine() {
     Truck *t = driving();
-    t->logic = StartLogic();           // watchdog reset / brown-out
+    t->logic = StartLogic(push());           // watchdog reset / brown-out
     t->logic.boot(t->inputs(Cmd::NONE));
     t->fob_inside = false; t->run(60000);
     TEST_ASSERT_TRUE(t->running);
@@ -272,8 +274,16 @@ static void test_key_cranks_with_fob_and_stays_stock() {
     TEST_ASSERT_FALSE(t.running);        // key off = engine off, as stock
 }
 
+static void test_push_start_off_by_default() {
+    Truck t{Config()}; t.fob_inside = true; t.brake = true;
+    t.button = true; t.step(); t.button = false; t.run(10000);
+    TEST_ASSERT_FALSE(t.running); TEST_ASSERT_FALSE(t.ig_latched);
+    t.brake = false; t.run(100, Cmd::REMOTE_START); t.run(10000);
+    TEST_ASSERT_TRUE(t.running);   // remote start still works
+}
+
 static void test_immobiliser_off_is_pure_stock() {
-    Config c; c.immobiliser = false;
+    Config c = push(); c.immobiliser = false;
     Truck t(c); t.key_in = true; t.key_on = true; t.run(8000);
     t.key_st = true; t.run(3000);
     TEST_ASSERT_TRUE(t.running);
@@ -309,7 +319,7 @@ static void test_fuzz_never_stalls_on_the_move() {
             if (k == 0) c = Cmd::REMOTE_STOP; else if (k == 1) c = Cmd::REMOTE_START;
             else if (k == 2) c = Cmd::LOCK; else if (k == 3) c = Cmd::UNLOCK;
             if (t->held_ms > 2000) t->button = false;      // never a deliberate 3 s hold
-            if (rand() % 500 == 0) { t->logic = StartLogic(); t->logic.boot(t->inputs(Cmd::NONE)); }
+            if (rand() % 500 == 0) { t->logic = StartLogic(push()); t->logic.boot(t->inputs(Cmd::NONE)); }
             t->step(c);
             TEST_ASSERT_FALSE_MESSAGE(!t->out.ig && t->speed > 0.5f, "firmware asked for IG off on the move");
             TEST_ASSERT_TRUE_MESSAGE(t->running, "engine stopped on the move");
@@ -340,6 +350,7 @@ int main() {
     RUN_TEST(test_stall_at_standstill_keeps_ignition);
     RUN_TEST(test_key_cannot_crank_without_fob);
     RUN_TEST(test_key_cranks_with_fob_and_stays_stock);
+    RUN_TEST(test_push_start_off_by_default);
     RUN_TEST(test_immobiliser_off_is_pure_stock);
     RUN_TEST(test_lock_pulse_once);
     RUN_TEST(test_fuzz_never_stalls_on_the_move);

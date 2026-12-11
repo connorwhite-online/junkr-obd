@@ -6,7 +6,7 @@ Two fobs and one start box for the KZJ95 (1KZ-TE, automatic, RHD).
 |---|---|---|
 | Locks | old receiver, via the old fob's board inside fob A | start box (two wires to the door lock relay) |
 | Remote start | start box | start box |
-| Push to start | start box | start box |
+| Push to start | later (off for now) | later (off for now) |
 | Old fob | still works | retired |
 | Old receiver | stays | comes out |
 | Size | 120 x 38 x 14 mm (bay is a placeholder) | 74 x 38 x 14 mm |
@@ -63,7 +63,7 @@ Fob B only: the box grounds the door lock relay inputs for 0.4 s, the same as th
 1. Our relays sit **in parallel** with the key. The only part in series with the key is K5, and it's normally closed: a dead box means the key works as stock.
 2. IG1 and IG2 are on **latching relays**. A reset, a crash or a voltage dip during cranking leaves them where they are. On boot the box reads "engine running" and stays in RUN.
 3. A **hardware gate** sits in front of the relay OFF pulse: it only lets it through once there have been no speed pulses for 2 s, or START/STOP has been held 3 s. A firmware bug can't switch the engine off on the move.
-4. The firmware never asks for IG off on the move either. The 22 host tests include a fuzz test: 300 drives with random brake, fob, key, hood and button inputs, plus random box resets. It fails if the engine stops on the move, and a deliberately broken build does fail it.
+4. The firmware never asks for IG off on the move either. The 23 host tests include a fuzz test: 300 drives with random brake, fob, key, hood and button inputs, plus random box resets. It fails if the engine stops on the move, and a deliberately broken build does fail it.
 5. Losing the fob while driving only gives a warning.
 6. Remote start: only in P or N, with the hood shut and no brake pressed. It waits for the glow lamp to go out, cranks for at most 4 s, makes 3 tries, then gives up. It runs for 15 minutes. If the brake is pressed without the fob or key inside, the engine goes off (only when stopped).
 7. The 3 s emergency hold is the one deliberate way to switch off on the move, the same as OEM push-start cars. **Connor: tell me if you'd rather not have it.**
@@ -72,13 +72,7 @@ The logic is in `src/fob/start_logic.h`; run the tests with `pio test -e native 
 
 ## Push to start and the steering lock
 
-The column lock engages whenever the key is at LOCK, so true keyless driving needs a choice. Remote start doesn't, because the engine idles with the column still locked and you use the key (fob A) or take over with the fob (fob B).
-
-- **Spare key parked at ACC** (reversible, about $10 for a cut blank, since the 1996 key has no chip). The column stays free and K5 stops anyone cranking with that key. Unplug the key-in chime switch, which turns `key_in` off in the logic.
-- **Remove the lock pawl or fit a keyless cylinder** (cleanest, can't be undone, and may matter for insurance).
-- **Remote start only for now.**
-
-My recommendation is the parked spare key.
+**Decision (Connor, 2026-12-11): remote start only for now.** You drive with the key as usual. Push to start stays in the code behind `Config::push_start` (off by default) and is tested, so it can come later. It needs a choice about the column lock first: a spare key parked at ACC (reversible), or removing the lock (can't be undone). The START/STOP button and its wiring can be left out of the first build.
 
 ## Parts (rough)
 
@@ -120,4 +114,4 @@ Start box, about $120:
 1. Bench: start box on 12 V with switches standing in for the truck. Check the latching relays survive a power cut and that the gate blocks OFF while a 10 Hz pulse runs into SP1.
 2. Truck, sense only: log E8 and CHG during key starts and drives, and confirm NSW and G-IND levels.
 3. Truck, remote start in the driveway, key in your pocket.
-4. Push to start, after the steering lock choice.
+4. Later, if wanted: push to start (needs the steering lock choice).

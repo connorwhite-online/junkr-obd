@@ -59,7 +59,7 @@ lane(ax, 50, "GETTING IN", [
     "Fob A people can also use the key: key in + brake = yours.  Engine stays on until the key comes out in P.",
     "UWB measures real distance, so a relay box can't fake the fob being in the cab."])
 
-lane(ax, 10, "PUSH TO START   (fob in the cab)", [
+lane(ax, 10, "PUSH TO START   (later: off for now, see README)", [
     ("BRAKE + PRESS", "in P, fob inside", 34, False),
     ("GLOW", "lamp out", 20, False),
     ("CRANK", "until running", 24, False),
@@ -70,5 +70,5 @@ lane(ax, 10, "PUSH TO START   (fob in the cab)", [
 
 ax.add_patch(Rectangle((148, -5), 50, 9, ec=K, fc="white", lw=1.6))
 ax.text(150, 1.6, "JUNKR KEY  KZF-803  rev 0", fontsize=8.6, fontweight="bold", va="center")
-ax.text(150, -2.4, "Logic: src/fob/start_logic.h (22 host tests)", fontsize=6.6, va="center")
+ax.text(150, -2.4, "Logic: src/fob/start_logic.h (23 host tests)", fontsize=6.6, va="center")
 fig.savefig(os.path.join(HERE, "KZF-803_sequences.png"), dpi=150, bbox_inches="tight", facecolor="white")
