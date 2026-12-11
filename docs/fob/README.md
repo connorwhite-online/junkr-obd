@@ -147,6 +147,20 @@ Firing the starter alone doesn't start a diesel. IG1 and IG2 have to be on first
 
 Until Rev C exists, the start box is self-contained and doesn't need the ECU at all.
 
+### Option: built into Rev C (no separate box)
+
+| | Separate start box (BLE-only) | Built into Rev C |
+|---|---|---|
+| Radio + logic | XIAO nRF52840 in the box | Rev C's own radio and MCU |
+| Sense wiring | own E8 tap (about 6 wires) | none: Rev C already reads them at the ECU plugs |
+| At the column | the box (Y-harness, K1-K5, fuses, gate) | relay pod only: Y-harness, K1-K5, 25 A fuses, gate |
+| Parts | about $60 | about $55-65 for the pod. Most of the cost is the 5 relays (the two latching ones are about $10 each), fuse holders and the Y-harness housings, so dropping the radio saves little |
+| Link | none | one cable from Rev C behind the glovebox to the pod (drive lines + speed for the gate + 12 V/GND) |
+| Fobs | about $20 each (XIAO) | same |
+| When | now | when Rev C is built |
+
+The pod keeps its own hardware gate and latching relays, so the never-stall rules don't depend on the Rev C firmware. Plan: build the BLE start box now if you want remote start this winter, then move its logic into Rev C and turn the box into the pod (its relay section is the pod).
+
 ## Build order
 
 1. Bench: start box on 12 V with switches standing in for the truck. Check the latching relays survive a power cut and that the gate blocks OFF while a 10 Hz pulse runs into SP1.
