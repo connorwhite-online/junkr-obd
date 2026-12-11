@@ -1,0 +1,817 @@
+{
+ "name": "JUNKR Key, Bluetooth build",
+ "version": "rev A (2026-12-11)",
+ "parts": [
+  {
+   "id": "fob_bottom",
+   "name": "Fob bottom shell",
+   "kind": "printed",
+   "mesh": "../../../hardware/fob/stl/fob_B_bottom.stl",
+   "material": "PETG"
+  },
+  {
+   "id": "fob_top",
+   "name": "Fob lid",
+   "kind": "printed",
+   "mesh": "../../../hardware/fob/stl/fob_B_top.stl",
+   "material": "PETG",
+   "placement": {
+    "R": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      -1
+     ]
+    ],
+    "T": [
+     0,
+     0,
+     8.4
+    ]
+   }
+  },
+  {
+   "id": "cap1",
+   "name": "LOCK button cap",
+   "kind": "printed",
+   "mesh": "../../../hardware/fob/stl/fob_button_cap.stl",
+   "material": "PETG",
+   "placement": {
+    "R": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      -1
+     ]
+    ],
+    "T": [
+     5.2300000000000075,
+     0,
+     16.2
+    ]
+   }
+  },
+  {
+   "id": "cap2",
+   "name": "UNLOCK button cap",
+   "kind": "printed",
+   "mesh": "../../../hardware/fob/stl/fob_button_cap.stl",
+   "material": "PETG",
+   "placement": {
+    "R": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      -1
+     ]
+    ],
+    "T": [
+     -4.929999999999993,
+     0,
+     16.2
+    ]
+   }
+  },
+  {
+   "id": "cap3",
+   "name": "START button cap",
+   "kind": "printed",
+   "mesh": "../../../hardware/fob/stl/fob_button_cap.stl",
+   "material": "PETG",
+   "placement": {
+    "R": [
+     [
+      1,
+      0,
+      0
+     ],
+     [
+      0,
+      -1,
+      0
+     ],
+     [
+      0,
+      0,
+      -1
+     ]
+    ],
+    "T": [
+     -15.089999999999993,
+     0,
+     16.2
+    ]
+   }
+  },
+  {
+   "id": "perfboard",
+   "name": "Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70",
+   "kind": "purchased",
+   "mesh": "mesh/perfboard.stl",
+   "unitCostCents": 100,
+   "notes": "estimate"
+  },
+  {
+   "id": "xiao",
+   "name": "Seeed XIAO nRF52840",
+   "kind": "electronic",
+   "mesh": "mesh/xiao.stl",
+   "unitCostCents": 990,
+   "sourceUrl": "https://www.switch-science.com/products/8145",
+   "notes": "US$9.90 maker retail price per that listing; soldered flat by its castellated pads"
+  },
+  {
+   "id": "wires",
+   "name": "Wire 26 AWG, red + black, 40 mm each",
+   "kind": "purchased",
+   "mesh": "mesh/wires.stl",
+   "notes": "XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit"
+  },
+  {
+   "id": "foam",
+   "name": "Double-sided foam tape 1 mm, 25 x 15 mm",
+   "kind": "purchased",
+   "mesh": "mesh/foam.stl",
+   "unitCostCents": 20,
+   "notes": "estimate"
+  },
+  {
+   "id": "switches",
+   "name": "Tact switch 6 x 6 x 4.3 mm, through-hole",
+   "kind": "electronic",
+   "qty": 3,
+   "mesh": "mesh/switches.stl",
+   "unitCostCents": 10,
+   "notes": "estimate; one mesh holds all three"
+  },
+  {
+   "id": "lipo",
+   "name": "LiPo 402030, 3.7 V about 200 mAh, protected, with leads + 2 heat-shrink",
+   "kind": "electronic",
+   "mesh": "mesh/lipo.stl",
+   "unitCostCents": 500,
+   "notes": "estimate; leads joined to the two wires"
+  },
+  {
+   "id": "m2x6",
+   "name": "M2 x 6 self-tapping screw (plastic)",
+   "kind": "fastener",
+   "diameter": 2,
+   "length": 6
+  },
+  {
+   "id": "box_xiao",
+   "name": "Seeed XIAO nRF52840 (start box)",
+   "kind": "electronic",
+   "unitCostCents": 990,
+   "sourceUrl": "https://www.switch-science.com/products/8145"
+  },
+  {
+   "id": "drv8871",
+   "name": "Adafruit DRV8871 H-bridge breakout (3190), drives one latching relay",
+   "kind": "electronic",
+   "qty": 2,
+   "unitCostCents": 750,
+   "sourceUrl": "https://www.digikey.com.au/en/products/detail/adafruit-industries-llc/3190/6138098",
+   "notes": "A$10.92 there, about US$7.50"
+  },
+  {
+   "id": "k_latch",
+   "name": "Latching (bistable) 12 V relay, >= 30 A, single coil: TE Micro Relay K bistable",
+   "kind": "electronic",
+   "qty": 2,
+   "unitCostCents": 1000,
+   "notes": "K2 IG1, K3 IG2. [VERIFY] exact TE part number; price estimate"
+  },
+  {
+   "id": "k_mono",
+   "name": "TE V23086-C1001-A403 12 V SPDT 30 A PCB relay",
+   "kind": "electronic",
+   "qty": 3,
+   "unitCostCents": 250,
+   "sourceUrl": "https://uk.rs-online.com/web/p/automotive-relays/6194369",
+   "notes": "K1 ACC, K4 ST, K5 ST cut (uses the NC contact). GBP 1.82 there"
+  },
+  {
+   "id": "uln2803",
+   "name": "ULN2803A driver, DIP-18",
+   "kind": "electronic",
+   "unitCostCents": 100,
+   "notes": "K1, K4, K5, K6 coils + LOCK, UNLOCK outputs; estimate"
+  },
+  {
+   "id": "k6",
+   "name": "Omron G5V-1-DC12 signal relay (K6, immobiliser loop)",
+   "kind": "electronic",
+   "unitCostCents": 250,
+   "notes": "only if the truck has the immobiliser (EWD p. 389). Switches the loop, microamps"
+  },
+  {
+   "id": "imm_chip",
+   "name": "Spare transponder chip, cloned from your key by a locksmith (Toyota 4C/4D)",
+   "kind": "purchased",
+   "unitCostCents": 2500,
+   "notes": "only if immobiliser fitted; locksmith price estimate [VERIFY chip type with the locksmith]"
+  },
+  {
+   "id": "imm_loop",
+   "name": "0.3 mm enamelled wire, 10 turns over the key cylinder ring + 2-core lead to the box",
+   "kind": "purchased",
+   "unitCostCents": 200,
+   "notes": "only if immobiliser fitted"
+  },
+  {
+   "id": "pc847",
+   "name": "PC847 quad optocoupler, DIP-16",
+   "kind": "electronic",
+   "qty": 2,
+   "unitCostCents": 100,
+   "notes": "8 inputs from the truck, isolated; estimate"
+  },
+  {
+   "id": "cd4538",
+   "name": "CD4538 dual monostable, DIP-16 (speed gate)",
+   "kind": "electronic",
+   "unitCostCents": 80
+  },
+  {
+   "id": "cd4081",
+   "name": "CD4081 quad AND, DIP-14 (speed gate)",
+   "kind": "electronic",
+   "unitCostCents": 50
+  },
+  {
+   "id": "buck",
+   "name": "Pololu D36V6F5 5 V step-down (up to 50 V in)",
+   "kind": "electronic",
+   "unitCostCents": 800,
+   "notes": "estimate"
+  },
+  {
+   "id": "fuseholder",
+   "name": "PCB blade fuse holder + fuse (25 A x2, 1 A x1)",
+   "kind": "purchased",
+   "qty": 3,
+   "unitCostCents": 150,
+   "notes": "estimate"
+  },
+  {
+   "id": "terminals",
+   "name": "Screw terminal blocks: 6-way 30 A (power) + 12-way 5 mm (signals)",
+   "kind": "purchased",
+   "unitCostCents": 400,
+   "notes": "estimate"
+  },
+  {
+   "id": "box_board",
+   "name": "Box board: 2-layer PCB (to draw) or 70 x 90 perfboard with 2.0 mm2 bus wire on the 30 A paths",
+   "kind": "purchased",
+   "unitCostCents": 500,
+   "notes": "estimate"
+  },
+  {
+   "id": "box_case",
+   "name": "Enclosure about 100 x 70 x 40 mm, printed or Hammond 1591-style",
+   "kind": "purchased",
+   "unitCostCents": 600,
+   "notes": "estimate"
+  },
+  {
+   "id": "passives",
+   "name": "Resistors, diodes, caps, TVS (SMBJ24A) for the box",
+   "kind": "electronic",
+   "unitCostCents": 400,
+   "notes": "estimate"
+  },
+  {
+   "id": "yharness",
+   "name": "Ignition switch Y-harness: Toyota I19 8-pin male + female housings, 6x 2.0 mm2 leads",
+   "kind": "purchased",
+   "unitCostCents": 1500,
+   "notes": "[VERIFY] housing part numbers; estimate"
+  },
+  {
+   "id": "posi",
+   "name": "Posi-Tap clip-on taps (pack of 10)",
+   "kind": "purchased",
+   "unitCostCents": 1200,
+   "notes": "7 used (9 with fob B locks); estimate"
+  },
+  {
+   "id": "hoodsw",
+   "name": "Hood pin switch, ground when open",
+   "kind": "purchased",
+   "unitCostCents": 800,
+   "notes": "estimate"
+  },
+  {
+   "id": "wire",
+   "name": "Wire: 2.0 mm2 red 2 m, 0.5 mm2 multicolour 6 m, ring terminal",
+   "kind": "purchased",
+   "unitCostCents": 800,
+   "notes": "estimate"
+  }
+ ],
+ "steps": [
+  {
+   "title": "Two wires on the XIAO's underside pads",
+   "parts": [
+    "xiao",
+    "wires"
+   ],
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "distance": 10,
+   "tools": [
+    "soldering iron 330 C",
+    "flux"
+   ],
+   "note": "Red to BAT+, black to BAT-. Flash the fob firmware over USB-C now, while it is easy to reach."
+  },
+  {
+   "title": "XIAO flat on the perfboard, USB-C over the end",
+   "parts": [
+    "perfboard"
+   ],
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "distance": 14,
+   "tools": [
+    "soldering iron 330 C"
+   ],
+   "note": "Wires down through the two holes under the pads first. Then solder every castellated pad."
+  },
+  {
+   "title": "Three switches",
+   "parts": [
+    "switches"
+   ],
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "distance": 12,
+   "tools": [
+    "soldering iron 330 C",
+    "flush cutters"
+   ],
+   "note": "LOCK nearest the XIAO, then UNLOCK, then START. Cut the legs flush underneath."
+  },
+  {
+   "title": "Battery under the board",
+   "parts": [
+    "foam",
+    "lipo"
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "distance": 12,
+   "tools": [
+    "soldering iron 330 C",
+    "lighter or heat gun"
+   ],
+   "note": "Join red to red, black to black, heat-shrink both. Foam tape on, press the battery under the switch end."
+  },
+  {
+   "title": "Into the bottom shell",
+   "parts": [
+    "fob_bottom"
+   ],
+   "axis": [
+    0,
+    0,
+    1
+   ],
+   "distance": 18,
+   "tools": [],
+   "note": "USB-C end first; the board sits on the two posts at that end."
+  },
+  {
+   "title": "Caps, lid, two screws from the back",
+   "parts": [
+    "cap1",
+    "cap2",
+    "cap3",
+    "fob_top"
+   ],
+   "axis": [
+    0,
+    0,
+    -1
+   ],
+   "distance": 14,
+   "fasteners": [
+    {
+     "id": "m2x6",
+     "qty": 2,
+     "into": "fob_bottom"
+    }
+   ],
+   "tools": [
+    "#0 Phillips"
+   ],
+   "note": "Caps knob-up into the lid, lid down (its rim drops into the groove), then the screws. Snug only."
+  }
+ ],
+ "wiring": {
+  "nodes": [
+   {
+    "id": "box",
+    "label": "START BOX terminals",
+    "ports": [
+     {
+      "id": "P1 AM1 in",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "P2 AM2 in",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "P3 ACC out",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "P4 IG1 out",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "P5 IG2 out",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "P6 ST2 key in",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "P7 ST2 out",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "GND",
+      "kind": "gnd"
+     },
+     {
+      "id": "S1 TACH",
+      "kind": "signal"
+     },
+     {
+      "id": "S2 CHARGE",
+      "kind": "signal"
+     },
+     {
+      "id": "S3 GLOW",
+      "kind": "signal"
+     },
+     {
+      "id": "S4 SPEED",
+      "kind": "signal"
+     },
+     {
+      "id": "S5 HAND BRAKE",
+      "kind": "signal"
+     },
+     {
+      "id": "S6 BRAKE",
+      "kind": "signal"
+     },
+     {
+      "id": "S7 KEY IN",
+      "kind": "signal"
+     },
+     {
+      "id": "S8 HOOD",
+      "kind": "signal"
+     },
+     {
+      "id": "S9 LOCK",
+      "kind": "signal",
+      "optional": true
+     },
+     {
+      "id": "S10 UNLOCK",
+      "kind": "signal",
+      "optional": true
+     }
+    ]
+   },
+   {
+    "id": "yh",
+    "label": "Y-harness at ignition switch I19",
+    "ports": [
+     {
+      "id": "AM1 pin 2 W-L",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "AM2 pin 7 W-R",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "ACC pin 3 L-R",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "IG1 pin 4 B-Y",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "IG2 pin 6 B-R",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "ST2 key side pin 8",
+      "kind": "power",
+      "volts": 12
+     },
+     {
+      "id": "ST2 harness side B-W",
+      "kind": "power",
+      "volts": 12
+     }
+    ]
+   },
+   {
+    "id": "cl",
+    "label": "Gauge cluster plugs",
+    "ports": [
+     {
+      "id": "C13-15 tach",
+      "kind": "signal"
+     },
+     {
+      "id": "C13-11 charge lamp",
+      "kind": "signal"
+     },
+     {
+      "id": "C14-12 glow lamp",
+      "kind": "signal"
+     },
+     {
+      "id": "C12-1 speed V-W",
+      "kind": "signal"
+     },
+     {
+      "id": "C12-8 brake lamp R-W",
+      "kind": "signal"
+     }
+    ]
+   },
+   {
+    "id": "ped",
+    "label": "Brake pedal switch",
+    "ports": [
+     {
+      "id": "+12 V when pressed",
+      "kind": "signal"
+     }
+    ]
+   },
+   {
+    "id": "key",
+    "label": "Key-in switch U1",
+    "ports": [
+     {
+      "id": "key in",
+      "kind": "signal"
+     }
+    ]
+   },
+   {
+    "id": "hood",
+    "label": "Hood pin switch (new)",
+    "ports": [
+     {
+      "id": "to GND when open",
+      "kind": "signal"
+     }
+    ]
+   },
+   {
+    "id": "door",
+    "label": "Door lock lines (fob B only)",
+    "ports": [
+     {
+      "id": "LOCK L-W",
+      "kind": "signal",
+      "optional": true
+     },
+     {
+      "id": "UNLOCK L-Y",
+      "kind": "signal",
+      "optional": true
+     }
+    ]
+   },
+   {
+    "id": "gnd",
+    "label": "Dash frame bolt",
+    "ports": [
+     {
+      "id": "ring",
+      "kind": "gnd"
+     }
+    ]
+   }
+  ],
+  "links": [
+   {
+    "a": "yh.AM1 pin 2 W-L",
+    "b": "box.P1 AM1 in",
+    "kind": "power",
+    "wire": "2.0 mm2",
+    "net": "AM1",
+    "connector": "Y-harness"
+   },
+   {
+    "a": "yh.AM2 pin 7 W-R",
+    "b": "box.P2 AM2 in",
+    "kind": "power",
+    "wire": "2.0 mm2",
+    "net": "AM2",
+    "connector": "Y-harness"
+   },
+   {
+    "a": "box.P3 ACC out",
+    "b": "yh.ACC pin 3 L-R",
+    "kind": "power",
+    "wire": "2.0 mm2",
+    "net": "ACC",
+    "connector": "Y-harness"
+   },
+   {
+    "a": "box.P4 IG1 out",
+    "b": "yh.IG1 pin 4 B-Y",
+    "kind": "power",
+    "wire": "2.0 mm2",
+    "net": "IG1",
+    "connector": "Y-harness"
+   },
+   {
+    "a": "box.P5 IG2 out",
+    "b": "yh.IG2 pin 6 B-R",
+    "kind": "power",
+    "wire": "2.0 mm2",
+    "net": "IG2",
+    "connector": "Y-harness"
+   },
+   {
+    "a": "yh.ST2 key side pin 8",
+    "b": "box.P6 ST2 key in",
+    "kind": "power",
+    "wire": "2.0 mm2",
+    "net": "ST2 key",
+    "connector": "Y-harness"
+   },
+   {
+    "a": "box.P7 ST2 out",
+    "b": "yh.ST2 harness side B-W",
+    "kind": "power",
+    "wire": "2.0 mm2",
+    "net": "ST2",
+    "connector": "Y-harness"
+   },
+   {
+    "a": "box.GND",
+    "b": "gnd.ring",
+    "kind": "gnd",
+    "wire": "2.0 mm2",
+    "net": "GND",
+    "connector": "ring 9"
+   },
+   {
+    "a": "cl.C13-15 tach",
+    "b": "box.S1 TACH",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "TACH",
+    "connector": "Posi-Tap 3"
+   },
+   {
+    "a": "cl.C13-11 charge lamp",
+    "b": "box.S2 CHARGE",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "CHG",
+    "connector": "Posi-Tap 4"
+   },
+   {
+    "a": "cl.C14-12 glow lamp",
+    "b": "box.S3 GLOW",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "GLOW",
+    "connector": "Posi-Tap 5"
+   },
+   {
+    "a": "cl.C12-1 speed V-W",
+    "b": "box.S4 SPEED",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "SPD",
+    "connector": "Posi-Tap 6"
+   },
+   {
+    "a": "cl.C12-8 brake lamp R-W",
+    "b": "box.S5 HAND BRAKE",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "PKB",
+    "connector": "Posi-Tap 7"
+   },
+   {
+    "a": "ped.+12 V when pressed",
+    "b": "box.S6 BRAKE",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "STP",
+    "connector": "Posi-Tap 8"
+   },
+   {
+    "a": "key.key in",
+    "b": "box.S7 KEY IN",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "KEY",
+    "connector": "Posi-Tap 2"
+   },
+   {
+    "a": "hood.to GND when open",
+    "b": "box.S8 HOOD",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "HOOD",
+    "connector": "new switch 10"
+   },
+   {
+    "a": "box.S9 LOCK",
+    "b": "door.LOCK L-W",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "LOCK",
+    "connector": "Posi-Tap 11"
+   },
+   {
+    "a": "box.S10 UNLOCK",
+    "b": "door.UNLOCK L-Y",
+    "kind": "signal",
+    "wire": "0.5 mm2",
+    "net": "UNLOCK",
+    "connector": "Posi-Tap 12"
+   }
+  ],
+  "root": "box"
+ }
+}
