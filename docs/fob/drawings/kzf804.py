@@ -23,7 +23,7 @@ ax.set_ylim(-18, 128)
 ax.set_aspect("equal")
 ax.axis("off")
 ax.text(100, 124, "KZF-804  INSTALLING THE START BOX", ha="center", fontsize=14, fontweight="bold")
-ax.text(100, 119.5, "1 plug, 7 clip-on taps, 1 ground, 1 new hood switch.  Nothing cut.  All at the steering column.",
+ax.text(100, 119.5, "1 plug, 7 clip-on taps, 1 ground, 1 new hood switch, 1 immobiliser loop.  Nothing cut.  All at the steering column.",
         ha="center", fontsize=9.2)
 
 
@@ -58,9 +58,10 @@ ax.add_patch(FancyBboxPatch((bx, by), bw, bh, boxstyle="round,pad=0,rounding_siz
 ax.text(bx + bw / 2, by + bh - 3.5, "START BOX", ha="center", fontsize=11, fontweight="bold")
 ax.text(bx + bw / 2, by + bh - 7.2, "under the column, zip-tied", ha="center", fontsize=7.2)
 inner = [("XIAO nRF52840", "Bluetooth + logic"), ("2x latching 30A", "IG1, IG2 (+2 DRV8871)"),
-         ("3x 30A relays", "ACC, ST, ST cut"), ("2x 25A fuses", "= kill switch"), ("speed gate", "CD4538 + CD4081")]
+         ("3x 30A relays", "ACC, ST, ST cut"), ("K6 small relay", "immobiliser loop"), ("2x 25A fuses", "= kill switch"),
+         ("speed gate", "CD4538 + CD4081")]
 for i, (a, b) in enumerate(inner):
-    yy = by + bh - 12 - i * 4.4
+    yy = by + bh - 11 - i * 3.9
     ax.text(bx + 3, yy, a, fontsize=7.4, fontweight="bold", va="center")
     ax.text(bx + 24, yy, b, fontsize=6.8, va="center")
 
@@ -93,6 +94,13 @@ part(150, 50, 42, 16, "BRAKE PEDAL SWITCH", "top of the pedal arm")
 tag(150, 58, 8, "TAP")
 ax.text(153.5, 54.5, "+12 V when pressed", fontsize=6.8)
 run([(148, 58), (bx + bw, 58)])
+
+# ---- immobiliser bypass loop (if the truck has the transponder immobiliser) ------
+part(150, 68, 42, 15, "KEY CYLINDER RING", "immobiliser coil (EWD p. 389)")
+ax.text(171, 73.2, "spare chip in a 10-turn wire loop", ha="center", fontsize=6.6)
+ax.text(171, 70.4, "taped over the ring; K6 closes it", ha="center", fontsize=6.6)
+tag(150, 76, 13, "NEW")
+run([(147.6, 76), (bx + bw, 72)])
 
 # ---- ground ---------------------------------------------------------------
 part(150, 26, 42, 14, "GROUND", "dash frame bolt")

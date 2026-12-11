@@ -20,6 +20,11 @@
 //   * The stock key keeps working: our relays sit in parallel with the key
 //     switch contacts. The only thing in series with the key is the ST cut
 //     relay, which is normally closed (box dead = key cranks as stock).
+//   * Engine immobiliser (EWD269F RHD p. 389, 1KZ-TE, optional): with no key in
+//     the cylinder the transponder computer won't enable the ECU. The box keeps
+//     a spare (cloned) chip in a loop around the key cylinder's coil and closes
+//     that loop only while it is starting the engine and for a few seconds
+//     after; never with a key in the cylinder, never once a driver has it.
 #pragma once
 #include <stdint.h>
 
@@ -64,6 +69,7 @@ struct Outputs {
     bool unlock_pulse = false;  // ground the integration relay UNLOCK input
     bool warn_no_fob = false;   // chime/LED: driving without a fob in the cab
     bool fault = false;         // remote start gave up (LED on fob/box)
+    bool imm_bypass = false;    // close the spare-chip loop at the key cylinder (K6)
 };
 
 struct Config {
@@ -80,6 +86,9 @@ struct Config {
     bool require_park_brake = true;    // NSW can't tell P from N: the hand brake must be on
     bool push_start = false;           // cabin START/STOP button (off: Connor chose remote start only, 2026-12-11)
     bool latch_on_key_start = false;   // also latch IG when the key starts it (key OFF then needs key-out)
+    bool imm_bypass = true;            // truck has the transponder immobiliser: bypass it during our starts
+    uint32_t imm_hold_ms = 5000;       // keep the spare chip there this long after the engine runs
+                                       // [VERIFY at the truck: if the ECU re-checks, raise to remote_run_ms]
 };
 
 class StartLogic {
@@ -146,6 +155,7 @@ class StartLogic {
             break;
         case State::REMOTE_RUN:
             t_ += dt_ms;
+            imm_ms_ = imm_ms_ > dt_ms ? imm_ms_ - dt_ms : 0;
             remote_run(in);
             break;
         case State::RUN:
@@ -169,11 +179,18 @@ class StartLogic {
         if (unlock_ms_) unlock_ms_ = unlock_ms_ > dt_ms ? unlock_ms_ - dt_ms : 0;
         o.warn_no_fob = state_ == State::RUN && !in.key_in && now_ - last_fob_ms_ > 10000;
         o.fault = fault_;
+        // Spare chip only while we start it (remote or push start) and briefly after a
+        // remote start, never with a key in.
+        bool starting = (state_ == State::PREHEAT || state_ == State::CRANK || state_ == State::REST);
+        o.imm_bypass = c_.imm_bypass && !in.key_in && in.speed_kmh < 0.5f &&
+                       (starting || (state_ == State::REMOTE_RUN && imm_ms_ > 0));
         return o;
     }
 
   private:
     void to(State s) {
+        if (s == State::REMOTE_RUN && state_ != State::REMOTE_RUN) imm_ms_ = c_.imm_hold_ms;
+        if (s != State::REMOTE_RUN) imm_ms_ = 0;
         state_ = s;
         t_ = 0;
         switch (s) {
@@ -261,7 +278,7 @@ class StartLogic {
     bool btn_prev_ = false, key_was_in_ = false, fob_seen_ = false;
     uint8_t attempts_ = 0;
     uint32_t now_ = 0, t_ = 0, btn_held_ms_ = 0, stopped_ms_ = 0, last_fob_ms_ = 0;
-    uint32_t lock_ms_ = 0, unlock_ms_ = 0;
+    uint32_t lock_ms_ = 0, unlock_ms_ = 0, imm_ms_ = 0;
     Cmd last_cmd_ = Cmd::NONE;
 };
 

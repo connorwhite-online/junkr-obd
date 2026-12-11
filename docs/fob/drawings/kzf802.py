@@ -151,6 +151,21 @@ ax.text(150, 71.5, "I21-5B  LOCK    L-W   pull to GND 0.4 s", fontsize=6.9)
 ax.text(150, 68.2, "I21-6B  UNLOCK  L-Y   pull to GND 0.4 s", fontsize=6.9)
 ax.text(150, 64.9, "(same wires the door switch grounds)", fontsize=6.6, style="italic")
 
+ax.text(150, 58, "IMMOBILISER BYPASS (if fitted, EWD p. 389)", fontsize=8.6, fontweight="bold")
+contact(ax, 152, 50, closed=False)
+ax.add_patch(Rectangle((152.8, 53.0), 3.4, 2.6, ec=K, fc="white", lw=1.3))
+wire(ax, [(154.5, 53.0), (154.5, 50.6)], lw=0.9, ls=(0, (2, 1.5)))
+ax.text(152, 46.6, "K6", fontsize=8, fontweight="bold")
+for i in range(5):
+    ax.add_patch(matplotlib.patches.Arc((161 + i * 1.6, 50), 1.6, 2.4, theta1=0, theta2=180, lw=1.0, color=K))
+wire(ax, [(157, 50), (160.2, 50)], lw=1.0)
+wire(ax, [(169, 50), (171, 50), (171, 46.5), (150.5, 46.5), (150.5, 50), (152, 50)], lw=1.0)
+ax.add_patch(Rectangle((163, 52.4), 3.2, 1.4, ec=K, fc="black"))
+ax.text(173, 52.5, "spare chip in a 10-turn loop", fontsize=6.8)
+ax.text(173, 49.4, "over the key cylinder ring", fontsize=6.8)
+ax.text(150, 43.0, "K6 closes only while the box starts the", fontsize=6.8)
+ax.text(150, 40.0, "engine + 5 s; never with a key in.", fontsize=6.8)
+
 ax.text(150, 122, "RULES IN HARDWARE", fontsize=8.6, fontweight="bold")
 for i, t in enumerate(["Our relays sit in PARALLEL with the key.",
                        "IG1/IG2 relays latch: a reset or brown-out",

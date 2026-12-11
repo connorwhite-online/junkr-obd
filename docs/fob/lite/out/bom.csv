@@ -7,6 +7,8 @@ printed,cap3,START button cap,1,PETG,0.2,,,
 purchased,perfboard,"Perfboard 21 x 8 holes (53.34 x 20.32 mm), 2.54 mm pitch, cut from a 50 x 70",1,,,100,,estimate
 purchased,wires,"Wire 26 AWG, red + black, 40 mm each",1,,,,,XIAO BAT+ / BAT- pads (underside) to the battery leads; from the wire in the install kit
 purchased,foam,"Double-sided foam tape 1 mm, 25 x 15 mm",1,,,20,,estimate
+purchased,imm_chip,"Spare transponder chip, cloned from your key by a locksmith (Toyota 4C/4D)",1,,,2500,,only if immobiliser fitted; locksmith price estimate [VERIFY chip type with the locksmith]
+purchased,imm_loop,"0.3 mm enamelled wire, 10 turns over the key cylinder ring + 2-core lead to the box",1,,,200,,only if immobiliser fitted
 purchased,fuseholder,"PCB blade fuse holder + fuse (25 A x2, 1 A x1)",3,,,150,,estimate
 purchased,terminals,Screw terminal blocks: 6-way 30 A (power) + 12-way 5 mm (signals),1,,,400,,estimate
 purchased,box_board,Box board: 2-layer PCB (to draw) or 70 x 90 perfboard with 2.0 mm2 bus wire on the 30 A paths,1,,,500,,estimate
@@ -23,7 +25,8 @@ electronic,box_xiao,Seeed XIAO nRF52840 (start box),1,,,990,https://www.switch-s
 electronic,drv8871,"Adafruit DRV8871 H-bridge breakout (3190), drives one latching relay",2,,,750,https://www.digikey.com.au/en/products/detail/adafruit-industries-llc/3190/6138098,"A$10.92 there, about US$7.50"
 electronic,k_latch,"Latching (bistable) 12 V relay, >= 30 A, single coil: TE Micro Relay K bistable",2,,,1000,,"K2 IG1, K3 IG2. [VERIFY] exact TE part number; price estimate"
 electronic,k_mono,TE V23086-C1001-A403 12 V SPDT 30 A PCB relay,3,,,250,https://uk.rs-online.com/web/p/automotive-relays/6194369,"K1 ACC, K4 ST, K5 ST cut (uses the NC contact). GBP 1.82 there"
-electronic,uln2803,"ULN2803A driver, DIP-18",1,,,100,,"K1, K4, K5 coils + LOCK, UNLOCK outputs; estimate"
+electronic,uln2803,"ULN2803A driver, DIP-18",1,,,100,,"K1, K4, K5, K6 coils + LOCK, UNLOCK outputs; estimate"
+electronic,k6,"Omron G5V-1-DC12 signal relay (K6, immobiliser loop)",1,,,250,,"only if the truck has the immobiliser (EWD p. 389). Switches the loop, microamps"
 electronic,pc847,"PC847 quad optocoupler, DIP-16",2,,,100,,"8 inputs from the truck, isolated; estimate"
 electronic,cd4538,"CD4538 dual monostable, DIP-16 (speed gate)",1,,,80,,
 electronic,cd4081,"CD4081 quad AND, DIP-14 (speed gate)",1,,,50,,

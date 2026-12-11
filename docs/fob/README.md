@@ -53,7 +53,7 @@ Full BOM, wiring table and the illustrated fob build guide (Loadpath docpack, fr
 
 The ECU plug E8 isn't needed for this build: the cluster has the same signals right next to the column. The box reads "running" as tach turning **or** charge lamp out. There's no P/N sensor: the neutral start switch still blocks cranking in gear, the hand brake must be on, and brake = engine off without the key.
 
-**Inside the box**: XIAO, 2x DRV8871 (latching IG relays), ULN2803 (K1, K4, K5, lock outputs), 2x PC847 optocouplers (8 isolated inputs), CD4538 + CD4081 speed gate (blocks IG-off while speed pulses arrive), 5 V buck, 25 A + 25 A + 1 A fuses, screw terminals. Next step: draw it as a 2-layer through-hole board.
+**Inside the box**: XIAO, 2x DRV8871 (latching IG relays), ULN2803 (K1, K4, K5, K6, lock outputs), 2x PC847 optocouplers (8 isolated inputs), CD4538 + CD4081 speed gate (blocks IG-off while speed pulses arrive), 5 V buck, 25 A + 25 A + 1 A fuses, screw terminals. Next step: draw it as a 2-layer through-hole board.
 
 ## The original design (UWB), for later
 
@@ -115,6 +115,18 @@ The box can't tell ON from ACC, because its relays sit in parallel with the key.
 
 The logic is in `src/fob/start_logic.h`; run the tests with `pio test -e native -f test_fob`.
 
+## The engine immobiliser (if your truck has it)
+
+The 1KZ-TE was offered **with an engine immobiliser** (EWD269F printed p. 389, marked "*1 w/ Engine Immobiliser"). If fitted, a coil ring around the key cylinder (T4, transponder key amplifier) reads a chip in the key head, and the transponder key computer (T5) only tells the engine ECU to run (EFII/EFIO lines) when it reads a registered key. A remote start has no key in the cylinder, so without help the engine cranks, fires and dies.
+
+**How to tell**: a grey or black plastic ring around the ignition barrel with a thin lead, and a security light on the dash that flashes with the key out. A key with a thick plastic head usually carries the chip.
+
+**What we do** (the standard remote-start method): a locksmith clones the key's chip onto a spare chip. The spare chip sits in a 10-turn loop of wire taped over the key cylinder ring, and the loop is broken by **K6**, a small relay in the box. K6 closes only while the box itself is starting the engine (preheat, crank, and 5 s after it starts), never with a key in the cylinder and never on the move. The rest of the time the loop is open and the ring can't see the spare chip. Tested in `test_fob` (the model truck won't start without the bypass when the immobiliser is fitted; the fuzz drives fail if K6 ever closes with the key in or while moving).
+
+**What it costs in security**: someone would have to get under the dash, find the box and short K6 to use the spare chip. That's the same trade every bypass-type remote start makes. The ECU checks the key only at start [VERIFY on the truck: if the engine dies when K6 opens 5 s after starting, raise `imm_hold_ms` to 900000 to hold K6 for the whole 15 min remote run].
+
+**Flip key**: the blade can move to a flip-out blade in the fob (Kaba Ilco TOY43FB, TOY43 profile). Its chip goes in the fob near the blade pivot, either the original chip moved over or a new one programmed by a locksmith.
+
 ## Dangers, and what handles each
 
 | Danger | What stops it |
@@ -127,6 +139,7 @@ The logic is in `src/fob/start_logic.h`; run the tests with `pio test -e native 
 | Box completely dead with the latching relays on | The engine keeps idling, and a dead box can't see the brake. **Pull the box's two 25 A fuses**: they're its kill switch. Keep a fuse puller in the glovebox. |
 | Short in the new wiring | **Own fuses on both taps**: 25 A on the AM1 tap, 25 A on the AM2 tap (blade fuses on the Y-harness, 2.0 mm² wire), plus 2 A on the logic supply. The stock 50 A AM1 / 30 A AM2 fuses are too big to protect thin added wire. |
 | Starter relay contact (K4) welding | K4 only switches the starter relay coil (about 0.2 A), so welding is very unlikely. The box also watches STA (E8-11): starter signal with no crank asked for = fault LED. [bench check] |
+| Spare transponder chip (immobiliser trucks) | It's in a loop that's broken by K6, which only closes while the box starts the engine, never with a key in. Someone has to reach the box under the dash to use it. |
 | Theft while it idles | Doors stay locked, the column lock stays on (no key), brake or shifter without the key = engine off, K5 stops key-blank cranking. |
 
 ## Push to start and the steering lock
@@ -165,7 +178,7 @@ Start box, about $120:
 ## What changes, and what you lose
 
 - Fob B removes the old receiver. If it also runs an alarm or siren, that goes unless we add it to the box. This is why the receiver question matters.
-- The immobiliser (K5) means the key can't crank unless a paired fob has been in the cab within the last minute. Set `immobiliser = false` for pure stock.
+- Our own extra immobiliser (K5, separate from Toyota's transponder one) means the key can't crank unless a paired fob has been in the cab within the last minute. Set `immobiliser = false` for pure stock.
 - Gained: the start box radio is the same chip family as an iPhone's UWB, so phone-as-key can come later through the companion app. Qorvo says the DWM3001C works with Apple's U1/U2 chips [VERIFY with Apple's Nearby Interaction accessory docs].
 
 ## Why not just fire the starter relay, and the ECU boards

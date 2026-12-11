@@ -227,7 +227,28 @@
    "name": "ULN2803A driver, DIP-18",
    "kind": "electronic",
    "unitCostCents": 100,
-   "notes": "K1, K4, K5 coils + LOCK, UNLOCK outputs; estimate"
+   "notes": "K1, K4, K5, K6 coils + LOCK, UNLOCK outputs; estimate"
+  },
+  {
+   "id": "k6",
+   "name": "Omron G5V-1-DC12 signal relay (K6, immobiliser loop)",
+   "kind": "electronic",
+   "unitCostCents": 250,
+   "notes": "only if the truck has the immobiliser (EWD p. 389). Switches the loop, microamps"
+  },
+  {
+   "id": "imm_chip",
+   "name": "Spare transponder chip, cloned from your key by a locksmith (Toyota 4C/4D)",
+   "kind": "purchased",
+   "unitCostCents": 2500,
+   "notes": "only if immobiliser fitted; locksmith price estimate [VERIFY chip type with the locksmith]"
+  },
+  {
+   "id": "imm_loop",
+   "name": "0.3 mm enamelled wire, 10 turns over the key cylinder ring + 2-core lead to the box",
+   "kind": "purchased",
+   "unitCostCents": 200,
+   "notes": "only if immobiliser fitted"
   },
   {
    "id": "pc847",

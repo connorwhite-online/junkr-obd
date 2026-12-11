@@ -76,6 +76,20 @@
      "unitCostCents": 20
     },
     {
+     "id": "imm_chip",
+     "name": "Spare transponder chip, cloned from your key by a locksmith (Toyota 4C/4D)",
+     "qty": 1,
+     "notes": "only if immobiliser fitted; locksmith price estimate [VERIFY chip type with the locksmith]",
+     "unitCostCents": 2500
+    },
+    {
+     "id": "imm_loop",
+     "name": "0.3 mm enamelled wire, 10 turns over the key cylinder ring + 2-core lead to the box",
+     "qty": 1,
+     "notes": "only if immobiliser fitted",
+     "unitCostCents": 200
+    },
+    {
      "id": "fuseholder",
      "name": "PCB blade fuse holder + fuse (25 A x2, 1 A x1)",
      "qty": 3,
@@ -200,8 +214,15 @@
      "id": "uln2803",
      "name": "ULN2803A driver, DIP-18",
      "qty": 1,
-     "notes": "K1, K4, K5 coils + LOCK, UNLOCK outputs; estimate",
+     "notes": "K1, K4, K5, K6 coils + LOCK, UNLOCK outputs; estimate",
      "unitCostCents": 100
+    },
+    {
+     "id": "k6",
+     "name": "Omron G5V-1-DC12 signal relay (K6, immobiliser loop)",
+     "qty": 1,
+     "notes": "only if the truck has the immobiliser (EWD p. 389). Switches the loop, microamps",
+     "unitCostCents": 250
     },
     {
      "id": "pc847",
@@ -243,8 +264,8 @@
   "totals": {
    "printedParts": 5,
    "printedMass_g": 16.4,
-   "purchasedCostCents": 14760,
-   "lines": 30
+   "purchasedCostCents": 17710,
+   "lines": 33
   }
  },
  "lines": [
@@ -264,6 +285,18 @@
    "quantity": 1,
    "notes": "estimate",
    "unitCostCents": 20
+  },
+  {
+   "name": "Spare transponder chip, cloned from your key by a locksmith (Toyota 4C/4D)",
+   "quantity": 1,
+   "notes": "only if immobiliser fitted; locksmith price estimate [VERIFY chip type with the locksmith]",
+   "unitCostCents": 2500
+  },
+  {
+   "name": "0.3 mm enamelled wire, 10 turns over the key cylinder ring + 2-core lead to the box",
+   "quantity": 1,
+   "notes": "only if immobiliser fitted",
+   "unitCostCents": 200
   },
   {
    "name": "PCB blade fuse holder + fuse (25 A x2, 1 A x1)",
@@ -362,8 +395,14 @@
   {
    "name": "ULN2803A driver, DIP-18",
    "quantity": 1,
-   "notes": "K1, K4, K5 coils + LOCK, UNLOCK outputs; estimate",
+   "notes": "K1, K4, K5, K6 coils + LOCK, UNLOCK outputs; estimate",
    "unitCostCents": 100
+  },
+  {
+   "name": "Omron G5V-1-DC12 signal relay (K6, immobiliser loop)",
+   "quantity": 1,
+   "notes": "only if the truck has the immobiliser (EWD p. 389). Switches the loop, microamps",
+   "unitCostCents": 250
   },
   {
    "name": "PC847 quad optocoupler, DIP-16",

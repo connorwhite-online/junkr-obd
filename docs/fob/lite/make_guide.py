@@ -4,7 +4,7 @@
     LOADPATH=/path/to/loadpath /root/venv/bin/python make_guide.py
 
 out/: Loadpath docpack (BOM, wiring, guide.html/pdf) with our own step line art (guide_art.py).
-JUNKR-Key-Build-and-Install.pdf: guide cover, KZF-804 install, KZF-805 fob stack, KZF-806 enclosure
+JUNKR-Key-Build-and-Install.pdf: guide cover, KZF-804 install, KZF-805 fob stack, KZF-806 enclosure, KZF-807 thin flip-key fob
 concept, then the rest of the guide (steps, wiring, BOM).
 """
 import os
@@ -32,7 +32,7 @@ pdf = docpack.guide_pdf(wrote["guide.html"])
 g = PdfReader(pdf)
 w = PdfWriter()
 w.add_page(g.pages[0])
-for f in ("KZF-804_install.pdf", "KZF-805_fob_stack.pdf", "KZF-806_sandwich_concept.pdf"):
+for f in ("KZF-804_install.pdf", "KZF-805_fob_stack.pdf", "KZF-806_sandwich_concept.pdf", "KZF-807_fob_v2_pebble.pdf"):
     for pg in PdfReader(os.path.join(DRAW, f)).pages:
         w.add_page(pg)
 for pg in g.pages[1:]:

@@ -33,6 +33,10 @@ struct Truck {
     bool was_st = false;
     bool cranked_running = false;
     bool park_brake = true;
+    // Engine immobiliser: fuel only after the transponder computer has seen a chip
+    // (the key's, or the box's spare through the bypass loop) since IG came on.
+    bool immo_fitted = true, immo_ok = false;
+    bool bypass_with_key = false, bypass_in_run = false;
     // Bookkeeping for the hard rule.
     uint32_t held_ms = 0;
     bool stopped_on_the_move = false;
@@ -73,13 +77,17 @@ struct Truck {
             else reset_blocked_by_gate = true;
         }
         glow_ms = ig() ? glow_ms + DT : 0;
+        if (!ig()) immo_ok = false;
+        else if (key_in || out.imm_bypass) immo_ok = true;
+        if (out.imm_bypass && key_in) bypass_with_key = true;
+        if (out.imm_bypass && logic.state() == State::RUN) bypass_in_run = true;
         bool st = out.st || (key_st && !out.key_st_block);
         if (st && !was_st) crank_events++;
         was_st = st;
         if (st && running) cranked_running = true;
         if (st && ig() && !running) {
             crank_ms += DT;
-            if (will_start && crank_ms >= crank_needed) running = true;
+            if (will_start && crank_ms >= crank_needed && (immo_ok || !immo_fitted)) running = true;
         } else if (!st) crank_ms = 0;
         bool was_running = running;
         if (!ig()) running = false;
@@ -347,6 +355,39 @@ static void test_immobiliser_off_is_pure_stock() {
     TEST_ASSERT_TRUE(t.running);
 }
 
+// ---- engine immobiliser -------------------------------------------------------
+
+static void test_imm_bypass_only_while_starting() {
+    Truck t{Config()};
+    t.step(Cmd::REMOTE_START);
+    TEST_ASSERT_TRUE(t.out.imm_bypass);                    // preheat: IG on, spare chip there
+    t.run(10000);
+    TEST_ASSERT_TRUE(t.running);
+    TEST_ASSERT_EQUAL(State::REMOTE_RUN, t.logic.state());
+    t.run(6000);
+    TEST_ASSERT_FALSE_MESSAGE(t.out.imm_bypass, "spare chip still in the loop after the start");
+    TEST_ASSERT_TRUE(t.running);
+    TEST_ASSERT_FALSE(t.bypass_with_key);
+}
+
+static void test_imm_bypass_off_when_the_key_goes_in() {
+    Truck t{Config()}; t.run(8000, Cmd::REMOTE_START);
+    t.key_in = true; t.step();
+    TEST_ASSERT_FALSE(t.out.imm_bypass);
+    t.key_on = true; t.brake = true; t.run(500);
+    TEST_ASSERT_EQUAL(State::RUN, t.logic.state());
+    t.run(10000);
+    TEST_ASSERT_TRUE(t.running);
+    TEST_ASSERT_FALSE(t.bypass_in_run);
+}
+
+static void test_no_start_without_bypass_when_immobilised() {
+    Config c; c.imm_bypass = false;
+    Truck t(c); t.run(60000, Cmd::REMOTE_START);
+    TEST_ASSERT_FALSE(t.running);                         // what the bypass is for
+    TEST_ASSERT_TRUE(t.out.fault);
+}
+
 // ---- locks -------------------------------------------------------------------
 
 static void test_lock_pulse_once() {
@@ -382,6 +423,7 @@ static void test_fuzz_never_stalls_on_the_move() {
             TEST_ASSERT_FALSE_MESSAGE(!t->out.ig && t->speed > 0.5f, "firmware asked for IG off on the move");
             TEST_ASSERT_TRUE_MESSAGE(t->running, "engine stopped on the move");
             TEST_ASSERT_FALSE_MESSAGE(t->cranked_running, "starter engaged on a running engine");
+            TEST_ASSERT_FALSE_MESSAGE(t->out.imm_bypass && (t->key_in || t->speed > 0.5f), "immobiliser bypassed while driving");
         }
         TEST_ASSERT_FALSE(t->reset_blocked_by_gate);
         delete t;
@@ -415,6 +457,9 @@ int main() {
     RUN_TEST(test_box_reset_during_remote_run_still_times_out);
     RUN_TEST(test_push_start_off_by_default);
     RUN_TEST(test_immobiliser_off_is_pure_stock);
+    RUN_TEST(test_imm_bypass_only_while_starting);
+    RUN_TEST(test_imm_bypass_off_when_the_key_goes_in);
+    RUN_TEST(test_no_start_without_bypass_when_immobilised);
     RUN_TEST(test_lock_pulse_once);
     RUN_TEST(test_fuzz_never_stalls_on_the_move);
     return UNITY_END();
