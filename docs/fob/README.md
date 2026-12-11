@@ -127,7 +127,7 @@ The 1KZ-TE was offered **with an engine immobiliser** (EWD269F printed p. 389, m
 
 **Flip key**: the blade can move to a flip-out blade in the fob (Kaba Ilco TOY43FB, TOY43 profile). Its chip goes in the fob near the blade pivot, either the original chip moved over or a new one programmed by a locksmith.
 
-**Thin fob v2 (KZF-807, `docs/fob/art/fob2.py`, STEP in `hardware/fob/v2/`)**: 59.4 x 36.7 x 7.4 mm. The blade swings out of the end opposite the USB-C (centred on its face). The blade boss sits in a 0.6 mm stainless clevis on a riveted pin, on a full-length steel spine screwed to the PET base, so turning a stiff lock loads steel, not TPU (target 3 N.m, [VERIFY] by test). Raised chubby LOCK / UNLOCK / START icons on the pads.
+**Slim fob v2 (KZF-807, `docs/fob/art/fob2.py`, STEP in `hardware/fob/v2/`)**: 57.0 x 28.7 x 6.8 mm, 10 cm3 with the key blade inside. Narrow 44 x 16 board with the nRF52840 module and a 2 mm LiPo side by side underneath; three full-width pads in a row (UNLOCK, LOCK, START). The blade swings out of the end opposite the USB-C (centred on its face). The blade boss sits in a 0.6 mm stainless clevis on a riveted pin, on a steel spine screwed to the PET base (target 3 N.m, [VERIFY] by test). The transponder chip rides in the release button. Raised chubby icons on the pads.
 
 ## Dangers, and what handles each
 

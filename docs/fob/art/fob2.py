@@ -1,12 +1,13 @@
-"""JUNKR Key fob v2 concept, thin: a custom 34 x 24 x 0.8 mm board (nRF52840 module, charger, IPX7 USB-C,
-three metal snap domes, all on top) over a 2 mm LiPo, inside a flat PET / TPU / PET pebble with three big pads.
+"""JUNKR Key fob v2 concept, slim: a narrow custom 44 x 16 x 0.8 mm board with the nRF52840 module and a 2 mm LiPo
+side by side UNDER it and only the snap domes, charger and mid-mount USB-C on top, inside a PET / TPU / PET pebble with
+three full-width pads in a row and a flip-out key blade along one side.
 
     /root/venv/bin/python fob2.py
 
 Writes hardware/fob/v2/{junkr_fob2_core.step, junkr_fob2_concept.step, *.stl} and $LA_ROOT/fob2.glb.
 Frame: board centred on x/y, +x = antenna end, -x = USB-C end, z = 0 at the battery's underside.
 Part sizes: E73-2G4M08S1C 13 x 18 (Ebyte manual) x 2.0 [VERIFY height]; 4 mm metal snap domes 0.35 tall;
-2 mm LiPo 20 x 25 [VERIFY]; IPX7 mid-mount USB-C ~9.3 x 7.4 x 3.6 [VERIFY part].
+2 mm LiPo 14 x 19 [VERIFY]; IPX7 mid-mount USB-C ~9.3 x 7.4 x 3.6 [VERIFY part].
 """
 import math
 import os
@@ -24,22 +25,22 @@ import fob_model as F  # noqa: E402
 OUT = os.path.join(F.REPO, "hardware", "fob", "v2")
 
 # ---- core ------------------------------------------------------------------------
-# Single-sided 34 x 24 x 0.8 board; everything on top; a 2 mm LiPo under it.
-BL, BW, BT, BR = 34.0, 24.0, 0.8, 6.0
-BAT_L, BAT_W, BAT_T = 25.0, 20.0, 2.0                   # 202025-class 2 mm LiPo, ~50 mAh [VERIFY]
+# Narrow 44 x 16 x 0.8 board: module and LiPo underneath, side by side; domes, charger, LED, USB-C on top.
+BL, BW, BT, BR = 44.0, 16.0, 0.8, 4.0
+BAT_L, BAT_W, BAT_T = 19.0, 14.0, 2.0                   # 2 mm LiPo 14 x 19, ~35 mAh [VERIFY part]
 TAPE = 0.1
 Z_B0 = BAT_T + TAPE                                     # 2.1 board underside
 Z_B1 = Z_B0 + BT                                        # 2.9 board top
-MOD_L, MOD_W, MOD_T = 13.0, 18.0, 2.0                   # E73 module turned: 13 along x, antenna at +x edge
-X_MOD1 = BL / 2
+MOD_L, MOD_W, MOD_T = 18.0, 13.0, 2.0                   # E73 module under the board, antenna end at +x (overhangs 0.5)
+X_MOD1 = BL / 2 + 0.5
 DOME_D, DOME_H = 4.0, 0.35                              # 4 mm metal snap dome under dome tape
 Z_SW = Z_B1 + DOME_H                                    # 3.25 dome tops
-SW = [("LOCK", -7.0, 6.5), ("UNLOCK", -7.0, -6.5), ("START", 2.0, 0.0)]
+SW = [("UNLOCK", -12.5, 0.0), ("LOCK", -0.8, 0.0), ("START", 14.0, 0.0)]   # in a row; up = +x
 USB_W, USB_H, USB_D, USB_OVER = 9.3, 3.6, 7.4, 1.0     # IPX7 mid-mount [VERIFY part]
 USB_ZC = Z_B0 + BT / 2                                  # 2.5: mid-mount, centred on the board
 X_USB1 = -BL / 2 - USB_OVER
 X_BAT0 = X_USB1 + USB_D + 0.4                           # battery starts behind the receptacle
-Z_TOP_PARTS = Z_B1 + MOD_T                              # 4.9 module top = tallest part
+Z_TOP_PARTS = USB_ZC + USB_H / 2                        # 4.3 USB-C shell top = tallest part on top
 
 
 def bx(x0, x1, y0, y1, z0, z1):
@@ -60,20 +61,20 @@ def core():
     pcb = rrect(BL, BW, BT, BR, Z_B0)
     pcb -= bx(-BL / 2 - 1, X_USB1 + USB_D, Y_USB - USB_W / 2 - 0.2, Y_USB + USB_W / 2 + 0.2, 0, 20)   # mid-mount notch
     p["pcb"] = pcb
-    p["module"] = bx(X_MOD1 - MOD_L, X_MOD1, -MOD_W / 2, MOD_W / 2, Z_B1, Z_B1 + MOD_T)
-    p["module_ant"] = bx(X_MOD1 - 3.0, X_MOD1 - 0.6, 1.0, 5.0, Z_B1 + MOD_T, Z_B1 + MOD_T + 0.05)
+    p["module"] = bx(X_MOD1 - MOD_L, X_MOD1, -MOD_W / 2, MOD_W / 2, Z_B0 - MOD_T, Z_B0)
+    p["module_ant"] = bx(X_MOD1 - 3.0, X_MOD1 - 0.6, -4.0, 4.0, Z_B0 - MOD_T - 0.05, Z_B0 - MOD_T)
     usb = bx(X_USB1, X_USB1 + USB_D, Y_USB - USB_W / 2, Y_USB + USB_W / 2, USB_ZC - USB_H / 2, USB_ZC + USB_H / 2)
     usb = fillet(usb.edges().filter_by(Axis.X), USB_H / 2 - 0.05)
     usb -= fillet(bx(X_USB1 - 1, X_USB1 + 5, Y_USB - 3.9, Y_USB + 3.9, USB_ZC - 1.0, USB_ZC + 1.0).edges().filter_by(Axis.X), 0.95)
     p["usb"] = usb
-    p["charger"] = Compound(children=[bx(-4.5, -1.5, 9.0, 10.6, Z_B1, Z_B1 + 1.1),     # MCP73831 SOT-23-5
-                                      bx(-4.5, -1.5, -10.6, -9.0, Z_B1, Z_B1 + 1.1),   # LDO
-                                      bx(-8.6, -7.8, -1.0, 1.0, Z_B1, Z_B1 + 0.6)])
+    p["charger"] = Compound(children=[bx(-8.0, -5.0, 4.4, 6.0, Z_B1, Z_B1 + 1.1),     # MCP73831 SOT-23-5
+                                      bx(-8.0, -5.0, -6.0, -4.4, Z_B1, Z_B1 + 1.1),   # LDO
+                                      bx(6.0, 8.0, -6.5, -5.7, Z_B1, Z_B1 + 0.6)])
     for n, (name, x, y) in enumerate(SW, 1):
         d = cy(x, y, Z_B1, Z_B1 + 0.1, DOME_D + 1.2)                   # dome tape
         d += Pos(x, y, Z_B1 + 0.1) * Solid.make_cone(DOME_D / 2, 1.0, DOME_H - 0.1)
         p[f"sw{n}"] = d
-    p["led"] = bx(-1.2, 0.2, -0.7, 0.7, Z_B1, Z_B1 + 0.6)
+    p["led"] = bx(6.0, 7.4, 4.6, 6.0, Z_B1, Z_B1 + 0.6)
     bat = bx(X_BAT0, X_BAT0 + BAT_L, -BAT_W / 2, BAT_W / 2, 0, BAT_T)
     p["battery"] = fillet(bat.edges().filter_by(Axis.Z), 1.2)
     p["tape"] = bx(X_BAT0 + 3, X_BAT0 + BAT_L - 3, -BAT_W / 2 + 2, BAT_W / 2 - 2, BAT_T, BAT_T + TAPE)
@@ -87,7 +88,7 @@ def core():
 KEY_L, KEY_W, KEY_T = 40.0, 8.0, 2.0      # blade shank past the pivot boss [MEASURE the truck key]
 KEY_BOSS = 7.0                            # round head the blade turns on
 PIV_D = 3.0                               # steel pivot pin (riveted through the spine)
-CHIP_L, CHIP_W, CHIP_T = 7.0, 4.0, 1.8    # pocket for a 4C/4D carbon transponder [VERIFY with the locksmith]
+CHIP_L, CHIP_W, CHIP_T = 6.0, 3.8, 1.6    # 4C/4D carbon transponder, rides in the release button [VERIFY with the locksmith]
 WALL = 0.9                                # TPU band at the sides
 GAP = 0.3
 Y_SP0 = BW / 2 + GAP + 0.8                # 13.1: spine starts (wall between board and blade)
@@ -103,7 +104,7 @@ Z_M0 = Z_TOP_PARTS + 0.1                  # 5.0 membrane underside (clears the m
 Z_M1 = Z_M0 + MEM                         # 5.5
 Z1 = Z_M1 + 1.2                           # pad crown (0.8 pad + 0.4 dome)
 Z_CUP = 0.0                               # PET base / TPU split: the TPU insert is the whole side band
-Z_KEY = (Z0 + Z1) / 2 - 0.6               # blade mid-plane
+Z_KEY = 0.6 + 0.2 + KEY_T / 2              # blade mid-plane: spine plate sits right on the PET base
 X_TIP = X_PIV - (KEY_L + KEY_BOSS / 2 - 3 + 3.96)   # folded blade tip (apex, toward the USB-C end)
 Y_USB = YC                                # USB-C centred on its end face (side to side)
 BTN_D = 8.0                               # release button, big enough for a thumb
@@ -159,13 +160,17 @@ def slab(z0, z1, a=60, b=60):
     return bx(-a, a, -b, b, z0, z1)
 
 
+S1, S2 = -7.0, 6.0                        # pad seams along x
+
+
 def pad_plans():
-    """three pads cover the board area: LOCK and UNLOCK on the USB-C half, START across the module half; 1.2 seams."""
+    """three full-width pads in a row: UNLOCK (USB-C end), LOCK, START (blade end, biggest); 1.2 seams;
+    START is notched round the release button."""
     seam = 1.2
-    xs, ytop = 0.0, Y_SP0 - 0.3
-    return {"pad_lock": bx(-40, xs - seam / 2, seam / 2, ytop, -10, 30),
-            "pad_unlock": bx(-40, xs - seam / 2, -40, -seam / 2, -10, 30),
-            "pad_start": bx(xs + seam / 2, 40, -40, ytop, -10, 30)}
+    hole = cy(X_PIV, Y_KC, -10, 30, BTN_D + 2.4)
+    return {"pad_unlock": bx(-40, S1 - seam / 2, -40, 40, -10, 30),
+            "pad_lock": bx(S1 + seam / 2, S2 - seam / 2, -40, 40, -10, 30),
+            "pad_start": bx(S2 + seam / 2, 40, -40, 40, -10, 30) - hole}
 
 
 def blade(open_=False):
@@ -206,7 +211,7 @@ def spine():
 
 
 ICON_H = 0.45                             # icons stand 0.45 proud of the pad, following its curve
-PAD_C = {"pad_lock": (-13.0, 6.7), "pad_unlock": (-13.0, -6.3), "pad_start": (13.0, 0.3)}
+PAD_C = {"pad_unlock": (-17.5, YC - 0.5), "pad_lock": (-0.5, YC - 0.5), "pad_start": (15.0, YC - 3.0)}
 
 
 def _icon_shapes():
@@ -276,27 +281,28 @@ def concept():
     fr, fr_cut = spine()
     tpu -= fr_cut
     pin = cy(X_PIV, Y_KC, Z0 + 0.2, SP_UP1 + 0.2, PIV_D)
-    spring = cy(X_PIV, Y_KC, SP_UP1 + 0.05, SP_UP1 + 0.55, KEY_BOSS - 0.6) - cy(X_PIV, Y_KC, 0, 9, PIV_D + 0.6)
-    tpu -= cy(X_PIV, Y_KC, SP_UP1, SP_UP1 + 0.6, KEY_BOSS)
-    button = cy(X_PIV, Y_KC, SP_UP1 + 0.6, Z1 - 0.5, BTN_D) & peb
+    spring = cy(X_PIV, Y_KC, SP_UP1 + 0.05, SP_UP1 + 0.45, KEY_BOSS - 0.6) - cy(X_PIV, Y_KC, 0, 9, PIV_D + 0.6)
+    tpu -= cy(X_PIV, Y_KC, SP_UP1, SP_UP1 + 0.5, KEY_BOSS)
+    button = cy(X_PIV, Y_KC, SP_UP1 + 0.5, Z1 - 0.5, BTN_D) & peb
     button += Pos(X_PIV, Y_KC, Z1 - 0.5) * Solid.make_cone(BTN_D / 2, BTN_D / 2 - 0.9, 0.7)
     tpu -= cy(X_PIV, Y_KC, SP_UP1, Z1 + 1, BTN_D + 0.4)
     screws = cy(X_TIP + 5, Y_KC, Z0, SP_LO1, 1.6) + cy(0, Y_KC, Z0, SP_LO1, 1.6)
     base -= screws
     tpu -= screws
-    # transponder chip: pocket in the slot roof over the shank, just inboard of the pivot; the folded blade closes it
-    x1 = X_PIV - KEY_BOSS / 2 - 2.0
-    yc = Y_KC - 1.5
-    chip = bx(x1 - CHIP_L, x1, yc - CHIP_W / 2, yc + CHIP_W / 2, slot_z1 + 0.05, slot_z1 + 0.05 + CHIP_T)
-    tpu -= bx(x1 - CHIP_L - 0.2, x1 + 0.2, yc - CHIP_W / 2 - 0.2, yc + CHIP_W / 2 + 0.2, slot_z1 - 0.01,
-              slot_z1 + 0.15 + CHIP_T)
+    # transponder chip rides inside the release button, right on the pivot
+    zc = SP_UP1 + 0.65
+    chip = Pos(X_PIV, Y_KC, zc + CHIP_T / 2) * Box(CHIP_L, CHIP_W, CHIP_T)
+    button -= Pos(X_PIV, Y_KC, zc + CHIP_T / 2) * Box(CHIP_L + 0.2, CHIP_W + 0.2, CHIP_T + 0.1)
     # USB-C: the TPU grips the receptacle all round (the seal); counterbore for the plug's overmould
     usb_hole = fillet(bx(X_USB1 - 0.01, X_USB1 + USB_D, Y_USB - USB_W / 2 + 0.1, Y_USB + USB_W / 2 - 0.1,
                          USB_ZC - USB_H / 2 + 0.1, USB_ZC + USB_H / 2 - 0.1).edges().filter_by(Axis.X), 1.6)
     plug = fillet(bx(-40, X_USB1, Y_USB - 6.1, Y_USB + 6.1, USB_ZC - 3.0, USB_ZC + 3.0).edges().filter_by(Axis.X), 2.9)
     tpu -= usb_hole + plug
     base -= plug
-    lan = Pos(A - 4.0, YC - B + 4.0, -5) * Cylinder(1.3, 30)            # lanyard hole through the far corner
+    t = math.radians(-38)                                                # lanyard hole in the rim band, USB-C end corner
+    fx = lambda a: -a * abs(math.cos(t)) ** (2 / N)
+    fy = lambda b: YC - b * abs(math.sin(t)) ** (2 / N)
+    lan = Pos((fx(A) + fx(A - 2.2)) / 2, (fy(B) + fy(B - 2.2)) / 2, -5) * Cylinder(0.75, 30)
     parts = {"pet_base": base - lan, "tpu_insert": tpu - lan, **pads,
              "blade": blade(), "pivot_pin": pin, "release_button": button, "blade_spring": spring, "chip": chip,
              "spine": fr, "spine_screws": screws}
