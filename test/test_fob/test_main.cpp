@@ -31,6 +31,8 @@ struct Truck {
     bool will_start = true;
     int crank_events = 0;
     bool was_st = false;
+    bool cranked_running = false;
+    bool park_brake = true;
     // Bookkeeping for the hard rule.
     uint32_t held_ms = 0;
     bool stopped_on_the_move = false;
@@ -50,6 +52,7 @@ struct Truck {
         in.engine_running = running;
         in.speed_kmh = speed;
         in.in_park = in_park;
+        in.park_brake = park_brake;
         in.brake = brake;
         in.hood_open = hood;
         in.glow_lamp = glow_lamp();
@@ -73,6 +76,7 @@ struct Truck {
         bool st = out.st || (key_st && !out.key_st_block);
         if (st && !was_st) crank_events++;
         was_st = st;
+        if (st && running) cranked_running = true;
         if (st && ig() && !running) {
             crank_ms += DT;
             if (will_start && crank_ms >= crank_needed) running = true;
@@ -293,6 +297,41 @@ static void test_key_only_handover() {
     TEST_ASSERT_FALSE(c.running);
 }
 
+// ---- dangers ------------------------------------------------------------------
+
+static void test_starter_never_hits_a_running_engine() {
+    Truck a{Config()}; a.run(10000, Cmd::REMOTE_START);
+    TEST_ASSERT_TRUE(a.running);
+    for (int i = 0; i < 5; i++) a.run(2000, Cmd::REMOTE_START);   // impatient re-presses
+    a.fob_inside = true;                                            // immobiliser happy
+    a.key_in = true; a.key_on = true; a.run(500);
+    a.key_st = true; a.run(1000); a.key_st = false;                 // key twisted to START too
+    TEST_ASSERT_FALSE(a.cranked_running);
+    TEST_ASSERT_EQUAL(1, a.crank_events);
+    // Engine catches a moment after a crank timed out, during the rest.
+    Truck b{Config()}; b.will_start = false;
+    b.step(Cmd::REMOTE_START);
+    while (b.logic.state() != State::REST) b.step();
+    b.running = true;                                               // it fired on its own
+    b.run(20000);
+    TEST_ASSERT_FALSE(b.cranked_running);
+    TEST_ASSERT_EQUAL(State::REMOTE_RUN, b.logic.state());
+}
+
+static void test_no_remote_start_without_hand_brake() {
+    Truck t{Config()}; t.park_brake = false; t.run(20000, Cmd::REMOTE_START);
+    TEST_ASSERT_FALSE(t.running); TEST_ASSERT_FALSE(t.ig_latched);
+}
+
+static void test_box_reset_during_remote_run_still_times_out() {
+    Truck t{Config()}; t.run(10000, Cmd::REMOTE_START);
+    t.run(60000);
+    t.logic = StartLogic(); t.logic.boot(t.inputs(Cmd::NONE));
+    TEST_ASSERT_EQUAL(State::REMOTE_RUN, t.logic.state());
+    t.run(15u * 60u * 1000u + 1000);
+    TEST_ASSERT_FALSE(t.running);
+}
+
 static void test_push_start_off_by_default() {
     Truck t{Config()}; t.fob_inside = true; t.brake = true;
     t.button = true; t.step(); t.button = false; t.run(10000);
@@ -342,6 +381,7 @@ static void test_fuzz_never_stalls_on_the_move() {
             t->step(c);
             TEST_ASSERT_FALSE_MESSAGE(!t->out.ig && t->speed > 0.5f, "firmware asked for IG off on the move");
             TEST_ASSERT_TRUE_MESSAGE(t->running, "engine stopped on the move");
+            TEST_ASSERT_FALSE_MESSAGE(t->cranked_running, "starter engaged on a running engine");
         }
         TEST_ASSERT_FALSE(t->reset_blocked_by_gate);
         delete t;
@@ -370,6 +410,9 @@ int main() {
     RUN_TEST(test_key_cannot_crank_without_fob);
     RUN_TEST(test_key_cranks_with_fob_and_stays_stock);
     RUN_TEST(test_key_only_handover);
+    RUN_TEST(test_starter_never_hits_a_running_engine);
+    RUN_TEST(test_no_remote_start_without_hand_brake);
+    RUN_TEST(test_box_reset_during_remote_run_still_times_out);
     RUN_TEST(test_push_start_off_by_default);
     RUN_TEST(test_immobiliser_off_is_pure_stock);
     RUN_TEST(test_lock_pulse_once);

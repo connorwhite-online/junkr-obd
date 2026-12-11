@@ -53,8 +53,9 @@ Sense inputs (all at ECU plug E8, glovebox side, from `hardware/ecu_interposer/p
 | E8-9 | SP1 | V-W | speed pulses (logic and the hardware gate) |
 | E8-7 | G-IND | R | glow lamp: crank only once it goes out |
 | E8-14 | IGSW | B-O | IG is really on |
+| E8-18 | TAC | B | tach: engine running (second source, with CHG) |
 
-Plus: alternator L / CHG (Y wire, pre-heat timer p. 367) for "engine running", the key unlock warning switch U1 for "key in", a new hood pin switch, and a START/STOP button on the dash.
+Plus: alternator L / CHG (Y wire, pre-heat timer p. 367) for "engine running" (CHG **or** TAC counts as running), the parking brake switch (brake warning lamp wire, [VERIFY colour]), the key unlock warning switch U1 for "key in", a new hood pin switch, and a START/STOP button on the dash.
 
 Fob B only: the box grounds the door lock relay inputs for 0.4 s, the same as the door switch does: I21-5B LOCK (L-W) and I21-6B UNLOCK (L-Y), printed p. 469.
 
@@ -63,7 +64,7 @@ Fob B only: the box grounds the door lock relay inputs for 0.4 s, the same as th
 1. Our relays sit **in parallel** with the key. The only part in series with the key is K5, and it's normally closed: a dead box means the key works as stock.
 2. IG1 and IG2 are on **latching relays**. A reset, a crash or a voltage dip during cranking leaves them where they are. On boot the box reads "engine running" and stays in RUN.
 3. A **hardware gate** sits in front of the relay OFF pulse: it only lets it through once there have been no speed pulses for 2 s, or START/STOP has been held 3 s. A firmware bug can't switch the engine off on the move.
-4. The firmware never asks for IG off on the move either. The 24 host tests include a fuzz test: 300 drives with random brake, fob, key, hood and button inputs, plus random box resets. It fails if the engine stops on the move, and a deliberately broken build does fail it.
+4. The firmware never asks for IG off on the move either. The 27 host tests include a fuzz test: 300 drives with random brake, fob, key, hood and button inputs, plus random box resets. It fails if the engine stops on the move, and a deliberately broken build does fail it.
 5. Losing the fob while driving only gives a warning.
 6. Remote start: only in P or N, with the hood shut and no brake pressed. It waits for the glow lamp to go out, cranks for at most 4 s, makes 3 tries, then gives up. It runs for 15 minutes. If the brake is pressed or the shifter leaves P without the key in the cylinder, the engine goes off (only when stopped).
 
@@ -77,6 +78,20 @@ The box can't tell ON from ACC, because its relays sit in parallel with the key.
 7. The 3 s emergency hold is the one deliberate way to switch off on the move, the same as OEM push-start cars. **Connor: tell me if you'd rather not have it.**
 
 The logic is in `src/fob/start_logic.h`; run the tests with `pio test -e native -f test_fob`.
+
+## Dangers, and what handles each
+
+| Danger | What stops it |
+|---|---|
+| **Remote start in a closed garage (carbon monoxide).** | Nothing in the box can tell. **Never remote start indoors or in an attached garage.** The fob says so on the back of the manual card. 15 min max run. |
+| Starter firing on a running engine (re-pressing START, key twisted to START) | The logic never cranks if CHG **or** TAC says running (two separate signals); a check right at the output; K5 also blocks the key's START while the engine runs. Tested, and the fuzz drives fail if it ever happens. |
+| Truck rolling away after a remote start | The neutral start switch is in the starter wiring (no crank in gear, hardware). It can't tell P from N, so remote start also needs the **hand brake on**. Brake or shifter moved without the key in = engine off. |
+| Engine stopping while driving | Latching relays, the hardware gate, never-stall logic (see above). |
+| Box crashes during a remote run | On reboot it sees running + parked + no key and **resumes the remote run with its timer**, so it still switches off on its own. Tested. |
+| Box completely dead with the latching relays on | The engine keeps idling, and a dead box can't see the brake. **Pull the box's two 25 A fuses**: they're its kill switch. Keep a fuse puller in the glovebox. |
+| Short in the new wiring | **Own fuses on both taps**: 25 A on the AM1 tap, 25 A on the AM2 tap (blade fuses on the Y-harness, 2.0 mm² wire), plus 2 A on the logic supply. The stock 50 A AM1 / 30 A AM2 fuses are too big to protect thin added wire. |
+| Starter relay contact (K4) welding | K4 only switches the starter relay coil (about 0.2 A), so welding is very unlikely. The box also watches STA (E8-11): starter signal with no crank asked for = fault LED. [bench check] |
+| Theft while it idles | Doors stay locked, the column lock stays on (no key), brake or shifter without the key = engine off, K5 stops key-blank cranking. |
 
 ## Push to start and the steering lock
 
@@ -116,6 +131,21 @@ Start box, about $120:
 - Fob B removes the old receiver. If it also runs an alarm or siren, that goes unless we add it to the box. This is why the receiver question matters.
 - The immobiliser (K5) means the key can't crank unless a paired fob has been in the cab within the last minute. Set `immobiliser = false` for pure stock.
 - Gained: the start box radio is the same chip family as an iPhone's UWB, so phone-as-key can come later through the companion app. Qorvo says the DWM3001C works with Apple's U1/U2 chips [VERIFY with Apple's Nearby Interaction accessory docs].
+
+## Why not just fire the starter relay, and the ECU boards
+
+Firing the starter alone doesn't start a diesel. IG1 and IG2 have to be on first, and stay on: they power the ECU, the pump's fuel cut and the glow timer. The glow plugs need a few seconds before cranking, and the ignition has to stay on for the whole run. That's why the box has the IG relays and the glow-lamp input, not just a starter relay.
+
+**Rev B** (the board being built now) can't do this out of the box. It only drives the pump's SPV and TCV, it has no ignition-switch wiring, and its Nucleo has no radio.
+
+**Rev C** brings the radio back on board, so the two can merge:
+
+- The **logic** (`src/fob/start_logic.h`) is plain C++ with no hardware calls, so it can run as-is on the Rev C MCU or on the start box's nRF52833.
+- The **power pod** (Y-harness at I19, K1-K5, the 25 A fuses and the hardware gate) stays a small separate board at the steering column. High-current ignition wiring shouldn't run across the dash to the ECU behind the glovebox. The pod and the ECU are joined by one small cable: K1-K5 drive lines, the gate's speed input, and 12 V/GND.
+- **Shared signals**: Rev C already sees speed (SP1), brake (STP), NSW, the glow lamp and engine speed at the ECU plugs. In a merged build the pod reads them from the ECU over CAN or that cable, so there's no second E8 sense tap. The CAN frames get reserved next to the 0x120 gauge range when Rev B/C CAN is written.
+- **Radio**: the fob protocol (signed BLE presses, UWB ranging) stays the same. Rev C needs a UWB part as well as BLE to take over from the start box's DWM3001C. That's worth putting on the Rev C list now.
+
+Until Rev C exists, the start box is self-contained and doesn't need the ECU at all.
 
 ## Build order
 

@@ -44,7 +44,7 @@ def relay(ax, x, y, name, sub, latching=False, nc=False):
 
 fig, ax = plt.subplots(figsize=(17, 14))
 ax.set_xlim(0, 200)
-ax.set_ylim(-34, 140)
+ax.set_ylim(-40, 140)
 ax.set_aspect("equal")
 ax.axis("off")
 ax.text(100, 136, "KZF-802  START BOX IN THE TRUCK", ha="center", fontsize=14, fontweight="bold")
@@ -79,8 +79,12 @@ wire(ax, [(34, 112), (bus1, 112), (bus1, 87)], lw=2.2)
 dot(ax, bus1, 112)
 wire(ax, [(34, 70), (bus2, 70), (bus2, 45)], lw=2.2)
 dot(ax, bus2, 70)
-ax.text(bus1 + 1, 114, "AM1 tap", fontsize=7)
-ax.text(bus2 + 1, 72, "AM2 tap", fontsize=7)
+ax.text(bus1 + 1.2, 114.5, "AM1 tap", fontsize=7)
+ax.text(bus2 + 1.2, 72.5, "AM2 tap", fontsize=7)
+for fx, fy in ((bus1, 104), (bus2, 63)):
+    ax.add_patch(Rectangle((fx - 1.3, fy - 2.6), 2.6, 5.2, ec=K, fc="white", lw=1.4, zorder=5))
+    ax.plot([fx, fx], [fy - 2.6, fy + 2.6], color=K, lw=1.0, zorder=6)
+    ax.text(fx + 2.0, fy, "25A", fontsize=7.4, fontweight="bold", va="center")
 
 outs = {"ACC": 98, "IG1": 82, "IG2": 58, "ST2": 40}
 specs = {"ACC": ("K1 ACC", "plain 30A"), "IG1": ("K2 IG1", "LATCHING 30A"),
@@ -129,16 +133,18 @@ ins = [("E8-4  STP", "G-W", "brake pedal"),
        ("E8-9  SP1", "V-W", "speed pulses"),
        ("E8-7  G-IND", "R", "glow lamp (low = lit)"),
        ("E8-14 IGSW", "B-O", "IG on (check)"),
+       ("E8-18 TAC", "B", "tach: running (OR CHG)"),
        ("CHG", "Y", "alternator L: running"),
+       ("hand brake", "", "required for remote"),
        ("U1 unlock warn", "", "key in cylinder"),
        ("hood pin", "add", "new switch, to GND"),
-       ("START/STOP", "add", "button + LED on dash")]
+       ("E8-11 STA", "R", "starter watch")]
 ax.text(150, 6, "INPUTS (sense, 10k + clamp each)", fontsize=8.6, fontweight="bold")
 for i, (a, c, d) in enumerate(ins):
     y = 1.5 - i * 3.4
     wire(ax, [(106, 1), (110, 1), (110, y), (148, y)], lw=0.8)
     ax.text(150, y, f"{a:<15}{c:<5}{d}", va="center", fontsize=6.9)
-ax.text(150, 1.5 - 9 * 3.4 - 1, "E8 = sense tap at the ECU (glovebox side)", fontsize=6.6, style="italic")
+ax.text(150, 1.5 - len(ins) * 3.4 - 0.5, "E8 = sense tap at the ECU (glovebox side)", fontsize=6.6, style="italic")
 
 ax.text(150, 76, "OUTPUTS, FOB B ONLY", fontsize=8.6, fontweight="bold")
 ax.text(150, 71.5, "I21-5B  LOCK    L-W   pull to GND 0.4 s", fontsize=6.9)
@@ -154,7 +160,9 @@ for i, t in enumerate(["Our relays sit in PARALLEL with the key.",
                        "Starter still goes through the neutral",
                        "  start switch: no crank unless P or N.",
                        "Only K5 is in series with the key, and",
-                       "  it is normally closed."]):
+                       "  it is normally closed.",
+                       "Own 25 A fuses on both taps: pull them",
+                       "  to kill the box completely."]):
     ax.text(150, 118 - i * 3.3, t, fontsize=7.0)
 
 ax.add_patch(Rectangle((4, -32), 40, 10, ec=K, fc="white", lw=1.6))

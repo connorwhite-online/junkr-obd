@@ -40,7 +40,10 @@ enum class State : uint8_t {
 
 // Debounced inputs, sampled once per tick.
 struct Inputs {
-    bool engine_running = false;  // alternator L (CHG) high, or NE > 400 rpm
+    bool engine_running = false;  // alternator L (CHG) high OR tach (E8-18 TAC) > 400 rpm:
+                                  // either one alone is enough, so one dead signal can't
+                                  // make the box crank a running engine
+    bool park_brake = true;       // parking brake on (brake warning switch)
     float speed_kmh = 0;          // SP1 pulses
     bool in_park = true;          // NSW: P or N
     bool brake = false;           // STP
@@ -74,6 +77,7 @@ struct Config {
     uint32_t emergency_hold_ms = 3000;
     uint32_t fob_grace_ms = 60000;     // key crank allowed this long after the fob was inside
     bool immobiliser = true;           // use the ST cut relay at all
+    bool require_park_brake = true;    // NSW can't tell P from N: the hand brake must be on
     bool push_start = false;           // cabin START/STOP button (off: Connor chose remote start only, 2026-12-11)
     bool latch_on_key_start = false;   // also latch IG when the key starts it (key OFF then needs key-out)
 };
@@ -87,6 +91,10 @@ class StartLogic {
     // truck instead of assuming OFF.
     void boot(const Inputs &in) {
         state_ = in.engine_running ? State::RUN : State::OFF;
+        // Running, parked, nobody's key or fob: this was our remote start. Resume it
+        // (fresh 15 min timer) so it still ends on its own instead of idling forever.
+        bool driver = in.key_in || (c_.push_start && in.fob_inside) || in.speed_kmh > 0.5f;
+        if (in.engine_running && !driver) remote_ = true, state_ = State::REMOTE_RUN;
         ig_ = in.engine_running;     // never touch IG on a running engine
         boot_clear_ = !in.engine_running;  // stopped: make sure the latch is off
     }
@@ -118,6 +126,7 @@ class StartLogic {
         case State::PREHEAT:
             t_ += dt_ms;
             if (abort_start(in)) { abort(); break; }
+            if (in.engine_running) { to(remote_ ? State::REMOTE_RUN : State::RUN); break; }
             if (t_ >= c_.preheat_min_ms && (!in.glow_lamp || t_ >= c_.preheat_max_ms)) to(State::CRANK);
             break;
         case State::CRANK:
@@ -132,6 +141,7 @@ class StartLogic {
         case State::REST:
             t_ += dt_ms;
             if (abort_start(in)) { abort(); break; }
+            if (in.engine_running) { to(remote_ ? State::REMOTE_RUN : State::RUN); break; }  // caught late
             if (t_ >= c_.rest_ms) to(State::CRANK);
             break;
         case State::REMOTE_RUN:
@@ -148,8 +158,11 @@ class StartLogic {
         Outputs o;
         o.acc = state_ == State::ACC || state_ == State::IG_ON || state_ == State::RUN;
         o.ig = ig_;
-        o.st = state_ == State::CRANK;
-        o.key_st_block = c_.immobiliser && !(fob_seen_ && now_ - last_fob_ms_ <= c_.fob_grace_ms);
+        // Never crank a running engine, whatever state we think we're in.
+        o.st = state_ == State::CRANK && !in.engine_running;
+        // K5 also stops the key from grinding the starter on a running engine.
+        o.key_st_block = in.engine_running ||
+                         (c_.immobiliser && !(fob_seen_ && now_ - last_fob_ms_ <= c_.fob_grace_ms));
         o.lock_pulse = lock_ms_ > 0;
         o.unlock_pulse = unlock_ms_ > 0;
         if (lock_ms_) lock_ms_ = lock_ms_ > dt_ms ? lock_ms_ - dt_ms : 0;
@@ -183,7 +196,8 @@ class StartLogic {
     }
 
     bool remote_start_allowed(const Inputs &in) const {
-        return in.in_park && !in.hood_open && !in.brake && !in.engine_running && in.speed_kmh < 0.5f;
+        return in.in_park && !in.hood_open && !in.brake && !in.engine_running && in.speed_kmh < 0.5f &&
+               (in.park_brake || !c_.require_park_brake);
     }
 
     void idle_states(const Inputs &in, bool press) {
