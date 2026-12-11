@@ -274,6 +274,25 @@ static void test_key_cranks_with_fob_and_stays_stock() {
     TEST_ASSERT_FALSE(t.running);        // key off = engine off, as stock
 }
 
+// Remote start only (Connor's choice): the key is the handover.
+static void test_key_only_handover() {
+    Truck a{Config()}; a.run(10000, Cmd::REMOTE_START);
+    TEST_ASSERT_TRUE(a.running);
+    a.fob_inside = true; a.brake = true; a.run(200);   // fob but no key: column still locked
+    TEST_ASSERT_FALSE(a.running);
+    Truck b{Config()}; b.run(10000, Cmd::REMOTE_START);
+    b.key_in = true; b.run(1000); b.key_on = true; b.run(1000);   // key in, turned to ON: still running
+    TEST_ASSERT_TRUE(b.running);
+    TEST_ASSERT_EQUAL(State::REMOTE_RUN, b.logic.state());
+    b.brake = true; b.run(200);
+    TEST_ASSERT_EQUAL(State::RUN, b.logic.state());
+    b.in_park = false; b.brake = false; b.speed = 40; b.run(20000);
+    TEST_ASSERT_TRUE(b.running);
+    Truck c{Config()}; c.run(10000, Cmd::REMOTE_START);
+    c.in_park = false; c.run(200);                        // shifted without key or brake
+    TEST_ASSERT_FALSE(c.running);
+}
+
 static void test_push_start_off_by_default() {
     Truck t{Config()}; t.fob_inside = true; t.brake = true;
     t.button = true; t.step(); t.button = false; t.run(10000);
@@ -350,6 +369,7 @@ int main() {
     RUN_TEST(test_stall_at_standstill_keeps_ignition);
     RUN_TEST(test_key_cannot_crank_without_fob);
     RUN_TEST(test_key_cranks_with_fob_and_stays_stock);
+    RUN_TEST(test_key_only_handover);
     RUN_TEST(test_push_start_off_by_default);
     RUN_TEST(test_immobiliser_off_is_pure_stock);
     RUN_TEST(test_lock_pulse_once);

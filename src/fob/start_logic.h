@@ -213,8 +213,10 @@ class StartLogic {
 
     void remote_run(const Inputs &in) {
         if (!in.engine_running) { give_up(); return; }   // it died: no restart, ignition off
-        // The driver gets in: brake with the fob in the cab, or the key in the cylinder.
-        if (in.brake && (in.fob_inside || in.key_in)) { remote_ = false; to(State::RUN); return; }
+        // The driver gets in: key in the cylinder + brake. With push start on,
+        // the fob in the cab also counts (without it the column is still locked).
+        bool yours = in.key_in || (c_.push_start && in.fob_inside);
+        if (in.brake && yours) { remote_ = false; to(State::RUN); return; }
         bool stop = in.hood_open || t_ >= c_.remote_run_ms || in.cmd == Cmd::REMOTE_STOP ||
                     in.brake /* no fob, no key: not ours */ || !in.in_park;
         if (stop && in.speed_kmh < 0.5f) give_up();

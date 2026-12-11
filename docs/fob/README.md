@@ -63,9 +63,17 @@ Fob B only: the box grounds the door lock relay inputs for 0.4 s, the same as th
 1. Our relays sit **in parallel** with the key. The only part in series with the key is K5, and it's normally closed: a dead box means the key works as stock.
 2. IG1 and IG2 are on **latching relays**. A reset, a crash or a voltage dip during cranking leaves them where they are. On boot the box reads "engine running" and stays in RUN.
 3. A **hardware gate** sits in front of the relay OFF pulse: it only lets it through once there have been no speed pulses for 2 s, or START/STOP has been held 3 s. A firmware bug can't switch the engine off on the move.
-4. The firmware never asks for IG off on the move either. The 23 host tests include a fuzz test: 300 drives with random brake, fob, key, hood and button inputs, plus random box resets. It fails if the engine stops on the move, and a deliberately broken build does fail it.
+4. The firmware never asks for IG off on the move either. The 24 host tests include a fuzz test: 300 drives with random brake, fob, key, hood and button inputs, plus random box resets. It fails if the engine stops on the move, and a deliberately broken build does fail it.
 5. Losing the fob while driving only gives a warning.
-6. Remote start: only in P or N, with the hood shut and no brake pressed. It waits for the glow lamp to go out, cranks for at most 4 s, makes 3 tries, then gives up. It runs for 15 minutes. If the brake is pressed without the fob or key inside, the engine goes off (only when stopped).
+6. Remote start: only in P or N, with the hood shut and no brake pressed. It waits for the glow lamp to go out, cranks for at most 4 s, makes 3 tries, then gives up. It runs for 15 minutes. If the brake is pressed or the shifter leaves P without the key in the cylinder, the engine goes off (only when stopped).
+
+### Getting in after a remote start (key only)
+
+1. Unlock, get in, put the key in and turn it to ON. The engine keeps running: the box is still holding the ignition, and the key now feeds it too.
+2. Press the brake. The box sees the key in the cylinder (key-in switch) and hands over, so the engine is now yours. Shift and drive.
+3. The box keeps its ignition relays latched while you drive as a backup to the key. Back home, in P: turn the key off and take it out, and the engine stops.
+
+The box can't tell ON from ACC, because its relays sit in parallel with the key. It can tell the key is in, though, and nobody can steer without the key anyway, because the column lock stays on. A fob alone never hands over while push to start is off.
 7. The 3 s emergency hold is the one deliberate way to switch off on the move, the same as OEM push-start cars. **Connor: tell me if you'd rather not have it.**
 
 The logic is in `src/fob/start_logic.h`; run the tests with `pio test -e native -f test_fob`.
