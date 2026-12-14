@@ -293,7 +293,7 @@ def fig_housing_faces():
             s.text(ox + Wd / 2, oy + 2.8 * k + 8.2, "%s  (TE %s, %d-way)" % (plug, HOUSING[plug], len(pins)),
                    size=2.1, anchor="middle", weight="bold")
             x = ox + Wd + 7
-    s.text(4, 93, "Heavy ring, bold number = big cavity: 18 AWG wire, big terminal 173631-6. Thin ring = small cavity: 22 AWG, 173716-1.",
+    s.text(4, 93, "Heavy ring, bold number = big cavity: 18 AWG wire, big terminal 173631-6. Thin ring = small cavity: 20 AWG, 173716-1.",
            size=2.1)
     s.text(4, 97.5, "Cavity 1 is double-ringed. On E5 and E8 it is at the end of the top row that has TWO big cavities. View B is view A turned over.",
            size=2.1, weight="bold")

@@ -57,7 +57,7 @@ def build():
             (K(kp["E5"], (-0.35, -1.0, 0.45)), "J2", "E5 plug, 26-way", "1", "174516-6", "Mouser"),
             (K(kp["E6"], (-0.35, -1.0, 0.45)), "J3", "E6 plug, 16-way", "1", "174514-6", "DigiKey bag"),
             (K(kp["E8"], (-0.35, -1.0, 0.45)), "J4", "E8 plug, 22-way", "1", "174515-6", "Mouser"),
-            (K(kp["term"], (-0.6, -1.0, 0.6), dth=0.03), "", "small terminal, 22 AWG", "55", "173716-1",
+            (K(kp["term"], (-0.6, -1.0, 0.6), dth=0.03), "", "small terminal, 20 AWG", "55", "173716-1",
              "Mouser"),
             (K(kp["term"], (-0.6, -1.0, 0.6), dth=0.03), "", "big terminal, 18 AWG", "20", "173631-6",
              "Mouser")]),
@@ -87,7 +87,7 @@ def build():
         '<div class="note" style="margin-top:2mm"><b>Keep Q4/Q7 and Q5 in separate bags.</b> They look the same; '
         'only the print differs (IRL540N vs IRF9540N). Spare terminals and crimps are spares: 2 big ones become '
         'the bench power lead at Checkpoint 1.</div>'
-        '<div class="note">Not in the bags: tail wire (22 and 18 AWG), braided sleeve, heat-shrink, the dash toggle '
+        '<div class="note">Not in the bags: tail wire (20 and 18 AWG), braided sleeve, heat-shrink, the dash toggle '
         'switch, and the JLCPCB boards.</div>'
         '</div></div>') % "".join("<div>%s</div>" % "".join(group(*g) for g in c) for c in cols)
     css = CSS + r"""

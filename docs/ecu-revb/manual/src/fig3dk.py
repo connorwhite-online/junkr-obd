@@ -656,11 +656,11 @@ def pk_parts_plate():
     cell(2, 2, "U2", "1x", "NUCLEO-H753ZI (or -H743ZI2)\nengine computer board", _iso_parts(["U2"], view=(-0.5, -1, 0.9)))
     cell(0, 3, "TAIL PLUGS", "1x each", "TE housings: 174516-6 (E5, 26-way), 174514-6 (E6, 16-way), 174515-6 (E8,\n22-way). These plug into the stock ECU. -6 = the grey key that matches the truck.",
          kjob(kp["E5"], view=[-0.35, -1.0, 0.45], px=1200, dth=0.1), wspan=2)
-    cell(2, 3, "TERMINALS", "", "173716-1 small (22 AWG) 55x\n173631-6 big (18 AWG) 20x",
+    cell(2, 3, "TERMINALS", "", "173716-1 small (20 AWG) 55x\n173631-6 big (18 AWG) 20x",
          kjob(kp["term"], view=[-0.6, -1.0, 0.6], px=1000, dth=0.03))
     cell(0, 4, "J9 PLUG", "1x + 4x", "Molex 43025-0200 plug +\n43030-0007 crimps (RUN switch lead)",
          kjob(kp["mfplug"], view=[-0.6, -1.0, 0.55], px=900, dth=0.05))
-    cell(1, 4, "WIRE (buy)", "", "22 AWG + 18 AWG stranded, about 12 m\nand 3 m. Braided sleeve, heat-shrink.",
+    cell(1, 4, "WIRE (buy)", "", "20 AWG + 18 AWG stranded, about 12 m\nand 3 m. Braided sleeve, heat-shrink.",
          kjob(kp["wire"], view=[-0.3, -1.0, 0.7], px=1000, dth=0.03))
     cell(2, 4, "RUN SWITCH (buy)", "1x", "any 12 V toggle, 1 A or more,\nON-OFF (SPST)",
          kjob(kp["switch"], view=[-0.6, -1.0, 0.4], px=900, dth=0.1))
@@ -960,7 +960,7 @@ def tl_tools_plate():
         ("wick", "DESOLDER WICK", "2.0-2.5 mm wide,\nflux-filled", [-0.4, -1, 0.9], {"braid": "secx", "tail": "secx"}),
         ("tweezers", "TWEEZERS", "straight, fine tips\n(hold U1, place parts)", [-0.3, -1, 1.2], {}),
         ("cutters", "FLUSH CUTTERS", "small, flat-faced:\ntrim leads and wire", [-0.3, -0.6, 1.2], {}),
-        ("stripper", "WIRE STRIPPER", "gauge-hole or self-adjusting,\n22 and 18 AWG", [-0.3, -0.7, 1.2], {}),
+        ("stripper", "WIRE STRIPPER", "gauge-hole or self-adjusting,\n20 and 18 AWG", [-0.3, -0.7, 1.2], {}),
         ("crimper", "CRIMPER", "open-barrel (F-type) ratchet\nor plier, fine nests", [-0.3, -0.9, 1.0], {}),
         ("meter", "MULTIMETER", "with beep (continuity),\ndiode and DC volts", [-0.4, -0.8, 1.2], {"screen": "light"}),
         ("psu", "BENCH SUPPLY", "0-15 V+, adjustable\nCURRENT LIMIT (required)", [-0.5, -1, 0.5], {"disp*": "light"}),

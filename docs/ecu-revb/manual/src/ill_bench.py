@@ -67,7 +67,7 @@ def t_stripper(s, x, y):
     s.poly([(x, y + 12), (x + 24, y + 11), (x + 32, y + 11), (x + 32, y + 14), (x, y + 16)], sw=MED, fill="#fff")
     for i in range(4):
         s.circle(x + 25 + i * 1.8, y + 10.5, 0.5 + i * 0.12, sw=THIN)
-    s.text(x + 12, y + 21.5, "22 / 18 AWG", size=1.9, anchor="middle")
+    s.text(x + 12, y + 21.5, "20 / 18 AWG", size=1.9, anchor="middle")
 
 
 def t_crimper(s, x, y):
@@ -172,7 +172,7 @@ def fig_tools_plate():
         (t_wick, "DESOLDER WICK", "2.0-2.5 mm wide,\nflux-filled"),
         (t_tweezers, "TWEEZERS", "straight, fine tips\n(hold U1, place parts)"),
         (t_cutter, "FLUSH CUTTERS", "small, flat-faced:\ntrim leads and wire"),
-        (t_stripper, "WIRE STRIPPER", "gauge-hole or self-adjusting,\n22 and 18 AWG"),
+        (t_stripper, "WIRE STRIPPER", "gauge-hole or self-adjusting,\n20 and 18 AWG"),
         (t_crimper, "CRIMPER", "open-barrel (F-type) ratchet\nor plier, fine nests"),
         (t_meter, "MULTIMETER", "with beep (continuity),\ndiode and DC volts"),
         (t_psu, "BENCH SUPPLY", "0-15 V+, adjustable\nCURRENT LIMIT (required)"),

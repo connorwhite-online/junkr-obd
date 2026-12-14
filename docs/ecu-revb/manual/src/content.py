@@ -44,7 +44,7 @@ def pins_rows():
             elif (plug, n) == ("E5", 12):
                 via = "K2 NC"
             out.append((plug, n, r["name"] or "(none)", r["function"], r["wire"] or "-",
-                        "18" if big else "22", "173631-6" if big else "173716-1", via))
+                        "18" if big else "20", "173631-6" if big else "173716-1", via))
     return out
 
 
@@ -121,12 +121,12 @@ def build(refs=None):
     d.page("Tools", (
         F(fig3dk.tl_tools_plate(), width="88%", center=True) +
         grid([
-            ["Small pins: headers, relays, TO-220 legs, Nucleo, 22 AWG", "D24 chisel, 2.4 mm", "340 °C", "2-4 s"],
+            ["Small pins: headers, relays, TO-220 legs, Nucleo, 20 AWG", "D24 chisel, 2.4 mm", "340 °C", "2-4 s"],
             ["Ground pins, J1, C1/C3 minus, 18 AWG", "D32 chisel, 3.2 mm", "370 °C", "4-8 s"],
             ["U1 metal tab", "D32 chisel", "380-400 °C", "8-15 s, then rest"],
         ], ["JOB", "TIP", "IRON", "PER JOINT"]) +
         note("Leaded 63/37 solder: 0.8 mm for small pins, 1.0 mm for big ones. Lead-free: add 20-30 °C.")),
-        sub="Plus: 22 AWG and 18 AWG stranded wire, 10-13 mm braided sleeve, heat-shrink, Kapton tape, 99 % IPA, "
+        sub="Plus: 20 AWG and 18 AWG stranded wire, 10-13 mm braided sleeve, heat-shrink, Kapton tape, 99 % IPA, "
             "20 small and 10 big spare terminals for practice.", tag="Start", key="tools")
 
     # ================================================================ parts
@@ -200,7 +200,7 @@ def build(refs=None):
             ["E1", "Ten header pins in a bare board", "Ten shiny cones, no bridges, solder shows on top", "20 min"],
             ["E2", "Five wires in C1/C3 minus holes or J1 holes (ground)", "Full fillets with the D32 tip at 370 °C", "20 min"],
             ["E3", "Make a bridge, a blob and a pin to remove; fix all three", "Fixed, no lifted pad", "30 min"],
-            ["E4", "22 AWG and 18 AWG wire into tail pads, jacket 0.5-1 mm above the board", "Jacket not melted, wire does not pull out", "20 min"],
+            ["E4", "20 AWG and 18 AWG wire into tail pads, jacket 0.5-1 mm above the board", "Jacket not melted, wire does not pull out", "20 min"],
             ["E5", "A TO-263 part on the spare U1 footprint, if you have one", "Fillet along the tab", "30 min"],
             ["E6", "10 small and 5 big crimps (%s)" % R("crimp1"), "All pass inspection and the pull test", "40 min"],
             ["E7", "Load 3 crimped wires into a spare housing, then remove them", "Click in, do not back out", "15 min"],
@@ -213,7 +213,7 @@ def build(refs=None):
     d.page("Crimping 1: the terminal", (
         F(fig3dk.cr_anatomy()) + F(fig3dk.cr_strip()) +
         warn("Never solder the crimp end of a wire: it breaks behind the terminal from vibration.")),
-        sub="Tail wires are crimped, not soldered, at the plug end. Small terminal 173716-1 takes 22 AWG; big 173631-6 "
+        sub="Tail wires are crimped, not soldered, at the plug end. Small terminal 173716-1 takes 20 AWG (22 is too thin for its grip); big 173631-6 "
             "takes 18 AWG.", tag="Learn", key="crimp1")
 
     d.page("Crimping 2: crimp and inspect", (
@@ -377,7 +377,7 @@ def build(refs=None):
             ["E8 (J4)", "22", "6 (cavities 1, 2, 11, 12, 13, 22)", "16", "174515-6"],
             ["E6 (J3)", "16", "-", "16", "174514-6"],
             ["E5 (J2)", "26", "10 (1, 2, 11, 12, 13, 14, 15, 24, 25, 26)", "16", "174516-6"],
-            ["<b>Total</b>", "<b>64</b>", "<b>16</b> 18 AWG, 173631-6", "<b>48</b> 22 AWG, 173716-1", ""],
+            ["<b>Total</b>", "<b>64</b>", "<b>16</b> 18 AWG, 173631-6", "<b>48</b> 20 AWG, 173716-1", ""],
         ], ["PLUG", "WIRES", "BIG", "SMALL", "HOUSING"], cls="tight") +
         say("Length: hold the tray where it mounts, measure tray to stock ECU plug face = L. Cut all 64 to "
             "<b>L + 80 mm</b>, at least 150 mm. Not measuring? 250 mm fits.",
@@ -406,7 +406,7 @@ def build(refs=None):
             F(fig3dk.as_tail_solder())) +
         note("Big cavity, big terminal, big pad, 18 AWG. A wrong-size wire in a pad means the count slipped: stop and "
              "check the last few.")),
-        num=11, chips=["D24 for 22 AWG", "D32 for 18 AWG", "3 h"], tag="Build", key="s11")
+        num=11, chips=["D24 for 20 AWG", "D32 for 18 AWG", "3 h"], tag="Build", key="s11")
 
     d.page("Tails: sleeve and label", (
         say("Brush the tail joints with IPA. Trim strand ends longer than 1.5 mm.",
@@ -427,7 +427,7 @@ def build(refs=None):
 
     d.page("RUN switch lead", (
         two(F(IB.fig_run_lead()),
-            say("Two 22 AWG wires, dash length + 30 cm.",
+            say("Two 20 AWG wires, dash length + 30 cm.",
                 "Micro-Fit crimps (43030-0007) on one end, into the 2-way plug. It clicks one way.",
                 "Other ends soldered to the toggle, heat-shrink over each.",
                 "Beep across the plug: ON beeps, OFF silent.") +
