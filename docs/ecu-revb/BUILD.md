@@ -6,6 +6,11 @@ The full step-by-step assembly manual (soldering and crimping school, checkpoint
 Everything is hand soldered. Nothing is finer than SOT-23 or SOIC, and the
 passives are 0805 with hand-solder pads. Work from the smallest parts up.
 
+Print the soldering holder first
+([hardware/solder_holder](../../hardware/solder_holder/README.md)): two octagon
+end frames screw into the board's four mounting holes so you can roll the
+board between parts side up, 45 degrees and solder side up with no clamps.
+
 ![board](../../kicad/ecu_revb/renders/board_bw.png)
 
 ## 1. Small parts
