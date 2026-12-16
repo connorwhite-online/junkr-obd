@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 580 996" width="580" height="996" font-family="Helvetica, Arial, sans-serif" font-size="12">
+<rect width="580" height="996" fill="#fff"/>
+<text x="40" y="30" font-size="18" font-weight="bold">Wiring</text>
+<path d="M350.0,101.0 H276.0 V101.0 H230.0" fill="none" stroke="#d6402c" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="313.0" y="97.0" font-size="10" fill="#444" text-anchor="middle">AM1 2.0 mm2</text>
+<path d="M350.0,123.0 H283.0 V123.0 H230.0" fill="none" stroke="#d6402c" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="316.5" y="119.0" font-size="10" fill="#444" text-anchor="middle">AM2 2.0 mm2</text>
+<path d="M230.0,145.0 H290.0 V145.0 H350.0" fill="none" stroke="#d6402c" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="260.0" y="141.0" font-size="10" fill="#444" text-anchor="middle">ACC 2.0 mm2</text>
+<path d="M230.0,167.0 H297.0 V167.0 H350.0" fill="none" stroke="#d6402c" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="263.5" y="163.0" font-size="10" fill="#444" text-anchor="middle">IG1 2.0 mm2</text>
+<path d="M230.0,189.0 H304.0 V189.0 H350.0" fill="none" stroke="#d6402c" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="267.0" y="185.0" font-size="10" fill="#444" text-anchor="middle">IG2 2.0 mm2</text>
+<path d="M350.0,211.0 H311.0 V211.0 H230.0" fill="none" stroke="#d6402c" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="330.5" y="207.0" font-size="10" fill="#444" text-anchor="middle">ST2 key 2.0 mm2</text>
+<path d="M230.0,233.0 H318.0 V233.0 H350.0" fill="none" stroke="#d6402c" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="274.0" y="229.0" font-size="10" fill="#444" text-anchor="middle">ST2 2.0 mm2</text>
+<path d="M230.0,255.0 H325.0 V895.0 H350.0" fill="none" stroke="#222222" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="277.5" y="251.0" font-size="10" fill="#444" text-anchor="middle">GND 2.0 mm2</text>
+<path d="M350.0,325.0 H332.0 V277.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="341.0" y="321.0" font-size="10" fill="#444" text-anchor="middle">TACH 0.5 mm2</text>
+<path d="M350.0,347.0 H339.0 V299.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="344.5" y="343.0" font-size="10" fill="#444" text-anchor="middle">CHG 0.5 mm2</text>
+<path d="M350.0,369.0 H346.0 V321.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="348.0" y="365.0" font-size="10" fill="#444" text-anchor="middle">GLOW 0.5 mm2</text>
+<path d="M350.0,391.0 H353.0 V343.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="351.5" y="387.0" font-size="10" fill="#444" text-anchor="middle">SPD 0.5 mm2</text>
+<path d="M350.0,413.0 H360.0 V365.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="355.0" y="409.0" font-size="10" fill="#444" text-anchor="middle">PKB 0.5 mm2</text>
+<path d="M350.0,505.0 H367.0 V387.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="358.5" y="501.0" font-size="10" fill="#444" text-anchor="middle">STP 0.5 mm2</text>
+<path d="M350.0,597.0 H374.0 V409.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="362.0" y="593.0" font-size="10" fill="#444" text-anchor="middle">KEY 0.5 mm2</text>
+<path d="M350.0,689.0 H381.0 V431.0 H230.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="365.5" y="685.0" font-size="10" fill="#444" text-anchor="middle">HOOD 0.5 mm2</text>
+<path d="M230.0,453.0 H388.0 V781.0 H350.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="309.0" y="449.0" font-size="10" fill="#444" text-anchor="middle">LOCK 0.5 mm2</text>
+<path d="M230.0,475.0 H395.0 V803.0 H350.0" fill="none" stroke="#e0a020" stroke-width="2.2" stroke-linejoin="round"/>
+<text x="312.5" y="471.0" font-size="10" fill="#444" text-anchor="middle">UNLOCK 0.5 mm2</text>
+<rect x="40" y="60" width="190" height="436" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="50" y="80" font-weight="bold" font-size="13">START BOX terminals</text>
+<circle cx="40" cy="101.0" r="3.5" fill="#333"/><circle cx="230" cy="101.0" r="3.5" fill="#333"/>
+<text x="135.0" y="105.0" text-anchor="middle" fill="#222">P1 AM1 in 12 V</text>
+<circle cx="40" cy="123.0" r="3.5" fill="#333"/><circle cx="230" cy="123.0" r="3.5" fill="#333"/>
+<text x="135.0" y="127.0" text-anchor="middle" fill="#222">P2 AM2 in 12 V</text>
+<circle cx="40" cy="145.0" r="3.5" fill="#333"/><circle cx="230" cy="145.0" r="3.5" fill="#333"/>
+<text x="135.0" y="149.0" text-anchor="middle" fill="#222">P3 ACC out 12 V</text>
+<circle cx="40" cy="167.0" r="3.5" fill="#333"/><circle cx="230" cy="167.0" r="3.5" fill="#333"/>
+<text x="135.0" y="171.0" text-anchor="middle" fill="#222">P4 IG1 out 12 V</text>
+<circle cx="40" cy="189.0" r="3.5" fill="#333"/><circle cx="230" cy="189.0" r="3.5" fill="#333"/>
+<text x="135.0" y="193.0" text-anchor="middle" fill="#222">P5 IG2 out 12 V</text>
+<circle cx="40" cy="211.0" r="3.5" fill="#333"/><circle cx="230" cy="211.0" r="3.5" fill="#333"/>
+<text x="135.0" y="215.0" text-anchor="middle" fill="#222">P6 ST2 key in 12 V</text>
+<circle cx="40" cy="233.0" r="3.5" fill="#333"/><circle cx="230" cy="233.0" r="3.5" fill="#333"/>
+<text x="135.0" y="237.0" text-anchor="middle" fill="#222">P7 ST2 out 12 V</text>
+<circle cx="40" cy="255.0" r="3.5" fill="#333"/><circle cx="230" cy="255.0" r="3.5" fill="#333"/>
+<text x="135.0" y="259.0" text-anchor="middle" fill="#222">GND</text>
+<circle cx="40" cy="277.0" r="3.5" fill="#333"/><circle cx="230" cy="277.0" r="3.5" fill="#333"/>
+<text x="135.0" y="281.0" text-anchor="middle" fill="#222">S1 TACH</text>
+<circle cx="40" cy="299.0" r="3.5" fill="#333"/><circle cx="230" cy="299.0" r="3.5" fill="#333"/>
+<text x="135.0" y="303.0" text-anchor="middle" fill="#222">S2 CHARGE</text>
+<circle cx="40" cy="321.0" r="3.5" fill="#333"/><circle cx="230" cy="321.0" r="3.5" fill="#333"/>
+<text x="135.0" y="325.0" text-anchor="middle" fill="#222">S3 GLOW</text>
+<circle cx="40" cy="343.0" r="3.5" fill="#333"/><circle cx="230" cy="343.0" r="3.5" fill="#333"/>
+<text x="135.0" y="347.0" text-anchor="middle" fill="#222">S4 SPEED</text>
+<circle cx="40" cy="365.0" r="3.5" fill="#333"/><circle cx="230" cy="365.0" r="3.5" fill="#333"/>
+<text x="135.0" y="369.0" text-anchor="middle" fill="#222">S5 HAND BRAKE</text>
+<circle cx="40" cy="387.0" r="3.5" fill="#333"/><circle cx="230" cy="387.0" r="3.5" fill="#333"/>
+<text x="135.0" y="391.0" text-anchor="middle" fill="#222">S6 BRAKE</text>
+<circle cx="40" cy="409.0" r="3.5" fill="#333"/><circle cx="230" cy="409.0" r="3.5" fill="#333"/>
+<text x="135.0" y="413.0" text-anchor="middle" fill="#222">S7 KEY IN</text>
+<circle cx="40" cy="431.0" r="3.5" fill="#333"/><circle cx="230" cy="431.0" r="3.5" fill="#333"/>
+<text x="135.0" y="435.0" text-anchor="middle" fill="#222">S8 HOOD</text>
+<circle cx="40" cy="453.0" r="3.5" fill="#333"/><circle cx="230" cy="453.0" r="3.5" fill="#333"/>
+<text x="135.0" y="457.0" text-anchor="middle" fill="#222">S9 LOCK</text>
+<circle cx="40" cy="475.0" r="3.5" fill="#333"/><circle cx="230" cy="475.0" r="3.5" fill="#333"/>
+<text x="135.0" y="479.0" text-anchor="middle" fill="#222">S10 UNLOCK</text>
+<rect x="350" y="60" width="190" height="194" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="360" y="80" font-weight="bold" font-size="13">Y-harness at ignition switch I19</text>
+<circle cx="350" cy="101.0" r="3.5" fill="#333"/><circle cx="540" cy="101.0" r="3.5" fill="#333"/>
+<text x="445.0" y="105.0" text-anchor="middle" fill="#222">AM1 pin 2 W-L 12 V</text>
+<circle cx="350" cy="123.0" r="3.5" fill="#333"/><circle cx="540" cy="123.0" r="3.5" fill="#333"/>
+<text x="445.0" y="127.0" text-anchor="middle" fill="#222">AM2 pin 7 W-R 12 V</text>
+<circle cx="350" cy="145.0" r="3.5" fill="#333"/><circle cx="540" cy="145.0" r="3.5" fill="#333"/>
+<text x="445.0" y="149.0" text-anchor="middle" fill="#222">ACC pin 3 L-R 12 V</text>
+<circle cx="350" cy="167.0" r="3.5" fill="#333"/><circle cx="540" cy="167.0" r="3.5" fill="#333"/>
+<text x="445.0" y="171.0" text-anchor="middle" fill="#222">IG1 pin 4 B-Y 12 V</text>
+<circle cx="350" cy="189.0" r="3.5" fill="#333"/><circle cx="540" cy="189.0" r="3.5" fill="#333"/>
+<text x="445.0" y="193.0" text-anchor="middle" fill="#222">IG2 pin 6 B-R 12 V</text>
+<circle cx="350" cy="211.0" r="3.5" fill="#333"/><circle cx="540" cy="211.0" r="3.5" fill="#333"/>
+<text x="445.0" y="215.0" text-anchor="middle" fill="#222">ST2 key side pin 8 12 V</text>
+<circle cx="350" cy="233.0" r="3.5" fill="#333"/><circle cx="540" cy="233.0" r="3.5" fill="#333"/>
+<text x="445.0" y="237.0" text-anchor="middle" fill="#222">ST2 harness side B-W 12 V</text>
+<rect x="350" y="284" width="190" height="150" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="360" y="304" font-weight="bold" font-size="13">Gauge cluster plugs</text>
+<circle cx="350" cy="325.0" r="3.5" fill="#333"/><circle cx="540" cy="325.0" r="3.5" fill="#333"/>
+<text x="445.0" y="329.0" text-anchor="middle" fill="#222">C13-15 tach</text>
+<circle cx="350" cy="347.0" r="3.5" fill="#333"/><circle cx="540" cy="347.0" r="3.5" fill="#333"/>
+<text x="445.0" y="351.0" text-anchor="middle" fill="#222">C13-11 charge lamp</text>
+<circle cx="350" cy="369.0" r="3.5" fill="#333"/><circle cx="540" cy="369.0" r="3.5" fill="#333"/>
+<text x="445.0" y="373.0" text-anchor="middle" fill="#222">C14-12 glow lamp</text>
+<circle cx="350" cy="391.0" r="3.5" fill="#333"/><circle cx="540" cy="391.0" r="3.5" fill="#333"/>
+<text x="445.0" y="395.0" text-anchor="middle" fill="#222">C12-1 speed V-W</text>
+<circle cx="350" cy="413.0" r="3.5" fill="#333"/><circle cx="540" cy="413.0" r="3.5" fill="#333"/>
+<text x="445.0" y="417.0" text-anchor="middle" fill="#222">C12-8 brake lamp R-W</text>
+<rect x="350" y="464" width="190" height="62" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="360" y="484" font-weight="bold" font-size="13">Brake pedal switch</text>
+<circle cx="350" cy="505.0" r="3.5" fill="#333"/><circle cx="540" cy="505.0" r="3.5" fill="#333"/>
+<text x="445.0" y="509.0" text-anchor="middle" fill="#222">+12 V when pressed</text>
+<rect x="350" y="556" width="190" height="62" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="360" y="576" font-weight="bold" font-size="13">Key-in switch U1</text>
+<circle cx="350" cy="597.0" r="3.5" fill="#333"/><circle cx="540" cy="597.0" r="3.5" fill="#333"/>
+<text x="445.0" y="601.0" text-anchor="middle" fill="#222">key in</text>
+<rect x="350" y="648" width="190" height="62" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="360" y="668" font-weight="bold" font-size="13">Hood pin switch (new)</text>
+<circle cx="350" cy="689.0" r="3.5" fill="#333"/><circle cx="540" cy="689.0" r="3.5" fill="#333"/>
+<text x="445.0" y="693.0" text-anchor="middle" fill="#222">to GND when open</text>
+<rect x="350" y="740" width="190" height="84" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="360" y="760" font-weight="bold" font-size="13">Door lock lines (fob B only)</text>
+<circle cx="350" cy="781.0" r="3.5" fill="#333"/><circle cx="540" cy="781.0" r="3.5" fill="#333"/>
+<text x="445.0" y="785.0" text-anchor="middle" fill="#222">LOCK L-W</text>
+<circle cx="350" cy="803.0" r="3.5" fill="#333"/><circle cx="540" cy="803.0" r="3.5" fill="#333"/>
+<text x="445.0" y="807.0" text-anchor="middle" fill="#222">UNLOCK L-Y</text>
+<rect x="350" y="854" width="190" height="62" rx="6" fill="#f4f5f7" stroke="#333" stroke-width="1.4"/>
+<text x="360" y="874" font-weight="bold" font-size="13">Dash frame bolt</text>
+<circle cx="350" cy="895.0" r="3.5" fill="#333"/><circle cx="540" cy="895.0" r="3.5" fill="#333"/>
+<text x="445.0" y="899.0" text-anchor="middle" fill="#222">ring</text>
+<line x1="40" y1="970" x2="66" y2="970" stroke="#d6402c" stroke-width="3"/><text x="72" y="974">power</text>
+<line x1="140" y1="970" x2="166" y2="970" stroke="#222222" stroke-width="3"/><text x="172" y="974">gnd</text>
+<line x1="240" y1="970" x2="266" y2="970" stroke="#2a6fdb" stroke-width="3"/><text x="272" y="974">bus</text>
+<line x1="340" y1="970" x2="366" y2="970" stroke="#2e9d57" stroke-width="3"/><text x="372" y="974">data</text>
+<line x1="440" y1="970" x2="466" y2="970" stroke="#e0a020" stroke-width="3"/><text x="472" y="974">signal</text>
+</svg>

@@ -60,3 +60,4 @@ __pycache__/
 
 # PlatformIO
 .pio/
+docs/fob/lite/out/hero-meshes/

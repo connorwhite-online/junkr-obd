@@ -1,0 +1,218 @@
+[
+ {
+  "n": 1,
+  "title": "Two wires on the XIAO's underside pads",
+  "note": "Red to BAT+, black to BAT-. Flash the fob firmware over USB-C now, while it is easy to reach.",
+  "tools": [
+   "soldering iron 330 C",
+   "flux"
+  ],
+  "before": [],
+  "new": [
+   "xiao",
+   "wires"
+  ],
+  "explode": {
+   "xiao": [
+    -0.0,
+    -0.0,
+    10.0
+   ],
+   "wires": [
+    -0.0,
+    -0.0,
+    10.0
+   ]
+  },
+  "explodeBy": {
+   "xiao": "axis",
+   "wires": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 2,
+  "title": "XIAO flat on the perfboard, USB-C over the end",
+  "note": "Wires down through the two holes under the pads first. Then solder every castellated pad.",
+  "tools": [
+   "soldering iron 330 C"
+  ],
+  "before": [
+   "xiao",
+   "wires"
+  ],
+  "new": [
+   "perfboard"
+  ],
+  "explode": {
+   "perfboard": [
+    -0.0,
+    -0.0,
+    14.0
+   ]
+  },
+  "explodeBy": {
+   "perfboard": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 3,
+  "title": "Three switches",
+  "note": "LOCK nearest the XIAO, then UNLOCK, then START. Cut the legs flush underneath.",
+  "tools": [
+   "soldering iron 330 C",
+   "flush cutters"
+  ],
+  "before": [
+   "xiao",
+   "wires",
+   "perfboard"
+  ],
+  "new": [
+   "switches"
+  ],
+  "explode": {
+   "switches": [
+    -0.0,
+    -0.0,
+    12.0
+   ]
+  },
+  "explodeBy": {
+   "switches": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 4,
+  "title": "Battery under the board",
+  "note": "Join red to red, black to black, heat-shrink both. Foam tape on, press the battery under the switch end.",
+  "tools": [
+   "soldering iron 330 C",
+   "lighter or heat gun"
+  ],
+  "before": [
+   "xiao",
+   "wires",
+   "perfboard",
+   "switches"
+  ],
+  "new": [
+   "foam",
+   "lipo"
+  ],
+  "explode": {
+   "foam": [
+    -0.0,
+    -0.0,
+    -12.0
+   ],
+   "lipo": [
+    -0.0,
+    -0.0,
+    -12.0
+   ]
+  },
+  "explodeBy": {
+   "foam": "axis",
+   "lipo": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 5,
+  "title": "Into the bottom shell",
+  "note": "USB-C end first; the board sits on the two posts at that end.",
+  "tools": [],
+  "before": [
+   "xiao",
+   "wires",
+   "perfboard",
+   "switches",
+   "foam",
+   "lipo"
+  ],
+  "new": [
+   "fob_bottom"
+  ],
+  "explode": {
+   "fob_bottom": [
+    -0.0,
+    -0.0,
+    -18.0
+   ]
+  },
+  "explodeBy": {
+   "fob_bottom": "axis"
+  },
+  "fasteners": [],
+  "cumulativeFasteners": {}
+ },
+ {
+  "n": 6,
+  "title": "Caps, lid, two screws from the back",
+  "note": "Caps knob-up into the lid, lid down (its rim drops into the groove), then the screws. Snug only.",
+  "tools": [
+   "#0 Phillips"
+  ],
+  "before": [
+   "xiao",
+   "wires",
+   "perfboard",
+   "switches",
+   "foam",
+   "lipo",
+   "fob_bottom"
+  ],
+  "new": [
+   "cap1",
+   "cap2",
+   "cap3",
+   "fob_top"
+  ],
+  "explode": {
+   "cap1": [
+    -0.0,
+    -0.0,
+    14.0
+   ],
+   "cap2": [
+    -0.0,
+    -0.0,
+    14.0
+   ],
+   "cap3": [
+    -0.0,
+    -0.0,
+    14.0
+   ],
+   "fob_top": [
+    -0.0,
+    -0.0,
+    14.0
+   ]
+  },
+  "explodeBy": {
+   "cap1": "axis",
+   "cap2": "axis",
+   "cap3": "axis",
+   "fob_top": "axis"
+  },
+  "fasteners": [
+   {
+    "id": "m2x6",
+    "name": "M2 x 6 self-tapping screw (plastic)",
+    "qty": 2,
+    "into": "fob_bottom"
+   }
+  ],
+  "cumulativeFasteners": {
+   "m2x6": 2
+  }
+ }
+]

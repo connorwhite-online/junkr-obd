@@ -1,0 +1,164 @@
+[
+ {
+  "from": "yh.AM1 pin 2 W-L",
+  "to": "box.P1 AM1 in",
+  "kind": "power",
+  "net": "AM1",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "Y-harness"
+ },
+ {
+  "from": "yh.AM2 pin 7 W-R",
+  "to": "box.P2 AM2 in",
+  "kind": "power",
+  "net": "AM2",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "Y-harness"
+ },
+ {
+  "from": "box.P3 ACC out",
+  "to": "yh.ACC pin 3 L-R",
+  "kind": "power",
+  "net": "ACC",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "Y-harness"
+ },
+ {
+  "from": "box.P4 IG1 out",
+  "to": "yh.IG1 pin 4 B-Y",
+  "kind": "power",
+  "net": "IG1",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "Y-harness"
+ },
+ {
+  "from": "box.P5 IG2 out",
+  "to": "yh.IG2 pin 6 B-R",
+  "kind": "power",
+  "net": "IG2",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "Y-harness"
+ },
+ {
+  "from": "yh.ST2 key side pin 8",
+  "to": "box.P6 ST2 key in",
+  "kind": "power",
+  "net": "ST2 key",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "Y-harness"
+ },
+ {
+  "from": "box.P7 ST2 out",
+  "to": "yh.ST2 harness side B-W",
+  "kind": "power",
+  "net": "ST2",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "Y-harness"
+ },
+ {
+  "from": "box.GND",
+  "to": "gnd.ring",
+  "kind": "gnd",
+  "net": "GND",
+  "wire": "2.0 mm2",
+  "length_mm": null,
+  "connector": "ring 9"
+ },
+ {
+  "from": "cl.C13-15 tach",
+  "to": "box.S1 TACH",
+  "kind": "signal",
+  "net": "TACH",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 3"
+ },
+ {
+  "from": "cl.C13-11 charge lamp",
+  "to": "box.S2 CHARGE",
+  "kind": "signal",
+  "net": "CHG",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 4"
+ },
+ {
+  "from": "cl.C14-12 glow lamp",
+  "to": "box.S3 GLOW",
+  "kind": "signal",
+  "net": "GLOW",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 5"
+ },
+ {
+  "from": "cl.C12-1 speed V-W",
+  "to": "box.S4 SPEED",
+  "kind": "signal",
+  "net": "SPD",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 6"
+ },
+ {
+  "from": "cl.C12-8 brake lamp R-W",
+  "to": "box.S5 HAND BRAKE",
+  "kind": "signal",
+  "net": "PKB",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 7"
+ },
+ {
+  "from": "ped.+12 V when pressed",
+  "to": "box.S6 BRAKE",
+  "kind": "signal",
+  "net": "STP",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 8"
+ },
+ {
+  "from": "key.key in",
+  "to": "box.S7 KEY IN",
+  "kind": "signal",
+  "net": "KEY",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 2"
+ },
+ {
+  "from": "hood.to GND when open",
+  "to": "box.S8 HOOD",
+  "kind": "signal",
+  "net": "HOOD",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "new switch 10"
+ },
+ {
+  "from": "box.S9 LOCK",
+  "to": "door.LOCK L-W",
+  "kind": "signal",
+  "net": "LOCK",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 11"
+ },
+ {
+  "from": "box.S10 UNLOCK",
+  "to": "door.UNLOCK L-Y",
+  "kind": "signal",
+  "net": "UNLOCK",
+  "wire": "0.5 mm2",
+  "length_mm": null,
+  "connector": "Posi-Tap 12"
+ }
+]
