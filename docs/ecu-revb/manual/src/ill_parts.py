@@ -213,7 +213,7 @@ def fig_parts_plate():
     housing(s, x0 + 78, y0 + 11, 13, w=38, label="E5  174516-6")
     # 10 terminals
     x0, y0, w, h = cell(2, 3)
-    frame(x0, y0, w, h, "TERMINALS", "173716-1 small (22 AWG) x55\n173631-6 big (18 AWG) x20", "")
+    frame(x0, y0, w, h, "TERMINALS", "173716-1 small (20 AWG) x55\n173631-6 big (18 AWG) x20", "")
     receptacle(s, x0 + 8, y0 + 16, big=False, k=1.5)
     receptacle(s, x0 + 8, y0 + 28, big=True, k=1.5)
     s.text(x0 + 33, y0 + 15, "small", size=2.0)
@@ -229,7 +229,7 @@ def fig_parts_plate():
     s.line(x0 + 24.5, y0 + 23, x0 + 27, y0 + 33, sw=MED)
     # 12 wire, sleeve
     x0, y0, w, h = cell(1, 4)
-    frame(x0, y0, w, h, "WIRE (buy)", "22 AWG + 18 AWG stranded, about 12 m\nand 3 m. Braided sleeve, heat-shrink.", "")
+    frame(x0, y0, w, h, "WIRE (buy)", "20 AWG + 18 AWG stranded, about 12 m\nand 3 m. Braided sleeve, heat-shrink.", "")
     for i, wd in enumerate((1.6, 1.6, 2.2, 2.2)):
         s.path("M%s,%s c10,-6 20,6 34,0" % (x0 + 10, y0 + 12 + i * 4), sw=wd)
         s.path("M%s,%s c10,-6 20,6 34,0" % (x0 + 10, y0 + 12 + i * 4), sw=wd - 0.6, dash=None) if False else None

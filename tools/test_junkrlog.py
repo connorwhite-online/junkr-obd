@@ -43,6 +43,29 @@ def test_survives_corruption():
     assert log.bad_frames > 0
 
 
+def test_capture_copies_bytes_and_shows_status():
+    import io
+    import queue
+    data = open(FIX, "rb").read()
+
+    class Port:
+        def __init__(self):
+            self.src, self.sent = io.BytesIO(data), b""
+
+        def read(self, n):
+            return self.src.read(n)
+
+        def write(self, b):
+            self.sent += b
+    port, out, lines, q = Port(), io.BytesIO(), [], queue.Queue()
+    q.put("T")
+    n = junkrlog.capture(port, out, show=lines.append, period_s=0.0, commands=q)
+    assert n == len(data) and out.getvalue() == data
+    assert port.sent == b"T"
+    assert lines and "rpm" in lines[-1] and "waiting:" in lines[-1]
+    assert junkrlog.wait_names(0b11) == "request,run_switch"
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

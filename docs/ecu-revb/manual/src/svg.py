@@ -50,6 +50,14 @@ DEFS = """
 """
 
 
+def tw(t, size):
+    """approximate width of a line of Liberation Sans text"""
+    w = 0.0
+    for ch in t:
+        w += 0.68 if ch.isupper() or ch in "MW@%" else (0.3 if ch in "il.,:;'|!()[] " else 0.53)
+    return w * size
+
+
 class Svg:
     def __init__(self, w, h):
         self.w, self.h = w, h
@@ -133,7 +141,7 @@ class Svg:
     def label(self, x, y, s, size=2.6, anchor="start", box=False, weight="normal", pad=0.9):
         if box:
             lines = str(s).split("\n")
-            wid = max(len(l) for l in lines) * size * 0.56 + 2 * pad
+            wid = max(tw(l, size) for l in lines) + 2 * pad
             hgt = len(lines) * size * 1.18 + pad * 1.2
             x0 = x if anchor == "start" else (x - wid if anchor == "end" else x - wid / 2)
             self.rect(x0, y - size - pad * 0.4, wid, hgt, sw=THIN, fill="#fff")

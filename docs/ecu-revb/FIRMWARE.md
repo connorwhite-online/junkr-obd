@@ -26,7 +26,9 @@ Nothing in rev B cuts fuel to protect the engine. The engine keeps running.
 4. **Driving.** We idle where the stock ECU idles, so its own governor (still
    running, outputs disconnected) never winds up, and a hand-back is smooth.
 
-`ho_wait` in the log says which condition is holding takeover back.
+`ho_wait` in the log says which condition is holding takeover back. The log goes out of J7 (2 Mbaud) and
+the Nucleo's ST-LINK USB (921600), and both take the one-letter commands T and S;
+`python3 tools/junkrlog.py capture PORT` records it and shows the live status.
 
 ## What hands back, and how fast
 
