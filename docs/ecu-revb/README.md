@@ -29,7 +29,7 @@ valves again within about 3 ms. The engine keeps running.
 | Shadow sense | 20 mΩ shunt + INA240A1 in the **harness** leg of SPV; valve edge dividers on both sides of each relay | Measures the stock ECU's SPV current while it is driving (rev A could not). |
 | Inputs | 0-5 V dividers, 12 V dividers, LM2903 VR comparators for NE and TDC | High impedance only. The stock ECU still supplies VC and the sensor pull-ups. |
 | Power | SS310 diode-OR of +B and IGSW, 1.1 A PTC, SMCJ33A, LM2592HVS-5.0 (60 V in, 2 A, LM2596 pinout) | 3.3 V comes from the Nucleo's own regulator. |
-| AUX J7 | Micro-Fit 2x6: CAN, 12 V and 5 V (0.5 A PTCs), 2 analog in, log UART, BOOT0, NRST | For the logger, EGT and wideband later. |
+| AUX J7 | Micro-Fit 2x6: CAN, 12 V and 5 V (0.5 A PTCs), 2 analog in, log UART, BOOT0, NRST | For EGT and wideband: [EXHAUST_SENSORS.md](EXHAUST_SENSORS.md). |
 
 Numbers: 168 parts, 60 BOM lines, 4 layers, 200 x 140 mm (the rev A outline and
 holes, so the rev A tray and lid fit). Routed with 0 unconnected pads and 0 DRC
