@@ -1,19 +1,16 @@
-// JUNKR ECU rev B: soldering holder ("roll cage").
+// JUNKR ECU rev B: soldering holder.
 //
-// Two octagonal end frames bolt to the board's four M3 mounting holes.
-// The board then sits 85 mm above the bench with the tallest part (the
-// 24 mm TE header shroud) well clear on either side. Roll it on the
-// octagon flats: every 45 degrees it rests on its own, so you get
-// top up, tilted 45, on edge, tilted 135 and upside down without any
-// clamps. No hinge, no springs, nothing to adjust.
+// Two rectangular end frames screw to the board's four M3 mounting holes.
+// The frame has two flat sides, so the board rests on the bench in two
+// ways: parts side up (push the through-hole parts in) and solder side up
+// (solder their legs). To flip it, lift and turn it over. No clamps.
 //
-//   openscad -D 'part="left"'     -o holder_left.stl     solder_holder.scad
-//   openscad -D 'part="right"'    -o holder_right.stl    solder_holder.scad
-//   openscad -D 'part="assembly"' -o assembly.png        solder_holder.scad
+//   openscad -D 'part="left"'  -o holder_left.stl  solder_holder.scad
+//   openscad -D 'part="right"' -o holder_right.stl solder_holder.scad
 //
 // Print: PETG (best, it shrugs off a stray iron touch) or PLA.
 // 0.2 mm layers, 4 walls, 20 % infill, flat side down, no supports.
-// Each frame is 170 x 170 mm, so it fits a 180 mm bed.
+// Each frame is 160 x 100 x 16 mm.
 // Hardware: 4x M3 x 10 mm screws (any head). They thread straight into
 // the plastic; no nuts.
 //
@@ -30,8 +27,9 @@ BW = 200; BH = 140; BT = 1.6;   // board outline (Edge.Cuts) and thickness
 HOLES_LEFT  = [[4, 46], [4, 136]];     // H1, H3 (Nucleo end, x = 0)
 HOLES_RIGHT = [[196, 30], [196, 136]]; // H4, H2 (relay end,  x = 200)
 
-AF   = 170;   // octagon across flats: board sits AF/2 = 85 mm off the bench
-RIM  = 11;    // octagon rim width
+FW   = 160;   // frame width (along board y): board 140 + 10 each side
+FH   = 100;   // frame height: board mid-plane FH/2 = 50 mm off the bench either way up
+RIM  = 10;    // frame rim width
 T    = 6;     // frame plate thickness (along board x)
 GAP  = 1.0;   // board end to frame face (C33/J8/J9 come within 2.5 mm of x = 200)
 BAR_H = 16;   // cross bar height, all below the board
@@ -40,12 +38,11 @@ TAB_T = 7;    // tab thickness below the board
 TAB_L = 10;   // tab reach past the board edge, measured from the board end
 PILOT_D = 2.8;   // M3 self-tapping pilot (PETG/PLA)
 
-CY = BH / 2;           // octagon centre, board y
-CZ = BT / 2;           // octagon centre, board mid-plane
+CY = BH / 2;           // frame centre, board y
+CZ = BT / 2;           // frame centre, board mid-plane
 
-module octagon2d(af) {
-    r = af / 2 / cos(22.5);
-    rotate(22.5) circle(r = r, $fn = 8);
+module rect2d(w, h, r = 4) {
+    offset(r = r) square([w - 2 * r, h - 2 * r], center = true);
 }
 
 // One end frame, modelled in print orientation: u = board y, v = height
@@ -56,13 +53,13 @@ module frame(holes, label) {
     flip = edge == 0 ? 1 : 0;   // left frame is seen mirrored from outside
     difference() {
         union() {
-            // octagon rim
+            // rectangular rim: its top and bottom rails are the two feet
             linear_extrude(T) translate([CY, CZ]) difference() {
-                octagon2d(AF);
-                octagon2d(AF - 2 * RIM);
+                rect2d(FW, FH);
+                rect2d(FW - 2 * RIM, FH - 2 * RIM, 1);
             }
             // cross bar under the board plane, rim to rim
-            translate([CY - AF / 2 + 2, -BAR_H, 0]) cube([AF - 4, BAR_H, T]);
+            translate([CY - FW / 2 + 2, -BAR_H, 0]) cube([FW - 4, BAR_H, T]);
             for (h = holes) {
                 hx = abs(h[0] - edge);                 // hole distance from the board end
                 reach = T + GAP + hx + TAB_L / 2;       // tab tip
@@ -81,10 +78,11 @@ module frame(holes, label) {
             translate([h[1], 1, T + GAP + hx]) rotate([90, 0, 0]) cylinder(d = PILOT_D, h = BAR_H + 2);
             translate([h[1], 1, T + GAP + hx]) rotate([90, 0, 0]) cylinder(d1 = PILOT_D + 1.2, d2 = PILOT_D, h = 1.6); // lead-in
         }
-        // engraved labels on the outer face (read correctly from outside)
-        for (t = [[label, -BAR_H / 2, 6], ["PARTS SIDE", AF / 2 - RIM / 2 + CZ, 4.5],
-                  ["SOLDER SIDE", -AF / 2 + RIM / 2 + CZ, 4.5]])
-            translate([CY, t[1], -0.01]) linear_extrude(0.6) mirror([flip, 0, 0])
+        // engraved labels on the outer face (read correctly from outside;
+        // SOLDER SIDE UP is upside down until the board is flipped)
+        for (t = [[label, -BAR_H / 2, 6, 0], ["PARTS SIDE UP", FH / 2 - RIM / 2 + CZ, 4.5, 0],
+                  ["SOLDER SIDE UP", -FH / 2 + RIM / 2 + CZ, 4.5, 180]])
+            translate([CY, t[1], -0.01]) linear_extrude(0.6) mirror([flip, 0, 0]) rotate(t[3])
                 text(t[0], size = t[2], halign = "center", valign = "center",
                      font = "Liberation Sans:style=Bold");
     }
@@ -117,10 +115,10 @@ if (part == "left")  left_part();
 if (part == "right") right_part();
 if (part == "assembly") { board(); color("white") { placed_left(); placed_right(); } }
 
-// Illustration: the assembly rolled to `pose` degrees, resting on the bench.
+// Illustration: the assembly turned to `pose` degrees (0 or 180) on the bench.
 pose = 0;
 if (part == "pose") {
-    translate([0, 0, AF / 2]) rotate([pose, 0, 0]) translate([0, -CY, -CZ]) {
+    translate([0, 0, FH / 2]) rotate([pose, 0, 0]) translate([0, -CY, -CZ]) {
         board(false); placed_left(); placed_right();
     }
     color(undef) translate([-40, -120, -2]) cube([BW + 80, 240, 2]);
