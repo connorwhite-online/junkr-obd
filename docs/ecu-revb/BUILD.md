@@ -7,9 +7,10 @@ Everything is hand soldered. Nothing is finer than SOT-23 or SOIC, and the
 passives are 0805 with hand-solder pads. Work from the smallest parts up.
 
 Print the soldering holder first
-([hardware/solder_holder](../../hardware/solder_holder/README.md)): two end
-frames screw into the board's four mounting holes, so the board sits on the
-bench parts side up or solder side up with no clamps.
+([hardware/solder_holder](../../hardware/solder_holder/README.md)): two printed
+end frames slide onto the board ends (no screws). Push the parts in with the
+parts side up, then flip the rig onto a kitchen sponge, which holds the parts
+in while you solder their legs.
 
 ![board](../../kicad/ecu_revb/renders/board_bw.png)
 
