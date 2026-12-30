@@ -1,8 +1,8 @@
-// JUNKR ECU rev B: soldering holder, v3 (screwless).
+// JUNKR ECU rev B: soldering holder, v4 (no hardware, tuned for FDM).
 //
-// Two end frames slide onto the ends of the board. Each frame has two
-// printed jaws that grip the board edge at its mounting holes, and a small
-// bump in each jaw clicks into the hole. No screws, no nuts.
+// Two end frames push onto the ends of the board. Each frame has two
+// printed jaws with a tapered slot that wedges onto the board edge at its
+// mounting holes. No screws, no nuts.
 //
 // The frame has two flat sides, so the rig sits on the bench two ways:
 //   PARTS SIDE UP:  push the through-hole parts in.
@@ -15,7 +15,7 @@
 //   openscad -D 'part="right"' -o holder_right.stl solder_holder.scad
 //
 // Print: PHA, PLA or PETG. 0.2 mm layers, 4 walls, 20 % infill, flat side
-// down as exported, no supports. Each frame is 160 x 58 x 15 mm.
+// down as exported, no supports. Each frame is 160 x 58 x 15.4 mm.
 //
 // Coordinates: board space as in KiCad (x right, y down from the
 // harness edge, mm). Board bottom face at z = 0, top face at z = 1.6.
@@ -36,14 +36,22 @@ UNDER     = 25;   // board bottom face to bench when parts side up
 FW    = 160;      // frame width along board y: board 140 + 10 each side
 RIM   = 9;        // frame rim width
 T     = 6;        // frame plate thickness (along board x)
-GAP   = 1.0;      // board end to frame face (C33/J8/J9 come within 2.5 mm of x = 200)
 BAR_H = 16;       // cross bar height, below the board
 TAB_W = 10;       // jaw width along y
 TAB_T = 6;        // lower jaw thickness
 LIP_T = 3;        // upper jaw thickness
-SLOT  = BT + 0.3; // jaw opening: 1.9 mm for a 1.6 mm board
-NUB_D = 2.6; NUB_H = 0.6;   // click bump into the 3.2 mm mounting hole (45 degree cone)
-REACH = 3.5;      // jaws reach this far past the hole centre
+// Taper-lock slot: the jaw opening narrows from S_MOUTH at the tip to
+// S_BACK at the frame face (8.5 degrees, self-locking). Push the frame
+// on and the board edge wedges tight wherever its thickness (1.6 +-0.16 mm)
+// and the print's shrinkage happen to put it. No click bump to wear out.
+LEAD    = 0.6;    // lead-in chamfer on both jaw tips
+TAPER   = 0.15;   // opening grows 0.15 mm per mm (8.5 deg, under PHA-on-solder-mask friction)
+S_BACK  = 1.2;    // opening at the frame face
+REACH_MAX = 7.8;  // jaw reach into a thin (1.44 mm) board; stays clear of the Nucleo at x = 8.3
+TIP     = T + (1.44 - S_BACK) / TAPER + REACH_MAX;   // jaw tip, from the outer face
+S_MOUTH = S_BACK + TAPER * (TIP - LEAD - T);          // opening at the mouth (2.5 mm)
+GUSSET  = 5;      // gusset depth; 5 over 6.5 mm keeps overhangs under 40 degrees
+GAP   = (BT - S_BACK) / TAPER;   // nominal 1.6 mm board edge seats this far from the frame (2.7 mm)
 
 CY = BH / 2;                        // frame centre, board y
 ZT = BT + PARTS_GAP; ZB = -UNDER;   // frame top and bottom (outer edges)
@@ -56,7 +64,7 @@ module rect2d(w, h, r = 3) {
 // One end frame, modelled in print orientation: u = board y, v = height
 // (z in the truck), w = inward from the outer face (0 .. T is the plate,
 // jaws grow toward +w). Outer face (w = 0) goes on the print bed.
-module frame(holes, label) {
+module frame(holes) {
     edge = holes[0][0] < BW / 2 ? 0 : BW;
     flip = edge == 0 ? 1 : 0;   // left frame is seen mirrored from outside
     difference() {
@@ -69,48 +77,44 @@ module frame(holes, label) {
             // cross bar under the board plane, rim to rim
             translate([CY - FW / 2 + 2, -BAR_H, 0]) cube([FW - 4, BAR_H, T]);
             for (h = holes) {
-                c   = T + GAP + abs(h[0] - edge);   // hole centre
-                tip = c + REACH;                    // jaw tip
+                tip = TIP;
                 u0 = max(h[2], h[1] - TAB_W / 2); u1 = min(h[3], h[1] + TAB_W / 2);
-                // lower jaw: top face = board bottom face (v = 0)
-                translate([h[1] - TAB_W / 2, -TAB_T, 0]) cube([TAB_W, TAB_T, tip]);
-                // gusset under the lower jaw
-                hull() {
-                    translate([h[1] - TAB_W / 2, -BAR_H, 0]) cube([TAB_W, BAR_H - TAB_T, T]);
-                    translate([h[1] - TAB_W / 2, -TAB_T - 0.01, 0]) cube([TAB_W, 0.01, tip - 2]);
-                }
-                // upper jaw, only over the part-free strip by the hole
-                translate([u0, SLOT, 0]) cube([u1 - u0, LIP_T, tip]);
-                // back wall joining the jaws at the frame face
-                translate([u0, -0.01, 0]) cube([u1 - u0, SLOT + 0.02, T]);
-                // gusset on top of the upper jaw
-                hull() {
-                    translate([u0, SLOT + LIP_T - 0.01, 0]) cube([u1 - u0, 6, T]);
-                    translate([u0, SLOT + LIP_T - 0.01, 0]) cube([u1 - u0, 0.01, tip - 2]);
-                }
-                // click bump on the lower jaw, centred on the mounting hole
-                translate([h[1], -0.01, c]) rotate([-90, 0, 0])
-                    cylinder(d1 = NUB_D, d2 = NUB_D - 2 * NUB_H, h = NUB_H + 0.01);
+                // lower jaw: top face = board bottom face (v = 0), chamfered tip
+                translate([h[1] - TAB_W / 2, 0, 0]) rotate([90, 0, 90])
+                    linear_extrude(TAB_W) polygon([[-TAB_T - GUSSET, 0], [-TAB_T - GUSSET, T], [-TAB_T, tip - 2],
+                        [-TAB_T, tip], [-LEAD, tip], [0, tip - LEAD], [0, 0]]);
+                // upper jaw over the part-free strip by the hole: tapered
+                // underside, chamfered mouth, gusset on its outer side
+                translate([u0, 0, 0]) rotate([90, 0, 90])
+                    linear_extrude(u1 - u0) polygon([[-1, 0], [-1, T - 3], [S_BACK, T], [S_MOUTH, tip - LEAD],
+                        [S_MOUTH + LEAD, tip], [S_MOUTH + LIP_T, tip], [S_MOUTH + LIP_T, tip - 2],
+                        [S_MOUTH + LIP_T + GUSSET, T], [S_MOUTH + LIP_T + GUSSET, 0]]);
             }
         }
-        // engraved labels on the outer face (read correctly from outside;
-        // SOLDER SIDE UP is upside down until the rig is flipped)
-        for (t = [[label, -BAR_H / 2, 5.5, 0], ["PARTS SIDE UP", ZT - RIM / 2, 4.5, 0],
-                  ["SOLDER SIDE UP", ZB + RIM / 2, 4.5, 180]])
-            translate([CY, t[1], -0.01]) linear_extrude(0.6) mirror([flip, 0, 0]) rotate(t[3])
-                text(t[0], size = t[2], halign = "center", valign = "center",
-                     font = "Liberation Sans:style=Bold");
+        // labels engraved on the outer edges of the two rails, so each reads
+        // from above when its side is up (no text on the bed face: that
+        // would need bridges over the letters)
+        side = edge == 0 ? "L" : "R";
+        rail_text(str(side, "  PARTS SIDE UP"), ZT, 1, edge == 0 ? -1 : 1);
+        rail_text(str(side, "  SOLDER SIDE UP"), ZB, -1, edge == 0 ? 1 : -1);
     }
+}
+
+// Engrave text into a rail edge at height v (normal +1 = top, -1 = bottom).
+module rail_text(t, v, normal, xdir) {
+    multmatrix([[xdir, 0, 0, CY], [0, 0, -normal, v + normal * 0.01], [0, 1, 0, T / 2], [0, 0, 0, 1]])
+        linear_extrude(0.5) text(t, size = 3.4, halign = "center", valign = "center",
+                                 font = "Liberation Sans:style=Bold");
 }
 
 // Print-ready parts. The right frame is the mirror image of the left one
 // (its holes differ too), turned over so its outer face is on the bed.
-module left_part()  { frame(HOLES_LEFT,  "JUNKR  L  NUCLEO END"); }
-module right_part() { mirror([0, 1, 0]) frame(HOLES_RIGHT, "JUNKR  R  RELAY END"); }
+module left_part()  { frame(HOLES_LEFT); }
+module right_part() { mirror([0, 1, 0]) frame(HOLES_RIGHT); }
 
 // Place a frame in board space.
-module placed_left()  { translate([-GAP - T, 0, 0]) multmatrix([[0,0,1,0],[1,0,0,0],[0,1,0,0]]) frame(HOLES_LEFT, "JUNKR  L  NUCLEO END"); }
-module placed_right() { translate([BW + GAP + T, 0, 0]) multmatrix([[0,0,-1,0],[1,0,0,0],[0,1,0,0]]) frame(HOLES_RIGHT, "JUNKR  R  RELAY END"); }
+module placed_left()  { translate([-GAP - T, 0, 0]) multmatrix([[0,0,1,0],[1,0,0,0],[0,1,0,0]]) frame(HOLES_LEFT); }
+module placed_right() { translate([BW + GAP + T, 0, 0]) multmatrix([[0,0,-1,0],[1,0,0,0],[0,1,0,0]]) frame(HOLES_RIGHT); }
 
 // Board with stand-ins for the through-hole parts, to check clearance.
 module board(c = true) {
@@ -133,6 +137,16 @@ module board(c = true) {
     }
 }
 
+// Quick test (about 15 min, 4 g): one jaw (H1) on a scrap of frame. Push
+// it onto the bare board at H1 before printing the frames.
+module jaw_test() {
+    intersection() {
+        left_part();
+        translate([46 - 12, -BAR_H, 0]) cube([24, BAR_H + S_MOUTH + LIP_T + GUSSET + 1, TIP + 1]);
+    }
+}
+
+if (part == "jaw_test") jaw_test();
 if (part == "left")  left_part();
 if (part == "right") right_part();
 if (part == "assembly") { board(); color("white") { placed_left(); placed_right(); } }
